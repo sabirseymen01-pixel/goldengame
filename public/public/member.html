@@ -1,0 +1,1886 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GOLDEN LOUNGE | Royal Velvet & Stardust</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --purple-deep: #18072b;
+            --border-gold: rgba(245, 203, 92, 0.68);
+            --text-pearl: #ffffff;
+            --text-lavender: #e8c5ff;
+            --foil-gold: #ffd166;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        html, body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background-color: var(--purple-deep);
+            color: var(--text-pearl);
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 20% 15%, rgba(245, 203, 92, 0.35) 0%, transparent 45%),
+                radial-gradient(circle at 85% 25%, rgba(199, 125, 255, 0.45) 0%, transparent 50%),
+                linear-gradient(145deg, #2b094d 0%, #4e1485 48%, #1a0430 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 14px;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(1.5px 1.5px at 14% 20%, #fff3b0, transparent),
+                radial-gradient(2px 2px at 45% 12%, #f5cb5c, transparent),
+                radial-gradient(1.5px 1.5px at 80% 22%, #ffffff, transparent),
+                radial-gradient(2px 2px at 26% 62%, #f5cb5c, transparent),
+                radial-gradient(1.5px 1.5px at 72% 54%, #fff3b0, transparent),
+                radial-gradient(2px 2px at 88% 76%, #f5cb5c, transparent);
+            opacity: 0.85;
+            animation: sparkleShift 3.6s infinite alternate ease-in-out;
+        }
+        @keyframes sparkleShift { 0% { opacity: 0.55; } 100% { opacity: 1; } }
+
+        .velvet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(42, 12, 74, 0.78);
+            border-radius: 18px;
+            border: 1.5px solid var(--border-gold);
+            z-index: 2;
+            flex-shrink: 0;
+            gap: 8px;
+        }
+        .club-brand {
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #fff3b0, #f5cb5c, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header-right { display: flex; align-items: center; gap: 6px; }
+        .sound-toggle-btn {
+            background: rgba(255, 243, 176, 0.16);
+            color: #fff3b0;
+            border: 1px solid var(--border-gold);
+            border-radius: 9px;
+            padding: 5px 8px;
+            font-size: 8px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .vip-member-pill {
+            background: linear-gradient(135deg, rgba(245, 203, 92, 0.3), rgba(157, 78, 221, 0.45));
+            color: #fff3b0;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 8px;
+            font-weight: 900;
+            border: 1px solid var(--border-gold);
+        }
+
+        .springboard-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            padding: 4px;
+            z-index: 2;
+            width: 100%;
+            overflow: hidden;
+        }
+        .spotlight-banner {
+            width: 100%;
+            max-width: 390px;
+            background: linear-gradient(135deg, rgba(82, 24, 138, 0.84), rgba(45, 11, 82, 0.92));
+            border: 1.5px solid var(--border-gold);
+            border-radius: 20px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .spotlight-text h3 { font-size: 11px; font-weight: 900; color: #fff3b0; text-transform: uppercase; }
+        .spotlight-text p { font-size: 8px; color: var(--text-lavender); margin-top: 3px; }
+
+        .member-pager-viewport {
+            width: 100%;
+            max-width: 390px;
+            overflow: hidden;
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            touch-action: pan-y;
+        }
+        .member-pager-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .member-spring-page {
+            min-width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            align-content: center;
+            justify-items: center;
+            padding: 4px;
+        }
+
+        .member-app-card { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; width: 100%; transition: transform 0.12s ease; }
+        .member-app-card:active { transform: scale(0.90); }
+        .member-app-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(145deg, rgba(114, 38, 184, 0.8), rgba(56, 14, 99, 0.92));
+            border-radius: 18px;
+            border: 1.5px solid var(--border-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            position: relative;
+        }
+        .member-app-icon.gv-special {
+            background: linear-gradient(145deg, #b5122f 0%, #5c0616 70%, #2b0209 100%);
+            border: 2px solid #ffd166;
+            box-shadow: 0 10px 26px rgba(181, 18, 47, 0.55), 0 0 18px rgba(255, 209, 102, 0.45);
+        }
+        .member-app-icon.ml-special {
+            background: linear-gradient(145deg, #132242 0%, #091124 75%, #050914 100%);
+            border: 2px solid #f5c451;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.7), 0 0 16px rgba(56, 189, 248, 0.32);
+        }
+
+        .empty-plus-card { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; pointer-events: none; }
+        .empty-plus-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            background: rgba(245, 203, 92, 0.05);
+            border: 1.5px dashed rgba(245, 203, 92, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 300;
+            color: rgba(255, 243, 176, 0.48);
+        }
+
+        .app-live-badge {
+            position: absolute;
+            top: -5px;
+            right: -6px;
+            background: linear-gradient(135deg, #fff3b0, #f5cb5c);
+            color: #240742;
+            font-size: 6px;
+            font-weight: 900;
+            padding: 2px 6px;
+            border-radius: 8px;
+            text-transform: uppercase;
+        }
+        .member-app-title { font-size: 8.5px; font-weight: 800; color: #fff; text-align: center; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .velvet-dock {
+            width: 100%;
+            max-width: 390px;
+            height: 36px;
+            background: rgba(58, 17, 99, 0.72);
+            border-radius: 18px;
+            border: 1.5px solid var(--border-gold);
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            z-index: 2;
+            flex-shrink: 0;
+        }
+        .glitter-dot {
+            width: 7px;
+            height: 7px;
+            background: rgba(245, 203, 92, 0.35);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .glitter-dot.active { width: 16px; border-radius: 6px; background: #fff3b0; }
+
+        .gv-fullscreen-stage {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background:
+                radial-gradient(circle at 50% 10%, rgba(255, 209, 102, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 15% 80%, rgba(255, 46, 99, 0.35) 0%, transparent 50%),
+                radial-gradient(circle at 85% 75%, rgba(212, 175, 55, 0.25) 0%, transparent 50%),
+                linear-gradient(160deg, #4a0614 0%, #240209 55%, #120104 100%);
+            z-index: 300;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            transition: filter 0.35s ease, transform 0.35s ease;
+        }
+        .gv-fullscreen-stage::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                radial-gradient(2px 2px at 12% 18%, #ff4d6d, transparent),
+                radial-gradient(1.5px 1.5px at 34% 28%, #ffd166, transparent),
+                radial-gradient(2px 2px at 64% 16%, #ff758f, transparent),
+                radial-gradient(1.5px 1.5px at 84% 34%, #ffd166, transparent);
+            animation: crimsonGlitter 3s infinite alternate ease-in-out;
+        }
+        @keyframes crimsonGlitter { 0% { opacity: 0.5; } 100% { opacity: 1; } }
+        .gv-fullscreen-stage.open { display: flex; }
+        .gv-fullscreen-stage.stage-frosted > :not(.festival-reveal-overlay) {
+            filter: blur(12px) brightness(0.45);
+            pointer-events: none;
+        }
+
+        .gv-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: linear-gradient(90deg, rgba(92, 8, 24, 0.94), rgba(48, 4, 12, 0.96));
+            border-bottom: 2px solid var(--foil-gold);
+            z-index: 2;
+            flex-shrink: 0;
+            gap: 8px;
+        }
+        .gv-logo-text {
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            background: linear-gradient(90deg, #fff1b8, #ffd166, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gv-week-sub { font-size: 8px; color: #ffd6de; font-weight: 700; }
+        .gv-top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .gv-exit-btn {
+            background: linear-gradient(135deg, #fff1b8, #ffd166);
+            color: #2b0209;
+            border: none;
+            border-radius: 9px;
+            padding: 6px 12px;
+            font-size: 8px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .gv-nav-bar {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            padding: 9px 12px;
+            background: rgba(24, 2, 7, 0.84);
+            border-bottom: 1px solid rgba(255, 209, 102, 0.35);
+            z-index: 2;
+            flex-shrink: 0;
+        }
+        .gv-nav-btn {
+            background: rgba(92, 8, 24, 0.62);
+            border: 1px solid rgba(255, 209, 102, 0.45);
+            color: #ffd6de;
+            border-radius: 10px;
+            padding: 7px 3px;
+            font-size: 7.5px;
+            font-weight: 900;
+            text-align: center;
+            cursor: pointer;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .gv-nav-btn.active { background: linear-gradient(135deg, #fff1b8, #ffd166); color: #2b0209; border-color: #fff1b8; }
+
+        .gv-scroll-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; z-index: 2; -webkit-overflow-scrolling: touch; }
+        .gv-panel { display: none; flex-direction: column; gap: 10px; }
+        .gv-panel.active { display: flex; }
+
+        .palace-card {
+            background: linear-gradient(145deg, rgba(84, 7, 22, 0.86), rgba(34, 3, 9, 0.94));
+            border: 1.5px solid var(--foil-gold);
+            border-radius: 16px;
+            padding: 13px;
+        }
+        .palace-card-title { font-size: 10px; font-weight: 900; color: #fff1b8; text-transform: uppercase; margin-bottom: 8px; }
+        .palace-muted { font-size: 8.5px; color: #f3c6cf; line-height: 1.45; }
+
+        .gv-input, .gv-select {
+            width: 100%;
+            min-height: 40px;
+            background: linear-gradient(145deg, rgba(72, 7, 20, 0.94), rgba(34, 3, 9, 0.98));
+            border: 1.5px solid rgba(255, 209, 102, 0.65);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: #fff1b8;
+            font-size: 10px;
+            font-weight: 700;
+            outline: none;
+            margin-bottom: 8px;
+        }
+        .gv-input::placeholder { color: rgba(255, 214, 222, 0.6); font-weight: 500; }
+        .gv-select option { background: #3b0510; color: #fff1b8; }
+
+        .country-row-grid {
+            display: grid;
+            grid-template-columns: 74px 1fr;
+            gap: 8px;
+            align-items: stretch;
+            margin-bottom: 8px;
+        }
+        .country-flag-input {
+            width: 100%;
+            min-height: 40px;
+            text-align: center;
+            background: linear-gradient(145deg, rgba(96, 9, 27, 0.95), rgba(38, 3, 10, 0.98));
+            border: 1.5px solid var(--foil-gold);
+            border-radius: 10px;
+            font-size: 20px;
+            color: #fff;
+            outline: none;
+            padding: 4px;
+        }
+        .palace-gold-btn {
+            width: 100%;
+            padding: 11px 14px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #fff1b8 0%, #ffd166 55%, #d4af37 100%);
+            color: #240208;
+            font-size: 9px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+        .palace-gold-btn:active { transform: scale(0.97); }
+        .palace-gold-btn:disabled { opacity: 0.6; }
+
+        .track-list-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: rgba(54, 5, 15, 0.88);
+            border: 1px solid rgba(255, 209, 102, 0.38);
+            cursor: pointer;
+            transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+        .track-list-row:active { transform: scale(0.98); }
+        .track-list-row.is-playing {
+            background: linear-gradient(135deg, rgba(132, 12, 35, 0.94), rgba(45, 4, 12, 0.96));
+            border-color: #fff1b8;
+            box-shadow: 0 8px 22px rgba(255, 209, 102, 0.18);
+        }
+        .track-left-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+        .track-flag-badge { font-size: 22px; flex-shrink: 0; }
+        .track-meta-col { min-width: 0; flex: 1; }
+        .track-main-title { font-size: 10px; font-weight: 900; color: #fff1b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-sub-line { font-size: 8px; color: #f3c6cf; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-play-pill {
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 7.5px;
+            font-weight: 900;
+            background: rgba(255, 209, 102, 0.16);
+            color: #ffd166;
+            border: 1px solid rgba(255, 209, 102, 0.5);
+            flex-shrink: 0;
+        }
+        .track-list-row.is-playing .track-play-pill {
+            background: linear-gradient(135deg, #fff1b8, #ffd166);
+            color: #240208;
+        }
+
+        .open-comments-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .open-comment-item {
+            background: rgba(24, 2, 7, 0.86);
+            border: 1px solid rgba(255, 209, 102, 0.35);
+            border-radius: 9px;
+            padding: 7px 9px;
+            font-size: 8px;
+            line-height: 1.38;
+        }
+
+        .spotify-dock-player {
+            background: linear-gradient(145deg, rgba(28, 4, 10, 0.96), rgba(14, 2, 5, 0.99));
+            border-top: 2px solid var(--foil-gold);
+            padding: 10px 14px 12px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 305;
+            flex-shrink: 0;
+        }
+        .spotify-dock-player.open { display: flex; }
+        .spotify-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .spotify-now-title { font-size: 9.5px; font-weight: 900; color: #fff1b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .spotify-now-sub { font-size: 7.5px; color: #ffd6de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .spotify-ctrl-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .sp-ctrl-btn {
+            background: rgba(255, 209, 102, 0.16);
+            color: #fff1b8;
+            border: 1px solid rgba(255, 209, 102, 0.55);
+            border-radius: 8px;
+            padding: 6px 9px;
+            font-size: 8.5px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .sp-ctrl-btn.primary {
+            background: linear-gradient(135deg, #fff1b8, #ffd166);
+            color: #240208;
+        }
+        .sp-progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 7.5px; color: #ffd166; font-weight: 800; }
+        .sp-progress-bar {
+            flex: 1;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 209, 102, 0.2);
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .sp-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ffd166, #fff1b8);
+            transition: width 0.15s linear;
+        }
+
+        .vote-entry-card { background: rgba(58, 5, 15, 0.88); border: 1.5px solid rgba(255, 209, 102, 0.52); border-radius: 14px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
+        .vote-entry-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .vote-song-title { font-size: 10px; font-weight: 900; color: #fff1b8; }
+        .vote-artist-sub { font-size: 8px; color: #f3c6cf; }
+        .pts-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+        .pts-chip {
+            padding: 7px 11px;
+            border-radius: 9px;
+            font-size: 9px;
+            font-weight: 900;
+            background: rgba(34, 3, 9, 0.92);
+            color: #ffd166;
+            border: 1px solid rgba(255, 209, 102, 0.48);
+            cursor: pointer;
+        }
+        .pts-chip.selected { background: linear-gradient(135deg, #fff1b8, #ffd166); color: #240208; border-color: #fff1b8; }
+
+        .matrix-scroll { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255, 209, 102, 0.45); }
+        .score-matrix-table { width: 100%; border-collapse: collapse; font-size: 8px; background: rgba(24, 3, 8, 0.95); }
+        .score-matrix-table th, .score-matrix-table td { border: 1px solid rgba(255, 209, 102, 0.25); padding: 6px; text-align: center; white-space: nowrap; }
+        .score-matrix-table th { background: rgba(110, 10, 29, 0.88); color: #fff1b8; font-weight: 900; }
+        .cell-twelve { background: linear-gradient(135deg, #ffd166, #d4af37); color: #240208; font-weight: 900; }
+        .cell-pts { color: #ffd6de; font-weight: 800; }
+
+        .rank-card-block {
+            background: linear-gradient(145deg, rgba(72, 6, 19, 0.88), rgba(32, 3, 9, 0.95));
+            border: 1px solid rgba(255, 209, 102, 0.45);
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .rank-row { display: flex; justify-content: space-between; align-items: center; font-size: 9px; gap: 8px; }
+        .rank-pos { font-weight: 900; color: #ffd166; margin-right: 6px; }
+        .rank-score { font-weight: 900; color: #fff1b8; background: rgba(255, 209, 102, 0.18); padding: 4px 8px; border-radius: 8px; flex-shrink: 0; }
+        .rank-notes-box {
+            font-size: 7.8px;
+            color: #f6d5dc;
+            background: rgba(20, 2, 6, 0.72);
+            border-left: 2px solid #ffd166;
+            padding: 6px 8px;
+            border-radius: 7px;
+            line-height: 1.4;
+        }
+
+        .weeks-25-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .week-mini-box {
+            background: rgba(58, 5, 15, 0.88);
+            border: 1px solid rgba(255, 209, 102, 0.42);
+            border-radius: 10px;
+            padding: 7px 4px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.1s ease, border-color 0.15s ease;
+        }
+        .week-mini-box:active { transform: scale(0.96); }
+        .week-mini-box.is-current { border: 2px solid #fff1b8; background: rgba(145, 14, 39, 0.92); }
+        .week-mini-box.is-selected { border-color: #ffd166; box-shadow: 0 0 10px rgba(255, 209, 102, 0.35); }
+        .week-mini-num { font-size: 8.5px; font-weight: 900; color: #fff1b8; }
+        .week-mini-type { font-size: 6.2px; color: #ffd6de; margin-top: 2px; font-weight: 700; line-height: 1.25; }
+
+        .festival-reveal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 400;
+            background:
+                radial-gradient(circle at 50% 24%, rgba(255, 209, 102, 0.24), rgba(14, 2, 6, 0.78) 72%);
+            backdrop-filter: blur(22px) saturate(125%);
+            -webkit-backdrop-filter: blur(22px) saturate(125%);
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 18px;
+            overflow: hidden;
+        }
+        .festival-reveal-overlay.open { display: flex; }
+
+        .firework-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 401;
+        }
+
+        .festival-content-layer {
+            position: relative;
+            z-index: 402;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .firework-banner {
+            text-align: center;
+            padding: 13px 14px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(138, 12, 36, 0.88), rgba(46, 4, 12, 0.94));
+            border: 2px solid #ffd166;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .reveal-spotlight-card {
+            background: linear-gradient(145deg, rgba(84, 7, 22, 0.86), rgba(26, 2, 7, 0.94));
+            border: 2px solid #fff1b8;
+            border-radius: 24px;
+            padding: 24px 16px;
+            text-align: center;
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.7), 0 0 36px rgba(255, 209, 102, 0.28);
+            animation: stageCardPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-spotlight-card.champion-mode {
+            border-color: #ffd166;
+            box-shadow: 0 24px 65px rgba(255, 209, 102, 0.45), 0 0 55px rgba(255, 46, 99, 0.55);
+        }
+        @keyframes stageCardPop {
+            0% { transform: scale(0.92) translateY(10px); opacity: 0.4; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .reveal-flag-wave {
+            font-size: 82px;
+            line-height: 1.08;
+            display: inline-block;
+            transform-origin: left center;
+            animation: royalFlagWave 1.7s ease-in-out infinite;
+            filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
+            margin-bottom: 10px;
+        }
+        @keyframes royalFlagWave {
+            0%, 100% { transform: rotate(-3.5deg) scale(1) skewX(0deg); }
+            25% { transform: rotate(3.5deg) scale(1.05) skewX(4deg); }
+            50% { transform: rotate(-2.5deg) scale(1.02) skewX(-3deg); }
+            75% { transform: rotate(3deg) scale(1.06) skewX(3deg); }
+        }
+
+        .reveal-rank-pill {
+            display: inline-block;
+            background: rgba(255, 209, 102, 0.18);
+            border: 1px solid #ffd166;
+            color: #fff1b8;
+            font-size: 9px;
+            font-weight: 900;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .reveal-user-profile {
+            font-size: 17px;
+            font-weight: 900;
+            color: #fff1b8;
+            margin-top: 4px;
+        }
+
+        .reveal-user-handle {
+            font-size: 10px;
+            font-weight: 700;
+            color: #ffd6de;
+            margin-top: 2px;
+        }
+
+        .reveal-country-line {
+            font-size: 11px;
+            font-weight: 800;
+            color: #ffd166;
+            margin-top: 8px;
+        }
+
+        .reveal-clip-badge {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 8px;
+            font-weight: 900;
+            background: rgba(255, 209, 102, 0.16);
+            color: #fff1b8;
+            border: 1px solid rgba(255, 209, 102, 0.45);
+        }
+
+        .reveal-pts-big {
+            font-size: 26px;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 10px;
+            text-shadow: 0 0 20px rgba(255, 209, 102, 0.8);
+        }
+
+        .finale-outro-box {
+            background: linear-gradient(145deg, rgba(124, 10, 32, 0.94), rgba(32, 2, 8, 0.98));
+            border: 2px solid #ffd166;
+            border-radius: 24px;
+            padding: 26px 18px;
+            text-align: center;
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.75), 0 0 42px rgba(255, 209, 102, 0.35);
+        }
+
+        .finale-credit-text {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 209, 102, 0.35);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            color: #ffd166;
+            text-transform: uppercase;
+        }
+
+        .glitter-toast {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-60px);
+            background: linear-gradient(135deg, #fff1b8, #ffd166);
+            color: #240208;
+            padding: 9px 18px;
+            border-radius: 12px;
+            font-size: 9px;
+            font-weight: 900;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.22s ease;
+            pointer-events: none;
+            max-width: 92vw;
+            text-align: center;
+        }
+        .glitter-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <div class="glitter-toast" id="glitterToast">✨ GOLDEN LOUNGE AKTİF</div>
+
+    <header class="velvet-header">
+        <div class="club-brand">✨ GOLDEN LOUNGE</div>
+        <div class="header-right">
+            <button class="sound-toggle-btn" id="soundBtn" onclick="toggleSound()">🔊 SES</button>
+            <div class="vip-member-pill" id="memberBadge">VIP ✨</div>
+        </div>
+    </header>
+
+    <main class="springboard-main">
+        <div class="spotlight-banner">
+            <div class="spotlight-text">
+                <h3>Kraliyet Sahnesi & Oyunlar</h3>
+                <p>Sola kaydırarak diğer sayfaları keşfet • Simgelere dokun.</p>
+            </div>
+            <div style="font-size:24px;">👑</div>
+        </div>
+
+        <div class="member-pager-viewport" id="memberPagerViewport">
+            <div class="member-pager-track" id="memberPagerTrack"></div>
+        </div>
+    </main>
+
+    <div class="velvet-dock" id="memberPagerDots"></div>
+
+    <!-- 👑 TAM EKRAN GOLDENVISION SAHNESİ -->
+    <div class="gv-fullscreen-stage" id="gvStageModal">
+        <div class="gv-topbar">
+            <div>
+                <div class="gv-logo-text" id="gvHeaderTitle">👑 GOLDENVISION • SEZON 3</div>
+                <div class="gv-week-sub" id="gvHeaderWeek">Hafta 1 • Yükleniyor...</div>
+            </div>
+            <div class="gv-top-actions">
+                <button class="sound-toggle-btn" id="gvSoundBtn" onclick="toggleSound()">🔊</button>
+                <button class="gv-exit-btn" onclick="closeGoldenVision()">ÇIKIŞ</button>
+            </div>
+        </div>
+
+        <div class="gv-nav-bar">
+            <button class="gv-nav-btn active" id="nav-sahne" onclick="switchGvTab('sahne')">🎭 Sahne</button>
+            <button class="gv-nav-btn" id="nav-sarkilar" onclick="switchGvTab('sarkilar')">🎵 Şarkılar</button>
+            <button class="gv-nav-btn" id="nav-oylama" onclick="switchGvTab('oylama')">🗳️ 12–1 Oy</button>
+            <button class="gv-nav-btn" id="nav-tablo" onclick="switchGvTab('tablo')">📊 Matris</button>
+            <button class="gv-nav-btn" id="nav-sezon" onclick="switchGvTab('sezon')">🗓️ 25 Hafta</button>
+        </div>
+
+        <div class="gv-scroll-body">
+            <div class="gv-panel active" id="panel-sahne">
+                <div class="palace-card">
+                    <div class="palace-card-title" id="gvConceptTitle">Hafta Konsepti</div>
+                    <div class="palace-muted" id="gvRuleNote">Kurallar yükleniyor...</div>
+                </div>
+
+                <div class="palace-card" id="gvNotificationsCard" style="display:none;">
+                    <div class="palace-card-title">📩 Başvuru Bildirimleri</div>
+                    <div id="gvNotificationsList" style="display:flex; flex-direction:column; gap:5px;"></div>
+                </div>
+
+                <div class="palace-card">
+                    <div class="palace-card-title">🔒 Senin Haftalık Seçimin (Gizli Kilit)</div>
+                    <div class="palace-muted" id="gvMyEntrySummary">Henüz onaylanmış veya bekleyen kaydın yok.</div>
+                </div>
+
+                <div class="palace-card">
+                    <div class="palace-card-title">🌍 Ülke & Şarkı Bildirimi</div>
+                    <input class="gv-input" id="gvCountriesInput" placeholder="3 Ülke (Örn: USA UK Gana veya Yakutistan)">
+                    <div class="country-row-grid">
+                        <input class="country-flag-input" id="gvAutoFlagBox" value="🏳️" title="Bayrak ikonu açık — gerekirse değiştirebilirsin">
+                        <input class="gv-input" id="gvPrimaryCountryInput" placeholder="Ülke Adı (TR veya EN)" style="margin-bottom:0;" oninput="syncAutoFlag()">
+                    </div>
+                    <input class="gv-input" id="gvArtistInput" placeholder="Şarkıcı / Sanatçı">
+                    <input class="gv-input" id="gvSongInput" placeholder="Şarkı Adı">
+                    <input class="gv-input" id="gvSongUrlInput" placeholder="🔗 Şarkı Linki">
+                    <div style="display:grid; grid-template-columns: 1fr 108px; gap:8px;">
+                        <input class="gv-input" type="number" step="0.1" id="gvViewsAmountInput" placeholder="İzlenme (Örn: 42.5)">
+                        <select class="gv-select" id="gvViewsUnitSelect">
+                            <option value="M">Milyon (M)</option>
+                            <option value="B">Milyar (B)</option>
+                            <option value="K">Bin (K)</option>
+                        </select>
+                    </div>
+                    <input class="gv-input" id="gvPairInput" placeholder="Çift Haftası Partneri (@...)">
+                    <button class="palace-gold-btn" onclick="sendGvEntry(this)">Onaya Gönder 👑</button>
+                </div>
+
+                <div class="palace-card">
+                    <div class="palace-card-title">💬 Açık Sahne Yorumları</div>
+                    <div class="palace-muted" id="gvCommentsLockNote" style="margin-bottom:6px;">Şarkıları dinleyip bayrak/ülke seçerek açık yorum yapabilirsin.</div>
+                    <div id="gvCommentsList" style="display:flex; flex-direction:column; gap:5px; max-height:140px; overflow-y:auto; margin-bottom:8px;"></div>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        <select class="gv-select" id="gvCommentTargetSelect" style="margin-bottom:0; max-width:140px;" onchange="onCommentCountrySelect()"></select>
+                        <input class="gv-input" id="gvCommentInput" placeholder="Bayrak/ülke & şarkı yorumu yaz..." style="margin-bottom:0;">
+                        <button class="palace-gold-btn" style="width:auto; padding:8px 12px;" onclick="sendGvComment(this)">Gönder</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gv-panel" id="panel-sarkilar">
+                <div class="palace-card">
+                    <div class="palace-card-title">🎧 GOLDENVISION ŞARKI LİSTESİ (TAM SÜRÜM)</div>
+                    <div class="palace-muted">Onaylanan şarkı satırına dokunarak şarkının tam halini dinleyebilir ve altta yayınlanan açık yorumları görebilirsin.</div>
+                </div>
+                <div id="gvPlaylistContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <div class="palace-card">
+                    <div class="palace-card-title">💬 AÇIK YORUMLAR (TÜM YARIŞMACILARA AÇIK)</div>
+                    <div class="open-comments-feed" id="gvOpenCommentsFeed"></div>
+                </div>
+            </div>
+
+            <div class="gv-panel" id="panel-oylama">
+                <div class="palace-card">
+                    <div class="palace-card-title">🗳️ Eurovision Puan Dağıtımı</div>
+                    <div class="palace-muted" id="gvVotingSubNote">Her puanı yalnızca bir şarkıya verebilirsin.</div>
+                </div>
+                <div id="gvVotingListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <button class="palace-gold-btn" onclick="sendGvBallot(this)">Oylarımı Mühürle 🏆</button>
+            </div>
+
+            <div class="gv-panel" id="panel-tablo">
+                <div class="palace-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <div class="palace-card-title" style="margin-bottom:0;">🎆 Şenlik Finali & Puan Matrisi</div>
+                        <button class="palace-gold-btn" style="width:auto; padding:5px 10px; font-size:7.5px;" onclick="startFestivalSequence()">Şenliği İzle</button>
+                    </div>
+                    <div class="matrix-scroll" id="gvMatrixContainer"></div>
+                </div>
+                <div class="palace-card">
+                    <div class="palace-card-title">🏆 LİDERLİK VE AÇIK TABLO</div>
+                    <div id="gvRankingContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+                </div>
+            </div>
+
+            <div class="gv-panel" id="panel-sezon">
+                <div class="palace-card">
+                    <div class="palace-card-title">🗓️ 25 Haftalık Sezon Haritası</div>
+                    <div class="palace-muted" id="gvSelectedWeekDetail" style="margin-bottom:8px;">Hafta adına dokunarak Host notunu ve detayını görebilirsin.</div>
+                    <div class="weeks-25-grid" id="gv25WeeksGrid"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="spotify-dock-player" id="spotifyDockPlayer">
+            <div class="spotify-top-row">
+                <div style="min-width:0; flex:1;">
+                    <div class="spotify-now-title" id="spNowTitle">Şarkı Seçilmedi</div>
+                    <div class="spotify-now-sub" id="spNowSub">Listeden bir parçaya dokun</div>
+                </div>
+                <div class="spotify-ctrl-group">
+                    <button class="sp-ctrl-btn" onclick="playPrevTrack()">⏮</button>
+                    <button class="sp-ctrl-btn primary" id="spPlayPauseBtn" onclick="togglePlayPauseTrack()">▶</button>
+                    <button class="sp-ctrl-btn" onclick="playNextTrack()">⏭</button>
+                    <button class="sp-ctrl-btn" onclick="stopCentralAudio(true)">✕</button>
+                </div>
+            </div>
+            <div class="sp-progress-wrap">
+                <span id="spTimeCur">0:00</span>
+                <div class="sp-progress-bar" onclick="seekAudioTrack(event)">
+                    <div class="sp-progress-fill" id="spProgressFill"></div>
+                </div>
+                <span id="spTimeDur">0:00</span>
+            </div>
+        </div>
+
+        <div class="festival-reveal-overlay" id="festivalOverlay">
+            <canvas class="firework-canvas" id="fireworkCanvas"></canvas>
+            <div class="festival-content-layer">
+                <div class="firework-banner">
+                    <div style="font-size:13px; font-weight:900; color:#fff1b8;">🎆 GOLDENVISION FİNAL ŞÖLENİ 🎆</div>
+                    <div style="font-size:8.5px; color:#ffd6de; margin-top:3px;">Sıralama ve bayraklar sahnede • 1. sırada zirve havai fişek şöleni</div>
+                </div>
+
+                <div id="festivalSpotlightView">
+                    <div class="reveal-spotlight-card" id="revealCardBox">
+                        <div class="reveal-rank-pill" id="revRankBadge">SIRALAMA #1</div>
+                        <div class="reveal-flag-wave" id="revFlag">🏳️</div>
+                        <div class="reveal-user-profile" id="revUserProfile">Yarışmacı</div>
+                        <div class="reveal-user-handle" id="revUserHandle">@kullanici</div>
+                        <div class="reveal-country-line" id="revCountryLine">Ülke • "Şarkı"</div>
+                        <div class="reveal-clip-badge" id="revClipBadge">🎵 Kesit Modu</div>
+                        <div class="reveal-pts-big" id="revScore">0 PUAN</div>
+                        <div style="font-size:8px; color:#ffd166; margin-top:6px;" id="revCounter">1 / 1</div>
+                    </div>
+                </div>
+
+                <div id="festivalOutroView" style="display:none;">
+                    <div class="finale-outro-box">
+                        <div style="font-size:30px; margin-bottom:8px;">👑🎉✨</div>
+                        <div style="font-size:15px; font-weight:900; color:#fff1b8;">Tebrikler Tüm Yarışmacılara!</div>
+                        <div style="font-size:9px; color:#ffd6de; margin-top:6px; line-height:1.5;">
+                            Harika bir sahne performansı ve heyecan yaşattınız. Şimdi matlaşma kalkıyor ve açık liderlik tablosu kullanıcı açıklamalarıyla açılıyor!
+                        </div>
+                        <div class="finale-credit-text">Breskavica ve Golden Ekibi sundu</div>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px;">
+                    <button class="palace-gold-btn" id="festivalNextBtn" onclick="stepFestivalReveal()">Sıradaki Bayrağı Aç ›</button>
+                    <button class="gv-exit-btn" onclick="closeFestivalAndShowRanking()">Açık Tabloya Geç</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        try { tg.ready(); tg.expand(); } catch(e) {}
+
+        const memberUser = tg.initDataUnsafe?.user || { id: 1000001, first_name: "Yıldız Üye", username: "vip_member" };
+        document.getElementById('memberBadge').innerText = (memberUser.first_name || "VIP") + " ✨";
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function areUsernamesRevealed(dataObj = gvOverviewData) {
+            const st = (dataObj && dataObj.state) || {};
+            if (Boolean(st.reveal_usernames)) return true;
+            if (Boolean(st.results_published) || Boolean(st.grand_finale_triggered)) return true;
+            return false;
+        }
+
+        let currentMemberPage = 0;
+        let allMemberApps = [];
+        let festivalAutoShown = false;
+        let selectedCalendarWeekNum = null;
+
+        const MINI_LEGENDS_ICON_HTML = `
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L4 5V11C4 16.55 7.41 21.74 12 23C16.59 21.74 20 16.55 20 11V5L12 2Z" stroke="#f5c451" stroke-width="2" fill="rgba(245,196,81,0.18)"/>
+                <path d="M14.5 7.5L9.5 16.5M9.5 7.5L14.5 16.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="7.2" cy="6.2" r="1.4" fill="#f5c451"/>
+                <path d="M17.4 5.2A1.5 1.5 0 1 0 17.4 7.6A1.2 1.2 0 1 1 17.4 5.2Z" fill="#ffd166"/>
+            </svg>
+        `;
+
+        function renderMemberPages() {
+            const perPage = 9;
+            const totalPages = Math.max(1, Math.ceil(allMemberApps.length / perPage));
+            const track = document.getElementById('memberPagerTrack');
+            const dots = document.getElementById('memberPagerDots');
+
+            let pagesHtml = '';
+            for (let p = 0; p < totalPages; p++) {
+                const slice = allMemberApps.slice(p * perPage, (p + 1) * perPage);
+                let cellsHtml = slice.map((app, idx) => {
+                    const iconContent = app.iconHtml || `<span>${escapeHtml(app.icon || '✨')}</span>`;
+                    return `
+                        <div class="member-app-card" onclick="triggerMemberApp(${p * perPage + idx})">
+                            <div class="member-app-icon ${app.specialClass || ''}">
+                                ${app.badge ? `<span class="app-live-badge">${escapeHtml(app.badge)}</span>` : ''}
+                                ${iconContent}
+                            </div>
+                            <div class="member-app-title">${escapeHtml(app.title)}</div>
+                        </div>
+                    `;
+                }).join('');
+
+                const remainder = perPage - slice.length;
+                for (let b = 0; b < remainder; b++) {
+                    cellsHtml += `
+                        <div class="empty-plus-card">
+                            <div class="empty-plus-box">+</div>
+                            <div class="member-app-title" style="opacity:0.35;">Boş</div>
+                        </div>
+                    `;
+                }
+                pagesHtml += `<div class="member-spring-page">${cellsHtml}</div>`;
+            }
+            track.innerHTML = pagesHtml;
+
+            dots.innerHTML = Array.from({ length: totalPages }, (_, idx) =>
+                `<div class="glitter-dot ${idx === currentMemberPage ? 'active' : ''}" onclick="goMemberPage(${idx})"></div>`
+            ).join('');
+
+            goMemberPage(currentMemberPage);
+        }
+
+        function goMemberPage(pageIdx) {
+            const perPage = 9;
+            const totalPages = Math.max(1, Math.ceil(allMemberApps.length / perPage));
+            currentMemberPage = Math.max(0, Math.min(pageIdx, totalPages - 1));
+            document.getElementById('memberPagerTrack').style.transform = `translateX(-${currentMemberPage * 100}%)`;
+            document.querySelectorAll('#memberPagerDots .glitter-dot').forEach((d, i) => {
+                d.classList.toggle('active', i === currentMemberPage);
+            });
+        }
+
+        let mTouchStartX = 0;
+        const mVp = document.getElementById('memberPagerViewport');
+        mVp.addEventListener('touchstart', (e) => { mTouchStartX = e.changedTouches[0].screenX; }, { passive: true });
+        mVp.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].screenX - mTouchStartX;
+            if (dx < -45) goMemberPage(currentMemberPage + 1);
+            else if (dx > 45) goMemberPage(currentMemberPage - 1);
+        }, { passive: true });
+
+        function triggerMemberApp(index) {
+            const item = allMemberApps[index];
+            if (!item) return;
+            if (item.isGv) openGoldenVision();
+            else if (item.href) { playMlSfx('enter'); window.location.href = item.href; }
+            else { playMlSfx('tap'); showGlitterToast(`${item.icon || '✨'} ${item.title} Açıldı`); }
+        }
+
+        const COUNTRY_FLAGS = {
+            "afganistan": "🇦🇫", "afghanistan": "🇦🇫",
+            "almanya": "🇩🇪", "germany": "🇩🇪",
+            "amerika birlesik devletleri": "🇺🇸", "abd": "🇺🇸", "usa": "🇺🇸", "united states": "🇺🇸", "amerika": "🇺🇸",
+            "andorra": "🇦🇩", "angola": "🇦🇴", "antigua ve barbuda": "🇦🇬", "antigua and barbuda": "🇦🇬",
+            "arjantin": "🇦🇷", "argentina": "🇦🇷", "arnavutluk": "🇦🇱", "albania": "🇦🇱",
+            "avustralya": "🇦🇺", "australia": "🇦🇺", "avusturya": "🇦🇹", "austria": "🇦🇹",
+            "azerbaycan": "🇦🇿", "azerbaijan": "🇦🇿", "bahamalar": "🇧🇸", "bahamas": "🇧🇸",
+            "bahreyn": "🇧🇭", "bahrain": "🇧🇭", "banglades": "🇧🇩", "bangladesh": "🇧🇩",
+            "barbados": "🇧🇧", "belarus": "🇧🇾", "belcika": "🇧🇪", "belgium": "🇧🇪",
+            "belize": "🇧🇿", "benin": "🇧🇯", "bhutan": "🇧🇹",
+            "birlesik arap emirlikleri": "🇦🇪", "bae": "🇦🇪", "uae": "🇦🇪",
+            "birlesik krallik": "🇬🇧", "ingiltere": "🇬🇧", "uk": "🇬🇧", "united kingdom": "🇬🇧",
+            "bolivya": "🇧🇴", "bolivia": "🇧🇴", "bosna-hersek": "🇧🇦", "bosna hersek": "🇧🇦", "bosnia": "🇧🇦",
+            "botsvana": "🇧🇼", "botswana": "🇧🇼", "brezilya": "🇧🇷", "brazil": "🇧🇷",
+            "brunei": "🇧🇳", "bulgaristan": "🇧🇬", "bulgaria": "🇧🇬", "burkina faso": "🇧🇫", "burundi": "🇧🇮",
+            "cape verde": "🇨🇻", "yesil burun adalari": "🇨🇻", "cad": "🇹🇩", "chad": "🇹🇩",
+            "cekya": "🇨🇿", "czechia": "🇨🇿", "cezayir": "🇩🇿", "algeria": "🇩🇿",
+            "cibuti": "🇩🇯", "djibouti": "🇩🇯", "cin": "🇨🇳", "china": "🇨🇳",
+            "danimarka": "🇩🇰", "denmark": "🇩🇰", "dogu timor": "🇹🇱", "timor-leste": "🇹🇱",
+            "dominika": "🇩🇲", "dominica": "🇩🇲", "dominik cumhuriyeti": "🇩🇴", "dominican republic": "🇩🇴",
+            "ekvador": "🇪🇨", "ecuador": "🇪🇨", "ekvator ginesi": "🇬🇶", "equatorial guinea": "🇬🇶",
+            "el salvador": "🇸🇻", "endonezya": "🇮🇩", "indonesia": "🇮🇩",
+            "eritre": "🇪🇷", "eritrea": "🇪🇷", "ermenistan": "🇦🇲", "armenia": "🇦🇲",
+            "estonya": "🇪🇪", "estonia": "🇪🇪", "esvatini": "🇸🇿", "eswatini": "🇸🇿",
+            "etiyopya": "🇪🇹", "ethiopia": "🇪🇹", "fas": "🇲🇦", "morocco": "🇲🇦",
+            "fiji": "🇫🇯", "fildisi sahili": "🇨🇮", "cote d'ivoire": "🇨🇮", "ivory coast": "🇨🇮",
+            "filistin": "🇵🇸", "palestine": "🇵🇸", "filipinler": "🇵🇭", "philippines": "🇵🇭",
+            "finlandiya": "🇫🇮", "finland": "🇫🇮", "fransa": "🇫🇷", "france": "🇫🇷",
+            "gabon": "🇬🇦", "gambiya": "🇬🇲", "gambia": "🇬🇲", "gana": "🇬🇭", "ghana": "🇬🇭",
+            "gine": "🇬🇳", "guinea": "🇬🇳", "gine-bissau": "🇬🇼", "guinea-bissau": "🇬🇼",
+            "grenada": "🇬🇩", "guyana": "🇬🇾", "guatemala": "🇬🇹",
+            "guney afrika": "🇿🇦", "south africa": "🇿🇦", "guney kore": "🇰🇷", "south korea": "🇰🇷",
+            "guney sudan": "🇸🇸", "south sudan": "🇸🇸", "gurcistan": "🇬🇪", "georgia": "🇬🇪",
+            "haiti": "🇭🇹", "hirvatistan": "🇭🇷", "croatia": "🇭🇷",
+            "hindistan": "🇮🇳", "india": "🇮🇳", "hollanda": "🇳🇱", "netherlands": "🇳🇱",
+            "honduras": "🇭🇳", "irak": "🇮🇶", "iraq": "🇮🇶", "iran": "🇮🇷",
+            "irlanda": "🇮🇪", "ireland": "🇮🇪", "ispanya": "🇪🇸", "spain": "🇪🇸",
+            "israil": "🇮🇱", "israel": "🇮🇱", "isvec": "🇸🇪", "sweden": "🇸🇪",
+            "isvicre": "🇨🇭", "switzerland": "🇨🇭", "italya": "🇮🇹", "italy": "🇮🇹",
+            "izlanda": "🇮🇸", "iceland": "🇮🇸", "jamaika": "🇯🇲", "jamaica": "🇯🇲",
+            "japonya": "🇯🇵", "japan": "🇯🇵", "kambocya": "🇰🇭", "cambodia": "🇰🇭",
+            "kamerun": "🇨🇲", "cameroon": "🇨🇲", "kanada": "🇨🇦", "canada": "🇨🇦",
+            "karadag": "🇲🇪", "montenegro": "🇲🇪", "katar": "🇶🇦", "qatar": "🇶🇦",
+            "kazakistan": "🇰🇿", "kazakhstan": "🇰🇿", "kenya": "🇰🇪",
+            "kibris": "🇨🇾", "cyprus": "🇨🇾", "kirgizistan": "🇰🇬", "kyrgyzstan": "🇰🇬",
+            "kiribati": "🇰🇮", "kolombiya": "🇨🇴", "colombia": "🇨🇴", "komorlar": "🇰🇲", "comoros": "🇰🇲",
+            "kongo cumhuriyeti": "🇨🇬", "kongo demokratik cumhuriyeti": "🇨🇩", "congo": "🇨🇬",
+            "kosta rika": "🇨🇷", "costa rica": "🇨🇷", "kuveyt": "🇰🇼", "kuwait": "🇰🇼",
+            "kuzey kore": "🇰🇵", "north korea": "🇰🇵", "kuzey makedonya": "🇲🇰", "north macedonia": "🇲🇰",
+            "kuba": "🇨🇺", "cuba": "🇨🇺", "lesotho": "🇱🇸", "letonya": "🇱🇻", "latvia": "🇱🇻",
+            "liberya": "🇱🇷", "liberia": "🇱🇷", "libya": "🇱🇾", "lihtenstayn": "🇱🇮", "liechtenstein": "🇱🇮",
+            "litvanya": "🇱🇹", "lithuania": "🇱🇹", "lubnan": "🇱🇧", "lebanon": "🇱🇧",
+            "luksemburg": "🇱🇺", "luxembourg": "🇱🇺", "madagaskar": "🇲🇬", "madagascar": "🇲🇬",
+            "malawi": "🇲🇼", "maldivler": "🇲🇻", "maldives": "🇲🇻", "malezya": "🇲🇾", "malaysia": "🇲🇾",
+            "mali": "🇲🇱", "malta": "🇲🇹", "marshall adalari": "🇲🇭", "marshall islands": "🇲🇭",
+            "mauritius": "🇲🇺", "meksika": "🇲🇽", "mexico": "🇲🇽", "misir": "🇪🇬", "egypt": "🇪🇬",
+            "mikronezya": "🇫🇲", "micronesia": "🇫🇲", "mogolistan": "🇲🇳", "mongolia": "🇲🇳",
+            "moldova": "🇲🇩", "monaco": "🇲🇨", "mozambik": "🇲🇿", "mozambique": "🇲🇿",
+            "myanmar": "🇲🇲", "namibya": "🇳🇦", "namibia": "🇳🇦", "nauru": "🇳🇷", "nepal": "🇳🇵",
+            "nijer": "🇳🇪", "niger": "🇳🇪", "nijerya": "🇳🇬", "nigeria": "🇳🇬",
+            "nikaragua": "🇳🇮", "nicaragua": "🇳🇮", "norvec": "🇳🇴", "norway": "🇳🇴",
+            "orta afrika cumhuriyeti": "🇨🇫", "ozbekistan": "🇺🇿", "uzbekistan": "🇺🇿",
+            "pakistan": "🇵🇰", "palau": "🇵🇼", "panama": "🇵🇦",
+            "papua yeni gine": "🇵🇬", "papua new guinea": "🇵🇬", "paraguay": "🇵🇾", "peru": "🇵🇪",
+            "polonya": "🇵🇱", "poland": "🇵🇱", "portekiz": "🇵🇹", "portugal": "🇵🇹",
+            "romanya": "🇷🇴", "romania": "🇷🇴", "ruanda": "🇷🇼", "rwanda": "🇷🇼",
+            "rusya": "🇷🇺", "russia": "🇷🇺", "saint kitts ve nevis": "🇰🇳", "saint lucia": "🇱🇨",
+            "saint vincent ve grenadinler": "🇻🇨", "samoa": "🇼🇸", "san marino": "🇸🇲",
+            "sao tome ve principe": "🇸🇹", "senegal": "🇸🇳", "seyseller": "🇸🇨", "seychelles": "🇸🇨",
+            "sirbistan": "🇷🇸", "serbia": "🇷🇸", "sierra leone": "🇸🇱", "singapur": "🇸🇬", "singapore": "🇸🇬",
+            "slovakya": "🇸🇰", "slovakia": "🇸🇰", "slovenya": "🇸🇮", "slovenia": "🇸🇮",
+            "solomon adalari": "🇸🇧", "somali": "🇸🇴", "somalia": "🇸🇴", "sri lanka": "🇱🇰",
+            "sudan": "🇸🇩", "surinam": "🇸🇷", "suriname": "🇸🇷", "suriye": "🇸🇾", "syria": "🇸🇾",
+            "suudi arabistan": "🇸🇦", "saudi arabia": "🇸🇦", "tacikistan": "🇹🇯", "tajikistan": "🇹🇯",
+            "tanzanya": "🇹🇿", "tanzania": "🇹🇿", "tayland": "🇹🇭", "thailand": "🇹🇭",
+            "togo": "🇹🇬", "tonga": "🇹🇴", "trinidad ve tobago": "🇹🇹", "tunus": "🇹🇳", "tunisia": "🇹🇳",
+            "tuvalu": "🇹🇻", "turkiye": "🇹🇷", "turkey": "🇹🇷", "tr": "🇹🇷",
+            "turkmenistan": "🇹🇲", "uganda": "🇺🇬", "ukrayna": "🇺🇦", "ukraine": "🇺🇦",
+            "umman": "🇴🇲", "oman": "🇴🇲", "uruguay": "🇺🇾", "vanuatu": "🇻🇺",
+            "vatikan": "🇻🇦", "vatican": "🇻🇦", "venezuela": "🇻🇪", "vietnam": "🇻🇳",
+            "yemen": "🇾🇪", "yeni zelanda": "🇳🇿", "new zealand": "🇳🇿",
+            "zambiya": "🇿🇲", "zambia": "🇿🇲", "zimbabve": "🇿🇼", "zimbabwe": "🇿🇼"
+        };
+
+        function foldTurkishText(str) {
+            return (str || "").toLowerCase()
+                .replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s")
+                .replace(/ı/g, "i").replace(/i̇/g, "i").replace(/ö/g, "o").replace(/ç/g, "c")
+                .replace(/ã/g, "a").replace(/é/g, "e").trim();
+        }
+
+        function resolveCountryFlag(rawName) {
+            const folded = foldTurkishText(rawName);
+            if (!folded) return "🏳️";
+            if (COUNTRY_FLAGS[folded]) return COUNTRY_FLAGS[folded];
+            return "🏳️";
+        }
+
+        function syncAutoFlag() {
+            const val = document.getElementById('gvPrimaryCountryInput').value;
+            document.getElementById('gvAutoFlagBox').value = resolveCountryFlag(val);
+        }
+
+        let soundEnabled = true;
+        let audioCtx = null;
+        function ensureAudioCtx() {
+            if (!soundEnabled) return null;
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            return audioCtx;
+        }
+        function playTone(freq, duration, type = 'triangle', delay = 0, gainPeak = 0.15) {
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+            const start = ctx.currentTime + delay;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(gainPeak, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(start); osc.stop(start + duration + 0.02);
+        }
+        function playMlSfx(kind) {
+            if (!soundEnabled) return;
+            if (kind === 'enter') { playTone(523.25, 0.13, 'triangle', 0, 0.14); playTone(659.25, 0.13, 'triangle', 0.06, 0.14); playTone(783.99, 0.22, 'sawtooth', 0.12, 0.12); }
+            else if (kind === 'seal') { playTone(440, 0.09, 'square', 0, 0.11); playTone(880, 0.2, 'triangle', 0.07, 0.15); }
+            else if (kind === 'twelve') { playTone(587.33, 0.11, 'triangle', 0, 0.15); playTone(783.99, 0.11, 'triangle', 0.07, 0.15); playTone(1046.5, 0.26, 'sine', 0.14, 0.17); }
+            else if (kind === 'tap') { playTone(620, 0.05, 'sine', 0, 0.08); }
+            else if (kind === 'error') { playTone(210, 0.14, 'sawtooth', 0, 0.13); playTone(165, 0.18, 'sawtooth', 0.1, 0.13); }
+        }
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundBtn').innerText = soundEnabled ? "🔊 SES" : "🔇 SESSİZ";
+            document.getElementById('gvSoundBtn').innerText = soundEnabled ? "🔊" : "🔇";
+            if (centralAudio) centralAudio.muted = !soundEnabled;
+            if (soundEnabled) playMlSfx('tap');
+        }
+        function showGlitterToast(msg) {
+            const t = document.getElementById('glitterToast');
+            t.innerText = msg; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        const centralAudio = new Audio();
+        centralAudio.preload = "metadata";
+        let activeTrackList = [];
+        let activeTrackIndex = -1;
+        let clipStopTimer = null;
+        let clipEndBoundarySec = null;
+
+        function fmtSec(sec) {
+            const s = Math.max(0, Math.floor(Number(sec || 0)));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${m}:${String(r).padStart(2, '0')}`;
+        }
+
+        function clearClipTimer() {
+            if (clipStopTimer) {
+                clearTimeout(clipStopTimer);
+                clipStopTimer = null;
+            }
+            clipEndBoundarySec = null;
+        }
+
+        function stopCentralAudio(hideDock = false) {
+            clearClipTimer();
+            try {
+                centralAudio.pause();
+                centralAudio.currentTime = 0;
+            } catch (e) {}
+            document.getElementById('spPlayPauseBtn').innerText = "▶";
+            if (hideDock) {
+                activeTrackIndex = -1;
+                document.getElementById('spotifyDockPlayer').classList.remove('open');
+                if (gvOverviewData) renderPlaylistPanel(gvOverviewData.entries || [], gvOverviewData.comments || []);
+            }
+        }
+
+        function playSongByIndex(idx, options = {}) {
+            const list = activeTrackList || [];
+            if (!list.length || idx < 0 || idx >= list.length) return;
+            const track = list[idx];
+            if (!track || !track.audio_url) {
+                stopCentralAudio(false);
+                if (!options.silentMissing) showGlitterToast("Bu şarkı için MP3 dosyası yüklenmemiş.");
+                return;
+            }
+
+            clearClipTimer();
+            activeTrackIndex = idx;
+            document.getElementById('spotifyDockPlayer').classList.add('open');
+            document.getElementById('spNowTitle').innerText = `${track.flag || '🏳️'} ${track.country} — ${track.song}`;
+            document.getElementById('spNowSub').innerText = options.isClip
+                ? `${track.artist} • Final Kesit (${options.clipDurationSec || 20}sn)`
+                : `${track.artist} • Tam Şarkı`;
+            document.getElementById('spPlayPauseBtn').innerText = "⏸";
+
+            const startSec = options.isClip ? Math.max(0, Number(track.clip_start_sec || 0)) : 0;
+            const durSec = options.isClip ? Math.max(1, Number(options.clipDurationSec || track.clip_duration_sec || 20)) : 0;
+
+            if (centralAudio.src !== new URL(track.audio_url, window.location.origin).href) {
+                centralAudio.src = track.audio_url;
+            }
+            centralAudio.muted = !soundEnabled;
+
+            const startPlayback = () => {
+                try {
+                    if (options.isClip && startSec > 0 && startSec < (centralAudio.duration || Infinity)) {
+                        centralAudio.currentTime = startSec;
+                    } else if (!options.isClip) {
+                        centralAudio.currentTime = 0;
+                    }
+                    const playPromise = centralAudio.play();
+                    if (playPromise && typeof playPromise.catch === 'function') {
+                        playPromise.catch(() => {
+                            document.getElementById('spPlayPauseBtn').innerText = "▶";
+                        });
+                    }
+                    if (options.isClip && durSec > 0) {
+                        clipEndBoundarySec = (centralAudio.currentTime || startSec) + durSec;
+                        clipStopTimer = setTimeout(() => {
+                            stopCentralAudio(false);
+                        }, durSec * 1000);
+                    }
+                } catch (e) {}
+            };
+
+            if (centralAudio.readyState >= 1) {
+                startPlayback();
+            } else {
+                const onLoaded = () => {
+                    centralAudio.removeEventListener('loadedmetadata', onLoaded);
+                    startPlayback();
+                };
+                centralAudio.addEventListener('loadedmetadata', onLoaded);
+            }
+
+            renderPlaylistPanel(gvOverviewData?.entries || [], gvOverviewData?.comments || []);
+        }
+
+        function togglePlayPauseTrack() {
+            if (!centralAudio.src) return;
+            if (centralAudio.paused) {
+                centralAudio.play().catch(() => {});
+                document.getElementById('spPlayPauseBtn').innerText = "⏸";
+            } else {
+                centralAudio.pause();
+                document.getElementById('spPlayPauseBtn').innerText = "▶";
+            }
+        }
+
+        function playPrevTrack() {
+            if (!activeTrackList.length) return;
+            const prevIdx = (activeTrackIndex - 1 + activeTrackList.length) % activeTrackList.length;
+            playSongByIndex(prevIdx);
+        }
+
+        function playNextTrack() {
+            if (!activeTrackList.length) return;
+            const nextIdx = (activeTrackIndex + 1) % activeTrackList.length;
+            playSongByIndex(nextIdx);
+        }
+
+        function seekAudioTrack(evt) {
+            if (!centralAudio.duration) return;
+            const rect = evt.currentTarget.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (evt.clientX - rect.left) / rect.width));
+            centralAudio.currentTime = ratio * centralAudio.duration;
+        }
+
+        centralAudio.addEventListener('error', () => {
+            clearClipTimer();
+            document.getElementById('spPlayPauseBtn').innerText = "▶";
+            document.getElementById('spNowSub').innerText = "Ses dosyası açılamadı veya desteklenmiyor.";
+            if (gvOverviewData) renderPlaylistPanel(gvOverviewData.entries || [], gvOverviewData.comments || []);
+        });
+
+        centralAudio.addEventListener('timeupdate', () => {
+            const cur = centralAudio.currentTime || 0;
+            const dur = centralAudio.duration || 0;
+            if (clipEndBoundarySec !== null && cur >= clipEndBoundarySec) {
+                stopCentralAudio(false);
+                return;
+            }
+            const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+            document.getElementById('spProgressFill').style.width = `${pct}%`;
+            document.getElementById('spTimeCur').innerText = fmtSec(cur);
+            document.getElementById('spTimeDur').innerText = fmtSec(dur);
+        });
+
+        centralAudio.addEventListener('ended', () => {
+            clearClipTimer();
+            document.getElementById('spPlayPauseBtn').innerText = "▶";
+            document.getElementById('spProgressFill').style.width = "0%";
+        });
+
+        function renderPlaylistPanel(entries, comments = []) {
+            const container = document.getElementById('gvPlaylistContainer');
+            const openFeed = document.getElementById('gvOpenCommentsFeed');
+            if (!container) return;
+
+            activeTrackList = entries || [];
+            if (!activeTrackList.length) {
+                container.innerHTML = `<div class="palace-card"><div class="palace-muted">Henüz onaylanmış şarkı bulunmuyor.</div></div>`;
+            } else {
+                container.innerHTML = activeTrackList.map((ev, idx) => {
+                    const isCur = idx === activeTrackIndex && !centralAudio.paused;
+                    const hasAudio = Boolean(ev.audio_url);
+                    const clipInfo = `Final Kesit: ${ev.clip_duration_sec || 20}sn`;
+                    return `
+                        <div class="track-list-row ${idx === activeTrackIndex ? 'is-playing' : ''}" onclick="playSongByIndex(${idx})">
+                            <div class="track-left-info">
+                                <div class="track-flag-badge">${escapeHtml(ev.flag || '🏳️')}</div>
+                                <div class="track-meta-col">
+                                    <div class="track-main-title">${escapeHtml(ev.country)} — ${escapeHtml(ev.song)}</div>
+                                    <div class="track-sub-line">${escapeHtml(ev.artist)} • ${hasAudio ? `Tam Şarkı Hazır (${clipInfo})` : 'MP3 Bekleniyor'}</div>
+                                </div>
+                            </div>
+                            <div class="track-play-pill">${isCur ? '⏸ ÇALIYOR' : (hasAudio ? '▶ ÇAL' : '—')}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (openFeed) {
+                const entryMap = {};
+                (entries || []).forEach(e => { entryMap[Number(e.entry_id)] = e; });
+                const list = comments || [];
+                if (!list.length) {
+                    openFeed.innerHTML = `<div class="palace-muted">Henüz yayınlanan açık yorum bulunmuyor. Sahne sekmesinden bayrak/ülke seçip yorum bırakabilirsin.</div>`;
+                } else {
+                    openFeed.innerHTML = list.map(c => {
+                        const target = entryMap[Number(c.entry_id)];
+                        const countryBadge = target ? `${escapeHtml(target.flag || '🏳️')} <b>${escapeHtml(target.country)}</b>` : `🏳️ <b>Genel</b>`;
+                        return `
+                            <div class="open-comment-item">
+                                <div>${countryBadge} • <b style="color:#ffd166;">@${escapeHtml(c.username)}</b> <span style="color:#d8a4b2;">(${escapeHtml(c.timestamp || '')})</span></div>
+                                <div style="margin-top:3px; color:#fff;">${escapeHtml(c.text)}</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        function onCommentCountrySelect() {
+            const sel = document.getElementById('gvCommentTargetSelect');
+            const inp = document.getElementById('gvCommentInput');
+            if (!sel || !inp || !gvOverviewData) return;
+            const eid = Number(sel.value || 0);
+            const target = (gvOverviewData.entries || []).find(e => Number(e.entry_id) === eid);
+            if (target && !inp.value.trim()) {
+                inp.placeholder = `${target.flag || '🏳️'} ${target.country} şarkısı hakkında yorum yaz...`;
+            }
+        }
+
+        function getWeekDisplayLabel(w) {
+            const concept = String(w.concept || '').trim();
+            const wtype = String(w.week_type || '').trim();
+            if (concept && !concept.toLowerCase().startsWith('standart eurovision haftası') && !concept.toLowerCase().startsWith('özel konsept / saygı haftası')) {
+                return concept;
+            }
+            return wtype || concept || 'HAFTA';
+        }
+
+        function renderSelectedWeekNoteBox() {
+            const box = document.getElementById('gvSelectedWeekDetail');
+            if (!box || !gvOverviewData || !Array.isArray(gvOverviewData.weeks)) return;
+            const targetNum = selectedCalendarWeekNum || Number(gvOverviewData.current_week || 1);
+            const wk = gvOverviewData.weeks.find(x => Number(x.week) === Number(targetNum));
+            if (wk) {
+                const label = getWeekDisplayLabel(wk);
+                box.innerHTML = `<b>Hafta ${wk.week} • ${escapeHtml(label)}</b> [${escapeHtml(wk.week_type || '')}]<br>📝 <b>Host Notu:</b> ${escapeHtml(wk.rule_note || 'Bu hafta için Host notu girilmedi.')}`;
+            }
+        }
+
+        function selectWeekPreview(weekNum) {
+            selectedCalendarWeekNum = Number(weekNum || 1);
+            renderSelectedWeekNoteBox();
+            if (gvOverviewData) renderGoldenVision(gvOverviewData);
+            playMlSfx('tap');
+        }
+
+        let gvOverviewData = null;
+        let draftAllocations = {};
+        let festivalOrderedList = [];
+        let festivalIndex = 0;
+
+        let fwAnimId = null;
+        let fwParticles = [];
+
+        async function loadMemberEvents() {
+            const baseApps = [
+                { title: 'GOLDENVISION', icon: '👑', badge: 'SARAY', specialClass: 'gv-special', isGv: true },
+                { title: 'Mini Legends', iconHtml: MINI_LEGENDS_ICON_HTML, badge: 'YENİ', specialClass: 'ml-special', href: '/mini_legends.html' }
+            ];
+            try {
+                const res = await fetch('/api/events/list?only_active=true');
+                const extra = await res.json();
+                const merged = [...baseApps];
+                (extra || []).forEach(ev => {
+                    const upper = String(ev.title || '').toUpperCase();
+                    if (upper !== 'GOLDENVISION' && upper !== 'MINI LEGENDS' && !merged.some(m => m.title === ev.title)) {
+                        merged.push({ title: ev.title, icon: ev.icon || '✨', badge: ev.badge || 'YENİ' });
+                    }
+                });
+                allMemberApps = merged;
+            } catch (e) {
+                allMemberApps = baseApps;
+            }
+            renderMemberPages();
+        }
+
+        async function openGoldenVision() {
+            playMlSfx('enter');
+            document.getElementById('gvStageModal').classList.add('open');
+            await refreshGoldenVision();
+        }
+        function closeGoldenVision() {
+            playMlSfx('tap');
+            stopCentralAudio(true);
+            document.getElementById('gvStageModal').classList.remove('open');
+            document.getElementById('gvStageModal').classList.remove('stage-frosted');
+        }
+        function switchGvTab(tabKey) {
+            playMlSfx('tap');
+            ['sahne', 'sarkilar', 'oylama', 'tablo', 'sezon'].forEach(k => {
+                document.getElementById('nav-' + k).classList.toggle('active', k === tabKey);
+                document.getElementById('panel-' + k).classList.toggle('active', k === tabKey);
+            });
+            refreshGoldenVision();
+        }
+
+        async function refreshGoldenVision() {
+            try {
+                const res = await fetch(`/api/goldenvision/overview?user_id=${memberUser.id}`);
+                gvOverviewData = await res.json();
+                renderGoldenVision(gvOverviewData);
+            } catch (e) {}
+        }
+
+        function renderGoldenVision(data) {
+            const season = data.season || 3;
+            const week = data.current_week || 1;
+            const wk = data.active_week || {};
+            const st = data.state || {};
+
+            const activeLabel = getWeekDisplayLabel(wk);
+            document.getElementById('gvHeaderTitle').innerText = `👑 GOLDENVISION • SEZON ${season}`;
+            document.getElementById('gvHeaderWeek').innerText = `Hafta ${week} • ${activeLabel}`;
+            document.getElementById('gvConceptTitle').innerText = `${activeLabel} — ${wk.concept || ''}`;
+
+            const limitText = wk.no_view_limit
+                ? "Konsept Haftası: İzlenme sınırı yok"
+                : `Genel ${st.max_views_million || 75}M • ABD & TR ${st.special_country_limit_million || 50}M`;
+            document.getElementById('gvRuleNote').innerText = `${wk.rule_note || ''} • Süre: ${st.song_duration_sec || 120} sn • ${limitText}`;
+
+            const notifs = data.my_notifications || [];
+            const notifCard = document.getElementById('gvNotificationsCard');
+            if (notifs.length > 0) {
+                notifCard.style.display = 'block';
+                document.getElementById('gvNotificationsList').innerHTML = notifs.map(n =>
+                    `<div style="background:rgba(24,2,7,0.85); border:1px solid rgba(255,209,102,0.4); border-radius:8px; padding:7px 9px; font-size:8px;">
+                        <b style="color:#ffd166;">${escapeHtml(n.title)}</b> — ${escapeHtml(n.message)}
+                    </div>`
+                ).join('');
+            } else notifCard.style.display = 'none';
+
+            if (data.ban_info && data.ban_info.banned) {
+                document.getElementById('gvMyEntrySummary').innerText = `⛔ ${data.ban_info.reason}`;
+            } else if (data.my_entry) {
+                const me = data.my_entry;
+                document.getElementById('gvMyEntrySummary').innerText = `✅ ONAYLANDI: ${me.flag} ${me.country} — "${me.song}" (${me.artist}) • ${me.views_m}M`;
+            } else if (data.my_pending) {
+                const mp = data.my_pending;
+                document.getElementById('gvMyEntrySummary').innerText = `⏳ ONAY BEKLENİYOR: ${mp.flag} ${mp.country} — "${mp.song}" (${mp.artist}) • ${mp.views_m}M`;
+            } else {
+                document.getElementById('gvMyEntrySummary').innerText = `Seçimlerin sonuç açıklanana kadar gizli kalır; sızdırmanın cezası 3 hafta yarışma banıdır (tekrarda gruptan/yarışmadan ban).`;
+            }
+
+            const commentsOpen = Boolean(st.comments_open);
+            document.getElementById('gvCommentsLockNote').innerText = commentsOpen
+                ? "🟢 Açık Yorum Haftası Aktif: Bayrak/ülke seçip fikrini yazabilirsin; yorumlar Şarkılar ekranında görünür."
+                : "🔒 Yorumlar kapalı (Host açık yorum haftasını açtığında yorum gönderebilirsin; mevcut yorumlar açık).";
+
+            const selEl = document.getElementById('gvCommentTargetSelect');
+            const prevSelVal = selEl.value;
+            selEl.innerHTML = (data.entries || []).map(e =>
+                `<option value="${e.entry_id}">${escapeHtml(e.flag || '🏳️')} ${escapeHtml(e.country)}</option>`
+            ).join('') || `<option value="0">🏳️ Genel</option>`;
+            if (prevSelVal && Array.from(selEl.options).some(o => o.value === prevSelVal)) {
+                selEl.value = prevSelVal;
+            }
+            onCommentCountrySelect();
+
+            const entryLookup = {};
+            (data.entries || []).forEach(e => { entryLookup[Number(e.entry_id)] = e; });
+
+            document.getElementById('gvCommentsList').innerHTML = (data.comments || []).map(c => {
+                const t = entryLookup[Number(c.entry_id)];
+                const cFlag = t ? `${escapeHtml(t.flag || '🏳️')} ${escapeHtml(t.country)}` : '🏳️ Genel';
+                return `<div style="background:rgba(24,2,7,0.8); padding:6px 8px; border-radius:8px; font-size:8px;">${cFlag} • <b style="color:#ffd166;">@${escapeHtml(c.username)}</b>: ${escapeHtml(c.text)}</div>`;
+            }).join('') || `<div class="palace-muted">Henüz yorum yok.</div>`;
+
+            renderPlaylistPanel(data.entries || [], data.comments || []);
+
+            const votingContainer = document.getElementById('gvVotingListContainer');
+            const entries = data.entries || [];
+            if (!entries.length) {
+                votingContainer.innerHTML = `<div class="palace-card"><div class="palace-muted">Onaylanmış yarışan şarkı bulunmuyor.</div></div>`;
+            } else {
+                const fullScale = [12, 10, 8, 7, 6, 5, 4, 3, 2, 1];
+                const votableCount = entries.filter(e => Number(e.user_id) !== Number(memberUser.id)).length;
+                const activeScale = votableCount > 0 ? fullScale.slice(0, Math.min(fullScale.length, votableCount)) : fullScale;
+                document.getElementById('gvVotingSubNote').innerText = `Aktif Puan Skalası: ${activeScale.join(' • ')} (Her puan tek şarkıya verilir)`;
+
+                votingContainer.innerHTML = entries.map(ev => {
+                    const isOwn = Number(ev.user_id) === Number(memberUser.id);
+                    const currentPts = draftAllocations[ev.entry_id] || 0;
+                    const chips = activeScale.map(p => {
+                        const sel = currentPts === p ? 'selected' : '';
+                        const dis = isOwn ? 'disabled style="opacity:0.35;"' : '';
+                        return `<button class="pts-chip ${sel}" ${dis} onclick="pickBallotPoints(${ev.entry_id}, ${p})">${p}</button>`;
+                    }).join('');
+                    return `<div class="vote-entry-card"><div class="vote-entry-top"><div><div class="vote-song-title">${escapeHtml(ev.flag)} ${escapeHtml(ev.country)} — ${escapeHtml(ev.song)} ${isOwn ? '(Senin Şarkın)' : ''}</div><div class="vote-artist-sub">${escapeHtml(ev.artist)}</div></div><div style="font-size:9px; font-weight:900; color:#ffd166;">${currentPts ? currentPts + ' PUAN' : '-'}</div></div><div class="pts-chip-row">${chips}</div></div>`;
+                }).join('');
+            }
+
+            renderScoreMatrixAndRanking(data.ranking || [], data.comments || [], data);
+
+            if (!selectedCalendarWeekNum) selectedCalendarWeekNum = Number(week);
+            document.getElementById('gv25WeeksGrid').innerHTML = (data.weeks || []).map(w => {
+                const label = getWeekDisplayLabel(w);
+                const isCur = Number(w.week) === Number(week);
+                const isSel = Number(w.week) === Number(selectedCalendarWeekNum);
+                return `<div class="week-mini-box ${isCur ? 'is-current' : ''} ${isSel ? 'is-selected' : ''}" onclick="selectWeekPreview(${w.week})"><div class="week-mini-num">H${w.week}</div><div class="week-mini-type">${escapeHtml(label)}</div></div>`;
+            }).join('');
+            renderSelectedWeekNoteBox();
+
+            if (st.grand_finale_triggered && !festivalAutoShown && (data.ranking || []).length > 0) {
+                festivalAutoShown = true;
+                startFestivalSequence();
+            }
+        }
+
+        function pickBallotPoints(entryId, pts) {
+            Object.keys(draftAllocations).forEach(k => { if (Number(draftAllocations[k]) === Number(pts)) delete draftAllocations[k]; });
+            if (draftAllocations[entryId] === pts) { delete draftAllocations[entryId]; playMlSfx('tap'); }
+            else { draftAllocations[entryId] = pts; playMlSfx(pts === 12 ? 'twelve' : 'tap'); }
+            if (gvOverviewData) renderGoldenVision(gvOverviewData);
+        }
+
+        async function sendGvEntry(btn) {
+            if (btn) btn.disabled = true;
+            try {
+                const rawCountries = document.getElementById('gvCountriesInput').value.trim();
+                const country = document.getElementById('gvPrimaryCountryInput').value.trim();
+                const flag = (document.getElementById('gvAutoFlagBox').value || resolveCountryFlag(country) || "🏳️").trim();
+
+                const res = await fetch('/api/goldenvision/entry', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: memberUser.id,
+                        username: memberUser.username || memberUser.first_name || '',
+                        full_name: memberUser.first_name || '',
+                        countries: rawCountries,
+                        country,
+                        flag,
+                        artist: document.getElementById('gvArtistInput').value.trim(),
+                        song: document.getElementById('gvSongInput').value.trim(),
+                        song_url: document.getElementById('gvSongUrlInput').value.trim(),
+                        views_amount: parseFloat(document.getElementById('gvViewsAmountInput').value || '0'),
+                        views_unit: document.getElementById('gvViewsUnitSelect').value,
+                        pair_partner: document.getElementById('gvPairInput').value.trim()
+                    })
+                });
+                const d = await res.json();
+                if (!d.success) { playMlSfx('error'); return alert(d.error || 'Katılım reddedildi.'); }
+                playMlSfx('seal');
+                showGlitterToast("✔ DB Kaydedildi: Başvurun Host Onayında!");
+                await refreshGoldenVision();
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function sendGvBallot(btn) {
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/goldenvision/ballot', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: memberUser.id,
+                        username: memberUser.username || memberUser.first_name || '',
+                        voter_flag: (document.getElementById('gvAutoFlagBox').value || '🏳️').trim(),
+                        allocations: draftAllocations
+                    })
+                });
+                const d = await res.json();
+                if (!d.success) { playMlSfx('error'); return alert(d.error || 'Oylar kaydedilemedi.'); }
+                playMlSfx('twelve');
+                showGlitterToast("✔ DB Kaydedildi: Oyların Mühürlendi!");
+                await refreshGoldenVision();
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function sendGvComment(btn) {
+            if (btn) btn.disabled = true;
+            try {
+                const eid = Number(document.getElementById('gvCommentTargetSelect').value || 0);
+                let rawText = document.getElementById('gvCommentInput').value.trim();
+                const target = (gvOverviewData?.entries || []).find(e => Number(e.entry_id) === eid);
+                if (target && rawText && !rawText.toLowerCase().includes(String(target.country || '').toLowerCase()) && !rawText.includes(target.flag || '')) {
+                    rawText = `${target.flag || '🏳️'} ${target.country}: ${rawText}`;
+                }
+                const res = await fetch('/api/goldenvision/comment', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: memberUser.id,
+                        username: memberUser.username || memberUser.first_name || 'Üye',
+                        entry_id: eid,
+                        text: rawText
+                    })
+                });
+                const d = await res.json();
+                if (!d.success) { playMlSfx('error'); return alert(d.error || 'Yorum gönderilemedi.'); }
+                document.getElementById('gvCommentInput').value = '';
+                showGlitterToast("✔ DB Kaydedildi: Açık Yorum Eklendi!");
+                await refreshGoldenVision();
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        function renderScoreMatrixAndRanking(ranking, comments = [], dataObj = gvOverviewData) {
+            const matrixEl = document.getElementById('gvMatrixContainer');
+            const rankEl = document.getElementById('gvRankingContainer');
+            if (!ranking.length) {
+                matrixEl.innerHTML = `<div style="padding:12px; font-size:8.5px; color:#f3c6cf;">Henüz puan tablosu oluşmadı.</div>`;
+                rankEl.innerHTML = `<div class="palace-muted">Sıralama bekleniyor...</div>`;
+                return;
+            }
+            const showNames = areUsernamesRevealed(dataObj);
+            const votersMap = {};
+            ranking.forEach(row => Object.entries(row.votes_from || {}).forEach(([vid, vobj]) => { votersMap[vid] = vobj.flag || '🏳️'; }));
+            const voterIds = Object.keys(votersMap);
+            const ths = `<th>ÜLKE</th>` + voterIds.map(vid => `<th>${escapeHtml(votersMap[vid])}</th>`).join('') + `<th>TOPLAM</th>`;
+            const trs = ranking.map((row, idx) => {
+                const pos = String(idx + 1).padStart(2, '0');
+                const tds = voterIds.map(vid => {
+                    const info = (row.votes_from || {})[vid];
+                    if (!info) return `<td class="cell-pts">-</td>`;
+                    return `<td class="${Number(info.pts) === 12 ? 'cell-twelve' : 'cell-pts'}">${info.pts}</td>`;
+                }).join('');
+                return `<tr><td style="text-align:left; font-weight:800;">${pos} ${escapeHtml(row.flag)} ${escapeHtml(row.country)}</td>${tds}<td style="font-weight:900; color:#fff1b8;">${row.total}</td></tr>`;
+            }).join('');
+            matrixEl.innerHTML = `<table class="score-matrix-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+
+            rankEl.innerHTML = ranking.map((row, idx) => {
+                const entryComments = (comments || []).filter(c => Number(c.entry_id) === Number(row.entry_id));
+                const voteDetails = Object.values(row.votes_from || {}).map(v => `${escapeHtml(v.flag)} ${v.pts}p`).join(' • ');
+                const commentLines = entryComments.map(c => `💬 <b>@${escapeHtml(c.username)}</b>: ${escapeHtml(c.text)}`).join('<br>');
+                const notesHtml = (voteDetails || commentLines)
+                    ? `<div class="rank-notes-box">
+                        ${voteDetails ? `<div>🗳️ <b>Oylar:</b> ${voteDetails}</div>` : ''}
+                        ${commentLines ? `<div style="margin-top:3px;">${commentLines}</div>` : ''}
+                       </div>`
+                    : `<div class="rank-notes-box">Henüz kullanıcı açıklaması veya yorum eklenmedi.</div>`;
+
+                const ownerTag = showNames
+                    ? (row.username ? `@${escapeHtml(row.username)}` : escapeHtml(row.full_name || ''))
+                    : 'Gizli Yarışmacı';
+                return `
+                    <div class="rank-card-block">
+                        <div class="rank-row">
+                            <div>
+                                <span class="rank-pos">#${idx + 1}</span>
+                                <b>${escapeHtml(row.flag)} ${escapeHtml(row.country)}</b> — ${escapeHtml(row.song)} <span style="color:#ffd6de; font-size:7.5px;">(${ownerTag})</span>
+                            </div>
+                            <div class="rank-score">${row.total} PUAN</div>
+                        </div>
+                        ${notesHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function spawnFireworkBurst(intensity = 1) {
+            const canvas = document.getElementById('fireworkCanvas');
+            if (!canvas) return;
+            const w = canvas.width = window.innerWidth;
+            const h = canvas.height = window.innerHeight;
+            const burstCount = Math.max(1, Math.min(8, intensity));
+            const colors = ['#ffd166', '#ff2e63', '#fff1b8', '#ff758f', '#2ed573', '#70a1ff'];
+
+            for (let b = 0; b < burstCount; b++) {
+                const cx = w * (0.14 + Math.random() * 0.72);
+                const cy = h * (0.14 + Math.random() * 0.46);
+                const perBurst = 26 + intensity * 15;
+                for (let i = 0; i < perBurst; i++) {
+                    const angle = (Math.PI * 2 * i) / perBurst + Math.random() * 0.25;
+                    const speed = 2.0 + Math.random() * (3.6 + intensity * 1.4);
+                    fwParticles.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        alpha: 1,
+                        decay: 0.011 + Math.random() * 0.01,
+                        size: 2.2 + Math.random() * (2.2 + intensity * 0.45),
+                        color: colors[Math.floor(Math.random() * colors.length)]
+                    });
+                }
+            }
+
+            if (!fwAnimId) {
+                const ctx = canvas.getContext('2d');
+                const loop = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    fwParticles = fwParticles.filter(p => p.alpha > 0.02);
+                    fwParticles.forEach(p => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += 0.045;
+                        p.alpha -= p.decay;
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, p.alpha);
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    });
+                    if (fwParticles.length > 0 || document.getElementById('festivalOverlay').classList.contains('open')) {
+                        fwAnimId = requestAnimationFrame(loop);
+                    } else {
+                        fwAnimId = null;
+                    }
+                };
+                fwAnimId = requestAnimationFrame(loop);
+            }
+        }
+
+        function startFestivalSequence() {
+            const ranking = (gvOverviewData && gvOverviewData.ranking) || [];
+            if (!ranking.length) return showGlitterToast("Açıklanacak sıralama bulunmuyor.");
+
+            stopCentralAudio(false);
+            festivalOrderedList = [...ranking].reverse();
+            festivalIndex = 0;
+            fwParticles = [];
+            document.getElementById('gvStageModal').classList.add('stage-frosted');
+            document.getElementById('festivalSpotlightView').style.display = 'block';
+            document.getElementById('festivalOutroView').style.display = 'none';
+            document.getElementById('festivalNextBtn').innerText = "Sıradaki Bayrağı Aç ›";
+            document.getElementById('festivalNextBtn').onclick = stepFestivalReveal;
+            document.getElementById('festivalOverlay').classList.add('open');
+            paintFestivalStep();
+        }
+
+        function paintFestivalStep() {
+            const item = festivalOrderedList[festivalIndex];
+            if (!item) return;
+
+            const totalCount = festivalOrderedList.length;
+            const rankNumber = totalCount - festivalIndex;
+            const isFirstPlace = rankNumber === 1;
+            const intensity = isFirstPlace ? 8 : (rankNumber === 2 ? 4 : (rankNumber === 3 ? 3 : 1));
+
+            const cardBox = document.getElementById('revealCardBox');
+            cardBox.classList.toggle('champion-mode', isFirstPlace);
+
+            spawnFireworkBurst(intensity);
+            playMlSfx(isFirstPlace ? 'twelve' : 'tap');
+
+            const showNames = areUsernamesRevealed(gvOverviewData) || Boolean(gvOverviewData?.state?.grand_finale_triggered);
+            const profileName = showNames ? (item.full_name || item.username || "Yarışmacı") : "Gizli Yarışmacı";
+            const handleText = showNames ? (item.username ? `@${item.username}` : `ID: ${item.user_id || ""}`) : "Sonuç Açıklanırken Açılır";
+            const startSec = Math.max(0, Number(item.clip_start_sec || 0));
+            const durSec = Math.max(1, Number(item.clip_duration_sec || 20));
+
+            document.getElementById('revRankBadge').innerText = isFirstPlace ? "👑 #1 ŞAMPİYON" : `SIRALAMA #${rankNumber}`;
+            document.getElementById('revFlag').innerText = item.flag || "🏳️";
+            document.getElementById('revUserProfile').innerText = profileName;
+            document.getElementById('revUserHandle').innerText = handleText;
+            document.getElementById('revCountryLine').innerText = `${item.country} • "${item.song}" (${item.artist})`;
+            document.getElementById('revClipBadge').innerText = item.audio_url
+                ? `🎵 Final Kesiti: ${startSec}sn → +${durSec}sn`
+                : `🎵 Final Kesit Süresi: ${durSec}sn (MP3 Yok)`;
+            document.getElementById('revScore').innerText = `${item.total} PUAN`;
+            document.getElementById('revCounter').innerText = `Bayrak ${festivalIndex + 1} / ${totalCount}`;
+            document.getElementById('festivalNextBtn').innerText = (festivalIndex + 1 < totalCount) ? "Sıradaki Bayrağı Aç ›" : "Şöleni Bitir & Tebrik ›";
+
+            const entries = gvOverviewData?.entries || [];
+            const matchIdx = entries.findIndex(e => Number(e.entry_id) === Number(item.entry_id));
+            if (matchIdx !== -1 && item.audio_url) {
+                activeTrackList = entries;
+                playSongByIndex(matchIdx, { isClip: true, clipDurationSec: durSec, silentMissing: true });
+            } else {
+                stopCentralAudio(false);
+            }
+        }
+
+        function stepFestivalReveal() {
+            if (festivalIndex + 1 < festivalOrderedList.length) {
+                festivalIndex += 1;
+                paintFestivalStep();
+            } else {
+                showFestivalOutro();
+            }
+        }
+
+        function showFestivalOutro() {
+            stopCentralAudio(false);
+            spawnFireworkBurst(8);
+            playMlSfx('twelve');
+            document.getElementById('festivalSpotlightView').style.display = 'none';
+            document.getElementById('festivalOutroView').style.display = 'block';
+            document.getElementById('festivalNextBtn').innerText = "Açık Liderlik Tablosunu Aç 🏆";
+            document.getElementById('festivalNextBtn').onclick = closeFestivalAndShowRanking;
+        }
+
+        function closeFestivalAndShowRanking() {
+            stopCentralAudio(true);
+            playMlSfx('seal');
+            fwParticles = [];
+            document.getElementById('festivalOverlay').classList.remove('open');
+            document.getElementById('gvStageModal').classList.remove('stage-frosted');
+            document.getElementById('festivalNextBtn').innerText = "Sıradaki Bayrağı Aç ›";
+            document.getElementById('festivalNextBtn').onclick = stepFestivalReveal;
+            switchGvTab('tablo');
+        }
+
+        loadMemberEvents();
+    </script>
+</body>
+</html>
