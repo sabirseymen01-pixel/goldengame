@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MINI LEGENDS — Yönet YT Kontrol Paneli</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #060911;
+      --card: #0d1628;
+      --gold: #f5c451;
+      --purple: #c084fc;
+      --green: #34d399;
+      --red: #f87171;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(192, 132, 252, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #1c1136 0%, var(--bg) 72%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
+    }
+    .topbar h1 { font-size: 18px; color: var(--gold); }
+    .topbar span { font-size: 12px; color: var(--muted); }
+    .back-link {
+      text-decoration: none; background: rgba(245, 196, 81, 0.14); color: var(--gold);
+      border: 1px solid var(--gold); padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    }
+    .panel {
+      background: var(--card); border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .panel h2 { font-size: 14px; color: var(--purple); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select {
+      flex: 1; min-width: 180px; background: #060911; color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 8px; padding: 9px 12px; font-size: 13px;
+    }
+    button {
+      background: linear-gradient(90deg, #7e22ce, #a855f7); color: #fff;
+      border: none; border-radius: 8px; padding: 9px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    button.gold { background: linear-gradient(90deg, #d97706, #f59e0b); color: #070b14; }
+    button.danger { background: rgba(248, 113, 113, 0.2); color: var(--red); border: 1px solid var(--red); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      background: rgba(192, 132, 252, 0.15); border: 1px solid var(--purple);
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; display: flex; align-items: center; gap: 8px;
+    }
+    .logs {
+      background: #050810; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px;
+      padding: 10px; max-height: 180px; overflow-y: auto; font-family: monospace; font-size: 12px; color: var(--muted);
+    }
+    .denied {
+      background: rgba(248, 113, 113, 0.12); border: 1px solid var(--red);
+      color: #fecaca; padding: 14px; border-radius: 12px; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>🛡️ MINI LEGENDS — YÖNET YT PANELİ</h1>
+        <span id="session-info">Oturum kontrol ediliyor...</span>
+      </div>
+      <a class="back-link" href="/mini_legends.html">⚔️ Oyuna Dön (mini_legends.html)</a>
+    </div>
+
+    <div id="access-denied" class="denied" style="display:none;">
+      Bu yönetim paneline yalnızca <strong>Founder ID</strong> onayı almış yetkili YT hesapları girebilir.
+    </div>
+
+    <div id="admin-content" style="display:none; flex-direction:column; gap:16px;">
+      <div class="panel">
+        <h2>👑 Founder ID Onayı</h2>
+        <p style="font-size:12px; color:var(--muted);">
+          Kayıtlı Founder ID: <strong id="founder-display" style="color:var(--green);">Yok</strong>
+        </p>
+        <div class="row">
+          <input id="founder-input" type="text" placeholder="Founder Telegram ID" />
+          <button class="gold" onclick="saveFounder()">Founder ID Kaydet</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>🔑 Yetkili YT Listesi (Founder Onaylı)</h2>
+        <div class="row">
+          <input id="yt-id-input" type="text" placeholder="YT Telegram ID" />
+          <input id="yt-name-input" type="text" placeholder="YT Adı / Etiketi" />
+          <button onclick="addYt()">YT Yetkisi Ekle</button>
+        </div>
+        <div id="yt-list" class="chips"></div>
+      </div>
+
+      <div class="panel">
+        <h2>⚙️ Canlı Faz, Süre, Oylama &amp; Oyun Sonu Kontrolü</h2>
+        <div class="row">
+          <button class="gold" onclick="setPhase(false)">☀️ Gündüz Fazı</button>
+          <button onclick="setPhase(true)">🌙 Gece Fazı</button>
+          <button onclick="toggleVoting()">🗳️ Oylamayı Aç / Kapat</button>
+          <button class="gold" onclick="triggerGameEnd()">🏆 Oyunu Bitir &amp; Listeyi Aç</button>
+        </div>
+        <div class="row">
+          <input id="duration-input" type="number" min="15" max="900" placeholder="Faz süresi (saniye, örn: 120)" />
+          <button class="gold" onclick="setPhaseDuration()">⏱️ Süreyi Ayarla</button>
+          <button onclick="resetMatchTurn()">🔄 Turu 1'e Sıfırla</button>
+        </div>
+        <div class="row">
+          <select id="player-select"></select>
+          <button class="gold" onclick="togglePlayerAlive()">❤️ / 💀 Hayatta - Elendi Değiştir</button>
+        </div>
+        <div class="row">
+          <input id="broadcast-input" type="text" placeholder="Oyunculara gönderilecek sesli/altyazılı duyuru..." />
+          <button class="gold" onclick="sendBroadcast()">📢 Duyuru Gönder</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>📋 Sistem Logları</h2>
+        <div id="log-list" class="logs"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mini_legends_state_v2';
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : {
+      id: '8245373459',
+      first_name: 'BRESKAVICA',
+      username: 'breskavica'
+    };
+    const currentId = String(tgUser.id);
+
+    function loadState() {
+      const fallback = {
+        founderId: '',
+        authorizedYts: [],
+        isNight: true,
+        timeLeft: 165,
+        turn: 14,
+        votingOpen: true,
+        gameEnded: false,
+        pendingBroadcast: null,
+        participants: [],
+        logs: ['[YT PANEL] Başlatıldı.']
+      };
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return parsed ? { ...fallback, ...parsed } : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    let state = loadState();
+
+    function logMsg(text) {
+      const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      state.logs.unshift(`[${t}] ${text}`);
+      if (state.logs.length > 50) state.logs.pop();
+      persist();
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    }
+
+    function hasAccess() {
+      return !state.founderId || state.founderId === currentId || state.authorizedYts.some(y => y.id === currentId);
+    }
+
+    function saveFounder() {
+      const val = document.getElementById('founder-input').value.trim();
+      if (!val) return;
+      if (state.founderId && state.founderId !== currentId) return;
+      state.founderId = val;
+      logMsg(`Founder ID onaylandı: ${val}`);
+      persist();
+    }
+
+    function addYt() {
+      if (state.founderId !== currentId) return;
+      const id = document.getElementById('yt-id-input').value.trim();
+      const label = document.getElementById('yt-name-input').value.trim() || 'YT Yetkili';
+      if (!id || state.authorizedYts.some(y => y.id === id)) return;
+      state.authorizedYts.push({ id, label });
+      document.getElementById('yt-id-input').value = '';
+      document.getElementById('yt-name-input').value = '';
+      logMsg(`Yeni YT eklendi: ${label} (${id})`);
+      persist();
+    }
+
+    function removeYt(id) {
+      if (state.founderId !== currentId) return;
+      state.authorizedYts = state.authorizedYts.filter(y => y.id !== id);
+      logMsg(`YT yetkisi kaldırıldı: ${id}`);
+      persist();
+    }
+
+    function setPhase(isNight) {
+      state.isNight = isNight;
+      state.timeLeft = 165;
+      if (!isNight) state.turn += 1;
+      logMsg(`Faz değiştirildi: ${isNight ? 'Gece' : 'Gündüz'} (Tur ${state.turn})`);
+      persist();
+    }
+
+    function toggleVoting() {
+      state.votingOpen = !state.votingOpen;
+      logMsg(`Oylama durumu: ${state.votingOpen ? 'Açık' : 'Kapalı'}`);
+      persist();
+    }
+
+    function triggerGameEnd() {
+      state.gameEnded = true;
+      state.pendingBroadcast = {
+        id: Date.now(),
+        speaker: 'YÖNET YT',
+        text: 'Oyun sona erdi! Katılımcı listesi ve roller ekranınıza yansıtılıyor.'
+      };
+      logMsg('Oyun sonlandırıldı ve sonuç listesi tetiklendi.');
+      persist();
+    }
+
+    function setPhaseDuration() {
+      const sec = parseInt(document.getElementById('duration-input').value, 10);
+      if (!Number.isFinite(sec) || sec < 15) return;
+      state.timeLeft = sec;
+      document.getElementById('duration-input').value = '';
+      logMsg(`Faz süresi ${sec} saniye olarak ayarlandı.`);
+      persist();
+    }
+
+    function resetMatchTurn() {
+      state.turn = 1;
+      state.isNight = false;
+      state.timeLeft = 165;
+      logMsg('Oyun turu 1 olarak sıfırlandı ve Gündüz fazı başlatıldı.');
+      persist();
+    }
+
+    function togglePlayerAlive() {
+      const sel = document.getElementById('player-select');
+      if (!sel || !sel.value) return;
+      const target = (state.participants || []).find(p => p.id === sel.value);
+      if (!target) return;
+      target.alive = !target.alive;
+      logMsg(`${target.tgLabel} durumu "${target.alive ? 'Hayatta' : 'Elendi'}" olarak güncellendi.`);
+      persist();
+    }
+
+    function sendBroadcast() {
+      const msg = document.getElementById('broadcast-input').value.trim();
+      if (!msg) return;
+      state.pendingBroadcast = { id: Date.now(), speaker: 'YÖNET YT', text: msg };
+      document.getElementById('broadcast-input').value = '';
+      logMsg(`Duyuru gönderildi: ${msg}`);
+      persist();
+    }
+
+    function render() {
+      document.getElementById('session-info').textContent = `Kullanıcı: ${tgUser.first_name} • ID: ${currentId} • Oylama: ${state.votingOpen ? 'Açık' : 'Kapalı'}`;
+      const allowed = hasAccess();
+      document.getElementById('access-denied').style.display = allowed ? 'none' : 'block';
+      document.getElementById('admin-content').style.display = allowed ? 'flex' : 'none';
+      if (!allowed) return;
+
+      document.getElementById('founder-display').textContent = state.founderId || 'Henüz Onaylanmadı';
+      document.getElementById('founder-input').value = state.founderId || currentId;
+
+      document.getElementById('yt-list').innerHTML = state.authorizedYts.length
+        ? state.authorizedYts.map(y => `
+            <div class="chip">
+              <span>${y.label} (${y.id})</span>
+              <button class="danger" style="padding:3px 7px;" onclick="removeYt('${y.id}')">Sil</button>
+            </div>
+          `).join('')
+        : '<span style="font-size:12px; color:var(--muted);">Henüz yetkili YT eklenmedi.</span>';
+
+      const sel = document.getElementById('player-select');
+      const list = state.participants || [];
+      sel.innerHTML = list.length
+        ? list.map(p => `<option value="${p.id}">${p.tgLabel} — ${p.roleName} (${p.alive ? 'Hayatta' : 'Elendi'})</option>`).join('')
+        : '<option value="">Kayıtlı oyuncu bulunamadı</option>';
+
+      document.getElementById('log-list').innerHTML = state.logs.map(l => `<div>${l}</div>`).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
