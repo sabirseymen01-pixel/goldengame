@@ -205,16 +205,49 @@ app = FastAPI(lifespan=lifespan)
 if os.path.isdir(PUBLIC_DIR):
     app.mount("/static", StaticFiles(directory=PUBLIC_DIR), name="static")
 
-if os.path.isdir(HEROES_DIR):
-    app.mount("/heroes", StaticFiles(directory=HEROES_DIR), name="heroes")
-
 if os.path.isdir(SCENES_DIR):
     app.mount("/scenes", StaticFiles(directory=SCENES_DIR), name="scenes")
+
+
+@app.get("/heroes/{filename}")
+async def serve_hero_image(filename: str):
+    safe_name = os.path.basename(filename or "")
+    if not safe_name or safe_name != filename:
+        return Response(status_code=404)
+    stem, _ = os.path.splitext(safe_name)
+    candidates = [safe_name]
+    for fallback_ext in [".jpg", ".jpeg", ".png", ".webp"]:
+        cand = f"{stem}{fallback_ext}"
+        if cand not in candidates:
+            candidates.append(cand)
+    for cand in candidates:
+        full_path = os.path.abspath(os.path.join(HEROES_DIR, cand))
+        if full_path.startswith(os.path.abspath(HEROES_DIR)) and os.path.isfile(full_path):
+            media_type = (
+                "image/png"
+                if cand.lower().endswith(".png")
+                else ("image/webp" if cand.lower().endswith(".webp") else "image/jpeg")
+            )
+            return FileResponse(full_path, media_type=media_type)
+    return Response(status_code=404)
 
 
 @app.get("/health")
 async def health_check():
     return HTMLResponse("PORTAL_FASTAPI_OK")
+
+
+@app.post("/api/verify-admin")
+async def api_verify_admin(request: Request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0) or 0)
+    is_f = _is_founder_id(user_id)
+    can_gv = database.can_access_gv_studio(user_id, FOUNDER_ID) if user_id else False
+    return {
+        "authorized": bool(is_f or can_gv),
+        "is_founder": bool(is_f),
+        "can_gv_studio": bool(is_f or can_gv),
+    }
 
 
 # --- MINI LEGENDS EDGE-TTS ---
