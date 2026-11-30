@@ -829,7 +829,7 @@
 
   <!-- ANA ARENA -->
   <main class="main-arena">
-    <!-- SOL KAHRAMAN (SANA VERİLEN SABİT KAHRAMAN) -->
+    <!-- SOL KAHRAMAN -->
     <section class="left-hero-stage" id="left-hero-stage">
       <div class="char-header">
         <div class="char-role-tag" id="left-tag">GÜNDÜZ • ŞAFAK SİPERİ</div>
@@ -869,7 +869,6 @@
         <span style="color:var(--purple-glow); font-weight:800;" id="night-power-label">🌙 50</span>
       </div>
 
-      <!-- TEK MERKEZ KUTU: SIRASI GELEN KAHRAMAN + KULLANDIĞI SOKET YETENEĞİ -->
       <div class="center-single-box" id="center-single-box">
         <div class="center-box-top">
           <span id="center-box-mode-tag">🎯 SIRA &amp; YETENEK KUTUSU</span>
@@ -907,7 +906,7 @@
       </div>
     </section>
 
-    <!-- SAĞ KAHRAMAN & SOKETLER (SOKET SEÇİM YERİ BURADA KALIR) -->
+    <!-- SAĞ KAHRAMAN & SOKETLER -->
     <section class="char-panel" id="right-char-panel">
       <div>
         <div class="char-header">
@@ -948,7 +947,7 @@
       <div class="modal-header">
         <div class="brand-lockup">
           <div class="logo-stack">
-            <div class="golden-gay-emblem" title="Golden Gay">
+            <div class="golden-gay-emblem" title="Golden Emblem">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                 <polygon points="12,2 15,9 22,9 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9 9,9" fill="#f5c451" stroke="#fff" stroke-width="1.2"/>
               </svg>
@@ -996,7 +995,7 @@
   <div class="modal-backdrop catalog-fullscreen" id="roles-modal">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 class="gold-foil-text">🎭 Legends Hero — Kahraman Kataloğu</h3>
+        <h3 class="gold-foil-text">🎭 Legends Hero — Kahraman Kataloğu (15 Kahraman)</h3>
         <button class="close-btn" onclick="closeModal('roles-modal')">&times;</button>
       </div>
       <div class="modal-body">
@@ -1114,6 +1113,24 @@
         ]
       },
       {
+        id: 'light_warden', name: 'Işık Muhafızı', gender: 'male', group: 'Gündüz', emoji: '☀️', color: '#fde047', badge: 'GÜNEŞ KALKANI',
+        quote: 'Karanlığın en koyu anında bile ilk ışık benden doğar.',
+        ulti: { name: 'Güneş Patlaması', socketId: 'light_warden_ulti', itemName: 'Güneş Özü Mührü', itemTag: 'ULTİ • +15 GÜNDÜZ', desc: 'Gündüz tarafının baskısını güçlü biçimde artırır.', effectType: 'dawn_aegis', delta: 15 },
+        passives: [
+          { name: 'Parlak Zırh', socketId: 'light_warden_p1', itemName: 'Altın Kaplama İtemi', itemTag: 'SOKET 1 • +8 GÜNDÜZ', desc: 'Gündüz savunmasını sağlamlaştırır.', delta: 8 },
+          { name: 'Saf Huzme', socketId: 'light_warden_p2', itemName: 'Prizma Kristali', itemTag: 'SOKET 2 • +6 GÜNDÜZ', desc: 'Gündüz tarafına ek güç sağlar.', delta: 6 }
+        ]
+      },
+      {
+        id: 'spirit_guide', name: 'Ruh Rehberi', gender: 'female', group: 'Gündüz', emoji: '🕊️', color: '#6ee7b7', badge: 'KUTSAL YÖN',
+        quote: 'Kayıp ruhlara yolu gösteren fener asla sönmez.',
+        ulti: { name: 'Ruh Yükselişi', socketId: 'spirit_guide_ulti', itemName: 'Kutsanmış Fener', itemTag: 'ULTİ • +14 GÜNDÜZ', desc: 'Gündüz tarafının dengesini yükseltir.', effectType: 'spring_revive', delta: 14 },
+        passives: [
+          { name: 'Kadim Rehberlik', socketId: 'spirit_guide_p1', itemName: 'Ruh Pusulası', itemTag: 'SOKET 1 • +7 GÜNDÜZ', desc: 'Gündüz hamlelerini destekler.', delta: 7 },
+          { name: 'Dinginlik', socketId: 'spirit_guide_p2', itemName: 'Berrak Tılsım', itemTag: 'SOKET 2 • +6 GÜNDÜZ', desc: 'Gündüz puanını artırır.', delta: 6 }
+        ]
+      },
+      {
         id: 'sabrina', name: 'Tanrıça Sabrina', gender: 'female', group: 'Gece', emoji: '⏳', color: '#c084fc', badge: 'KOZMİK TUTULMA',
         quote: 'Zaman benim emrimde akar, geçmişi siler ve geleceği yeniden yazarım.',
         ulti: { name: 'Kozmik Tutulma', socketId: 'sabrina_ulti', itemName: 'Kozmik Tutulma Küresi', itemTag: 'ULTİ • +16 GECE', desc: 'Gökyüzü olayını tetikler ve gece gücünü artırır.', effectType: 'sabrina_cosmic', delta: -16 },
@@ -1139,6 +1156,69 @@
           { name: 'Gece Karabasanı', socketId: 'alkarisi_p1', itemName: 'Gölge Dumanı İtemi', itemTag: 'SOKET 1 • +8 GECE', desc: 'Gece etkisini derinleştirir.', delta: -8 },
           { name: 'Kızıl Fısıltı', socketId: 'alkarisi_p2', itemName: 'Kızıl Tılsım', itemTag: 'SOKET 2 • +7 GECE', desc: 'Gece hamlesine bonus ekler.', delta: -7 }
         ]
+      },
+      {
+        id: 'doomsday', name: 'Kıyamet Habercisi', gender: 'male', group: 'Gece', emoji: '☄️', color: '#f97316', badge: 'KARA ÇÖKÜŞ',
+        quote: 'Son saat geldiğinde tüm surlar gölgenin ağırlığına boyun eğer.',
+        ulti: { name: 'Kıyamet Darbesi', socketId: 'doomsday_ulti', itemName: 'Kıyamet Mührü', itemTag: 'ULTİ • +16 GECE', desc: 'Gece gücünü şiddetli biçimde artırır.', effectType: 'nightmare_tide', delta: -16 },
+        passives: [
+          { name: 'Sarsıntı', socketId: 'doomsday_p1', itemName: 'Kırık Taş İtemi', itemTag: 'SOKET 1 • +8 GECE', desc: 'Gece baskısını yükseltir.', delta: -8 },
+          { name: 'Kül Yağmuru', socketId: 'doomsday_p2', itemName: 'Kor Kristali', itemTag: 'SOKET 2 • +7 GECE', desc: 'Gece puanını güçlendirir.', delta: -7 }
+        ]
+      },
+      {
+        id: 'executioner', name: 'Cellat', gender: 'male', group: 'Gece', emoji: '⚔️', color: '#ef4444', badge: 'KESKİN HÜKÜM',
+        quote: 'Hüküm verildi, tereddüt etmeye yer yok.',
+        ulti: { name: 'Son İnfaz', socketId: 'executioner_ulti', itemName: 'Kızıl Balta Mührü', itemTag: 'ULTİ • +15 GECE', desc: 'Gece tarafının darbe gücünü artırır.', effectType: 'storm_shift', delta: -15 },
+        passives: [
+          { name: 'Keskin Darbe', socketId: 'executioner_p1', itemName: 'Çelik Bıçak İtemi', itemTag: 'SOKET 1 • +8 GECE', desc: 'Gece saldırı etkisini artırır.', delta: -8 },
+          { name: 'Soğukkanlılık', socketId: 'executioner_p2', itemName: 'Demir Maske', itemTag: 'SOKET 2 • +6 GECE', desc: 'Gece dengesini korur.', delta: -6 }
+        ]
+      },
+      {
+        id: 'saboteur', name: 'Sabotajcı', gender: 'male', group: 'Gece', emoji: '💣', color: '#a855f7', badge: 'GİZLİ YIKIM',
+        quote: 'En sağlam plan bile içten gelen bir kıvılcımla bozulur.',
+        ulti: { name: 'Büyük Sabotaj', socketId: 'saboteur_ulti', itemName: 'Gölge Düzeneği', itemTag: 'ULTİ • +14 GECE', desc: 'Karşı tarafın dengesini bozar.', effectType: 'storm_shift', delta: -14 },
+        passives: [
+          { name: 'Tuzak Kurma', socketId: 'saboteur_p1', itemName: 'Kıvılcım İtemi', itemTag: 'SOKET 1 • +7 GECE', desc: 'Gece puanını yükseltir.', delta: -7 },
+          { name: 'İz Kaybı', socketId: 'saboteur_p2', itemName: 'Sis Tılsımı', itemTag: 'SOKET 2 • +6 GECE', desc: 'Gece hamlesini gizler.', delta: -6 }
+        ]
+      },
+      {
+        id: 'shadow_hunter', name: 'Gölge Avcısı', gender: 'male', group: 'Gece', emoji: '🏹', color: '#818cf8', badge: 'GECE NİŞANCISI',
+        quote: 'Karanlıkta gözden kaçan tek bir iz bile bırakmam.',
+        ulti: { name: 'Gölge Salvosu', socketId: 'shadow_hunter_ulti', itemName: 'Gece Yayı Mührü', itemTag: 'ULTİ • +15 GECE', desc: 'Gece tarafının baskısını artırır.', effectType: 'nightmare_tide', delta: -15 },
+        passives: [
+          { name: 'Sessiz Ok', socketId: 'shadow_hunter_p1', itemName: 'Gölge Temreni', itemTag: 'SOKET 1 • +8 GECE', desc: 'Gece vuruş etkisini artırır.', delta: -8 },
+          { name: 'Keskin Görüş', socketId: 'shadow_hunter_p2', itemName: 'Alaca Mercek', itemTag: 'SOKET 2 • +6 GECE', desc: 'Gece gücünü destekler.', delta: -6 }
+        ]
+      },
+      {
+        id: 'spy', name: 'Casus', gender: 'female', group: 'Gece', emoji: '🕵️‍♀️', color: '#e879f9', badge: 'SİS PERDESİ',
+        quote: 'Her sırrın kulağıma fısıldayan bir gölgesi vardır.',
+        ulti: { name: 'Karanlık Sızma', socketId: 'spy_ulti', itemName: 'Sır Mührü', itemTag: 'ULTİ • +14 GECE', desc: 'Gece tarafına puan kazandırır.', effectType: 'storm_shift', delta: -14 },
+        passives: [
+          { name: 'Kılık Değiştirme', socketId: 'spy_p1', itemName: 'Maske İtemi', itemTag: 'SOKET 1 • +7 GECE', desc: 'Gece hamlesini güçlendirir.', delta: -7 },
+          { name: 'Fısıltı Ağı', socketId: 'spy_p2', itemName: 'Gölge Kulaklık', itemTag: 'SOKET 2 • +6 GECE', desc: 'Gece etkisini artırır.', delta: -6 }
+        ]
+      },
+      {
+        id: 'time_bender', name: 'Zaman Bükücü', gender: 'male', group: 'Gece', emoji: '⌛', color: '#22d3ee', badge: 'KRONOS AKIMI',
+        quote: 'Kum saatinin akışını istediğim yöne çevirebilirim.',
+        ulti: { name: 'Zaman Durdurma', socketId: 'time_bender_ulti', itemName: 'Kronos Kum Saati', itemTag: 'ULTİ • +15 GECE', desc: 'Gece tarafının gücünü yükseltir.', effectType: 'sabrina_cosmic', delta: -15 },
+        passives: [
+          { name: 'Zaman Kayması', socketId: 'time_bender_p1', itemName: 'Saat Dişlisi', itemTag: 'SOKET 1 • +8 GECE', desc: 'Gece dengesini zorlar.', delta: -8 },
+          { name: 'Geçmiş Yankısı', socketId: 'time_bender_p2', itemName: 'Kadim Sarkaç', itemTag: 'SOKET 2 • +6 GECE', desc: 'Gece puanına katkı sağlar.', delta: -6 }
+        ]
+      },
+      {
+        id: 'vampire', name: 'Vampir Lordu', gender: 'male', group: 'Gece', emoji: '🧛', color: '#f43f5e', badge: 'KIZIL HANEDAN',
+        quote: 'Gece çöktüğünde asıl hükümdar sahneye çıkar.',
+        ulti: { name: 'Kızıl Hüküm', socketId: 'vampire_ulti', itemName: 'Kızıl Kehribar', itemTag: 'ULTİ • +16 GECE', desc: 'Gece tarafının gücünü en yükseğe taşır.', effectType: 'nightmare_tide', delta: -16 },
+        passives: [
+          { name: 'Gece Pençesi', socketId: 'vampire_p1', itemName: 'Kızıl Yüzük', itemTag: 'SOKET 1 • +8 GECE', desc: 'Gece etkisini artırır.', delta: -8 },
+          { name: 'Ebedi Gölge', socketId: 'vampire_p2', itemName: 'Pelerin Tılsımı', itemTag: 'SOKET 2 • +7 GECE', desc: 'Gece puanını destekler.', delta: -7 }
+        ]
       }
     ];
 
@@ -1149,7 +1229,7 @@
       9: '9 Tur Kadim Efsane'
     };
 
-    const STATE_KEY = 'mini_legends_state_v13';
+    const STATE_KEY = 'mini_legends_state_v14';
     const CLOUD_KEY = 'mini_legends_cloud_v1';
     const FOUNDER_ID = '8245373459';
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -1477,6 +1557,13 @@
 
     function handleHeroImgError(imgEl, charId, variant) {
       const charObj = CHARACTERS.find(c => c.id === charId) || CHARACTERS[0];
+      const step = Number(imgEl?.dataset?.extStep || 0);
+      const nextExts = ['.png', '.webp'];
+      if (step < nextExts.length) {
+        imgEl.dataset.extStep = String(step + 1);
+        imgEl.src = `/heroes/${charObj.id}${nextExts[step]}`;
+        return;
+      }
       const parent = imgEl && imgEl.parentElement;
       if (parent) {
         parent.innerHTML = fallbackBadgeHTML(charObj, variant === 'full' ? 64 : 36);
@@ -1486,7 +1573,7 @@
     function renderHeroArtwork(charObj, variant = 'full') {
       const src = `/heroes/${charObj.id}.jpg`;
       const cls = variant === 'full' ? 'hero-artwork-img' : (variant === 'catalog' ? 'catalog-art-img' : 'hero-thumb-img');
-      return `<img src="${src}" alt="${escapeHtml(charObj.name)}" class="${cls}" onerror="handleHeroImgError(this, '${charObj.id}', '${variant}')" />`;
+      return `<img src="${src}" data-ext-step="0" alt="${escapeHtml(charObj.name)}" class="${cls}" onerror="handleHeroImgError(this, '${charObj.id}', '${variant}')" />`;
     }
 
     const SCENE_MAP = {
@@ -2078,7 +2165,7 @@
       const spotDetails = document.getElementById('spotlight-details');
       if (!spotArt || !spotDetails) return;
 
-      spotArt.innerHTML = `<img src="/heroes/${charObj.id}.jpg" alt="${escapeHtml(charObj.name)}" onerror="handleHeroImgError(this, '${charObj.id}', 'full')" />`;
+      spotArt.innerHTML = `<img src="/heroes/${charObj.id}.jpg" data-ext-step="0" alt="${escapeHtml(charObj.name)}" onerror="handleHeroImgError(this, '${charObj.id}', 'full')" />`;
       spotDetails.innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
           <h4 class="gold-foil-text" style="font-size:13.5px;">${escapeHtml(charObj.name)}</h4>
