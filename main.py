@@ -1,0 +1,953 @@
+import asyncio
+import io
+import logging
+import os
+import random
+import re
+from contextlib import asynccontextmanager
+from datetime import datetime
+from typing import Optional
+
+import httpx
+import uvicorn
+from fastapi import FastAPI, Request
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update, WebAppInfo
+from telegram.error import Conflict
+from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, MessageHandler, filters
+from telegram.request import HTTPXRequest
+
+import database
+
+try:
+    import edge_tts
+
+    EDGE_TTS_AVAILABLE = True
+except ImportError:
+    edge_tts = None
+    EDGE_TTS_AVAILABLE = False
+
+try:
+    import config
+except ImportError:
+    config = None
+
+logging.basicConfig(format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+BOT_TOKEN = (os.environ.get("BOT_TOKEN") or (config and getattr(config, "BOT_TOKEN", None)) or "").strip()
+FOUNDER_ID = (os.environ.get("FOUNDER_ID") or (config and getattr(config, "FOUNDER_ID", None)) or "8245373459").strip()
+
+VOICE_FEMALE = "tr-TR-EmelNeural"
+VOICE_MALE = "tr-TR-AhmetNeural"
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PUBLIC_DIR = os.path.join(BASE_DIR, "public")
+HEROES_DIR = os.path.join(PUBLIC_DIR, "heroes")
+SCENES_DIR = os.path.join(PUBLIC_DIR, "scenes")
+GV_AUDIO_DIR = (os.environ.get("GV_AUDIO_DIR") or "/tmp/gv_audio").strip()
+
+tg_application = None
+_ml_state_lock = asyncio.Lock()
+
+
+def log_event(level: str, message: str):
+    timestamp = datetime.now().strftime("%H:%M:%S")
+    print(f"[{timestamp}] [{level}] {message}", flush=True)
+
+
+def _clean_tts_text(raw_text: str) -> str:
+    cleaned = re.sub(r"[#@*_`~|•]+", " ", str(raw_text or ""))
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    if cleaned and not re.search(r"[.!?…]$", cleaned):
+        cleaned = f"{cleaned}."
+    return cleaned[:450]
+
+
+def _safe_audio_filename(raw_name: str) -> str:
+    base = os.path.basename(raw_name or "song.mp3")
+    cleaned = re.sub(r"[^A-Za-z0-9._-]", "_", base)
+    if not cleaned.lower().endswith(".mp3"):
+        cleaned = f"{cleaned or 'song'}.mp3"
+    return cleaned
+
+
+def _resolve_audio_file_path(filename: str) -> Optional[str]:
+    safe_name = _safe_audio_filename(filename)
+    candidate_dirs = [
+        GV_AUDIO_DIR,
+        os.path.join(BASE_DIR, "public", "gv_audio"),
+        os.path.join("public", "gv_audio"),
+        "/tmp/gv_audio",
+    ]
+    for d in candidate_dirs:
+        base_abs = os.path.abspath(d)
+        full_path = os.path.abspath(os.path.join(base_abs, safe_name))
+        if full_path.startswith(base_abs) and os.path.isfile(full_path):
+            return full_path
+
+    if hasattr(database, "get_gv_audio_record"):
+        try:
+            rec = database.get_gv_audio_record(safe_name)
+            raw_b = rec.get("audio_bytes") if rec else None
+            if raw_b:
+                os.makedirs(GV_AUDIO_DIR, exist_ok=True)
+                restore_path = os.path.abspath(os.path.join(os.path.abspath(GV_AUDIO_DIR), safe_name))
+                if restore_path.startswith(os.path.abspath(GV_AUDIO_DIR)):
+                    with open(restore_path, "wb") as rf:
+                        rf.write(bytes(raw_b))
+                    return restore_path
+        except Exception as e:
+            logger.error(f"MP3 MongoDB geri yükleme hatası ({safe_name}): {e}")
+    return None
+
+
+async def global_error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if isinstance(context.error, Conflict):
+        return
+    logger.error(f"Telegram Bot Hatası: {context.error}")
+
+
+def _is_founder_id(user_id: int) -> bool:
+    return bool(FOUNDER_ID) and str(int(user_id)) == str(FOUNDER_ID).strip()
+
+
+async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.message:
+        return
+    uid = update.effective_user.id if update.effective_user else 0
+    if uid and update.effective_user and update.effective_user.username:
+        database.save_user(0, uid, update.effective_user.username.lower())
+
+    welcome_text = (
+        "🎟️ Üye Girişi & 👑 GameStaff Portalı\n\n"
+        "• Üye Girişi: Üye ekranı, GoldenVision ve Mini Legends\n"
+        "• YT Girişi: GameStaff yönetim masası ve yayın kontrolü"
+    )
+    base_url = (os.environ.get("WEBAPP_URL") or (config and getattr(config, "WEBAPP_URL", "")) or "").rstrip("/")
+    if not base_url:
+        host_env = (os.environ.get("RENDER_EXTERNAL_HOSTNAME") or "").strip()
+        base_url = f"https://{host_env}" if host_env else "https://localhost:10000"
+
+    keyboard = [
+        [InlineKeyboardButton(text="🎟️ Üye Girişi", web_app=WebAppInfo(url=f"{base_url}/member"))],
+        [InlineKeyboardButton(text="👑 YT Girişi", web_app=WebAppInfo(url=f"{base_url}/"))],
+    ]
+    await update.message.reply_text(welcome_text, reply_markup=InlineKeyboardMarkup(keyboard))
+
+
+COMMAND_MAP = {
+    "start": cmd_start,
+    "help": cmd_start,
+}
+
+
+async def master_message_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.message or not update.effective_user:
+        return
+    user = update.effective_user
+    if user.username:
+        database.save_user(0, user.id, user.username.lower())
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    global tg_application
+    if not EDGE_TTS_AVAILABLE:
+        logger.warning("edge_tts yüklü değil; /api/ml/tts aktif olmayacak.")
+    os.makedirs(GV_AUDIO_DIR, exist_ok=True)
+    database.init_db()
+    async with _ml_state_lock:
+        database.ensure_ml_initialized()
+
+    if BOT_TOKEN:
+        tg_application = (
+            ApplicationBuilder()
+            .token(BOT_TOKEN)
+            .request(HTTPXRequest(connect_timeout=30.0, read_timeout=30.0))
+            .build()
+        )
+        tg_application.add_error_handler(global_error_handler)
+
+        for cmd, func in COMMAND_MAP.items():
+            tg_application.add_handler(CommandHandler(cmd, func))
+
+        tg_application.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, master_message_router))
+
+        await tg_application.initialize()
+        await tg_application.start()
+        await tg_application.updater.start_polling(drop_pending_updates=True)
+        log_event("SYS", "Portal Bot ve FastAPI aktif!")
+
+    yield
+
+    if tg_application:
+        try:
+            if tg_application.updater and tg_application.updater.running:
+                await tg_application.updater.stop()
+        except Exception:
+            pass
+        try:
+            if tg_application.running:
+                await tg_application.stop()
+        except Exception:
+            pass
+        try:
+            await tg_application.shutdown()
+        except Exception:
+            pass
+    log_event("SYS", "Sunucu kapatıldı.")
+
+
+app = FastAPI(lifespan=lifespan)
+
+if os.path.isdir(PUBLIC_DIR):
+    app.mount("/static", StaticFiles(directory=PUBLIC_DIR), name="static")
+
+if os.path.isdir(HEROES_DIR):
+    app.mount("/heroes", StaticFiles(directory=HEROES_DIR), name="heroes")
+
+if os.path.isdir(SCENES_DIR):
+    app.mount("/scenes", StaticFiles(directory=SCENES_DIR), name="scenes")
+
+
+@app.get("/health")
+async def health_check():
+    return HTMLResponse("PORTAL_FASTAPI_OK")
+
+
+# --- MINI LEGENDS EDGE-TTS ---
+@app.post("/api/ml/tts")
+async def api_ml_tts(request: Request):
+    try:
+        if not EDGE_TTS_AVAILABLE or edge_tts is None:
+            return JSONResponse({"success": False, "error": "edge-tts kurulu değil."}, status_code=503)
+
+        data = await request.json()
+        text = _clean_tts_text(data.get("text", ""))
+        if not text:
+            return JSONResponse({"success": False, "error": "Seslendirilecek metin boş."}, status_code=400)
+
+        voice_mode = str(data.get("voice_mode", "auto") or "auto").strip().lower()
+        hero_gender = str(data.get("hero_gender", "female") or "female").strip().lower()
+
+        if voice_mode == "female":
+            chosen_voice = VOICE_FEMALE
+        elif voice_mode == "male":
+            chosen_voice = VOICE_MALE
+        elif voice_mode == "random":
+            chosen_voice = random.choice([VOICE_FEMALE, VOICE_MALE])
+        else:
+            chosen_voice = VOICE_MALE if hero_gender == "male" else VOICE_FEMALE
+
+        communicate = edge_tts.Communicate(text=text, voice=chosen_voice, rate="-4%")
+        audio_buffer = io.BytesIO()
+        async for chunk in communicate.stream():
+            if chunk.get("type") == "audio" and chunk.get("data"):
+                audio_buffer.write(chunk["data"])
+
+        audio_buffer.seek(0)
+        return StreamingResponse(
+            audio_buffer,
+            media_type="audio/mpeg",
+            headers={"Cache-Control": "no-store", "X-TTS-Voice": chosen_voice},
+        )
+    except Exception as e:
+        logger.error(f"Mini Legends TTS hatası: {e}")
+        return JSONResponse({"success": False, "error": str(e)}, status_code=500)
+
+
+# --- MINI LEGENDS LOBİ & PROGRESS ---
+@app.get("/api/lobby")
+async def api_ml_get_lobby():
+    async with _ml_state_lock:
+        state = database.get_ml_full_state()
+    return JSONResponse(state)
+
+
+@app.post("/api/lobby/join")
+async def api_ml_lobby_join(request: Request):
+    try:
+        data = await request.json()
+        uid = str(data.get("user_id", "")).strip()
+        if not uid:
+            return {"success": False, "error": "Kullanıcı kimliği eksik."}
+        name = str(data.get("name", "Oyuncu")).strip() or "Oyuncu"
+        handle = str(data.get("handle", "@oyuncu")).strip() or "@oyuncu"
+        preferred_side = str(data.get("preferred_side", "Gündüz")).strip() or "Gündüz"
+
+        async with _ml_state_lock:
+            state = database.join_ml_lobby(uid, name, handle, preferred_side)
+        return {"success": True, "state": state}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@app.post("/api/lobby/ready")
+async def api_ml_lobby_ready(request: Request):
+    try:
+        data = await request.json()
+        target_id = str(data.get("target_user_id") or data.get("user_id") or "").strip()
+        if not target_id:
+            return {"success": False, "error": "Kullanıcı kimliği eksik."}
+        has_explicit_ready = "ready" in data and data.get("ready") is not None
+        explicit_ready = bool(data.get("ready")) if has_explicit_ready else None
+
+        async with _ml_state_lock:
+            state = database.set_ml_lobby_ready(
+                target_id,
+                ready=explicit_ready,
+                name=str(data.get("name", "")).strip(),
+                handle=str(data.get("handle", "")).strip(),
+            )
+        return {"success": True, "state": state}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@app.post("/api/lobby/start")
+async def api_ml_lobby_start(request: Request):
+    try:
+        data = await request.json()
+        actor_id = int(data.get("user_id", 0) or 0)
+        async with _ml_state_lock:
+            current = database.get_ml_full_state()
+            members = data.get("lobbyMembers") if isinstance(data.get("lobbyMembers"), list) else current.get("lobbyMembers", [])
+            active = [m for m in members if m.get("status") != "left"]
+            if not active or not all(bool(m.get("ready")) for m in active):
+                return {"success": False, "error": "Tüm aktif katılımcılar Hazır vermeden oyun başlatılamaz."}
+
+            sync_payload = {
+                "gameStarted": True,
+                "mode": data.get("mode", current.get("mode", "anon_equal")),
+                "startPhase": data.get("startPhase", current.get("startPhase", "night")),
+                "maxTurns": data.get("maxTurns", current.get("maxTurns", 3)),
+                "isNight": data.get("isNight", current.get("isNight", True)),
+                "dawnCount": data.get("dawnCount", current.get("dawnCount", 1)),
+                "skyEvent": data.get("skyEvent", current.get("skyEvent", "blue_moon")),
+                "turn": data.get("turn", current.get("turn", 1)),
+                "timeLeft": data.get("timeLeft", current.get("timeLeft", 165)),
+                "activeMechStage": data.get("activeMechStage", "🃏 Çekirdek Kart Aktif"),
+                "lastActionSummary": data.get("lastActionSummary", current.get("lastActionSummary", "")),
+                "anonItem": data.get("anonItem", None),
+                "lobbyMembers": members,
+            }
+            state = database.sync_ml_state(sync_payload)
+
+        database.log_action(0, "ML_LOBBY_START", actor_id, "GameStaff", f"Oyun başlatıldı ({len(active)} oyuncu).")
+        return {"success": True, "state": state}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@app.post("/api/lobby/sync")
+async def api_ml_lobby_sync(request: Request):
+    try:
+        data = await request.json()
+        async with _ml_state_lock:
+            state = database.sync_ml_state(data)
+        return JSONResponse({"success": True, "state": state})
+    except Exception as e:
+        return JSONResponse({"success": False, "error": str(e)}, status_code=500)
+
+
+@app.post("/api/progress")
+async def api_ml_progress(request: Request):
+    try:
+        data = await request.json()
+        uid = str(data.get("user_id") or data.get("id") or "").strip()
+        if not uid:
+            return {"success": False, "error": "Kullanıcı kimliği eksik."}
+        name = str(data.get("name", "")).strip()
+        handle = str(data.get("handle", "")).strip()
+        xp_gain = int(data.get("xp_gain", 0) or 0)
+        won = bool(data.get("won", False))
+        lvl_val = int(data["level"]) if "level" in data and data["level"] is not None else None
+        xp_val = int(data["xp"]) if "xp" in data and data["xp"] is not None else None
+
+        async with _ml_state_lock:
+            prof = database.update_ml_progress(
+                user_id=uid,
+                name=name,
+                handle=handle,
+                xp_gain=xp_gain,
+                won=won,
+                level=lvl_val,
+                xp=xp_val,
+            )
+            all_profiles = database.get_all_ml_profiles()
+        return {"success": True, "profile": prof, "profiles": all_profiles}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@app.get("/api/proxy-image")
+async def proxy_image(url: str):
+    try:
+        if not url or not url.startswith("https://api.telegram.org/"):
+            return Response(status_code=400)
+        async with httpx.AsyncClient() as client:
+            resp = await client.get(url, timeout=10.0)
+            if resp.status_code == 200:
+                return Response(content=resp.content, media_type=resp.headers.get("content-type", "image/jpeg"))
+        return Response(status_code=404)
+    except Exception:
+        return Response(status_code=500)
+
+
+@app.get("/api/logs")
+async def api_get_logs(filter: str = "all", limit: int = 100):
+    try:
+        return database.get_recent_logs(limit=limit, log_filter=filter)
+    except Exception:
+        return []
+
+
+# --- GOLDENVISION ---
+@app.get("/api/goldenvision/overview")
+async def api_gv_overview(season: Optional[int] = None, user_id: int = 0):
+    data = database.get_gv_overview(season=season, user_id=user_id)
+    data["can_gv_studio"] = database.can_access_gv_studio(user_id, FOUNDER_ID) if user_id else False
+    data["is_founder"] = _is_founder_id(user_id) if user_id else False
+    return data
+
+
+@app.get("/api/goldenvision/audio/{filename}")
+async def api_gv_audio_stream(filename: str, request: Request):
+    safe_name = _safe_audio_filename(filename)
+    full_path = _resolve_audio_file_path(safe_name)
+    if not full_path:
+        return Response(status_code=404)
+
+    file_size = os.path.getsize(full_path)
+    range_header = request.headers.get("range")
+    headers = {"Accept-Ranges": "bytes", "Cache-Control": "no-cache"}
+
+    if range_header and range_header.startswith("bytes="):
+        try:
+            range_spec = range_header.replace("bytes=", "", 1).split(",")[0].strip()
+            start_str, end_str = range_spec.split("-", 1)
+            start = int(start_str) if start_str else 0
+            end = int(end_str) if end_str else file_size - 1
+            start = max(0, min(start, file_size - 1))
+            end = max(start, min(end, file_size - 1))
+            length = end - start + 1
+            with open(full_path, "rb") as f:
+                f.seek(start)
+                chunk = f.read(length)
+            headers["Content-Range"] = f"bytes {start}-{end}/{file_size}"
+            headers["Content-Length"] = str(len(chunk))
+            return Response(content=chunk, status_code=206, media_type="audio/mpeg", headers=headers)
+        except Exception:
+            pass
+
+    return FileResponse(full_path, media_type="audio/mpeg", filename=safe_name, headers=headers)
+
+
+@app.post("/api/goldenvision/studio/media")
+async def api_gv_studio_media(request: Request):
+    content_type = (request.headers.get("content-type") or "").lower()
+    uid = 0
+    s = database.get_active_season_number()
+    w = 1
+    entry_id = 0
+    pending_id = 0
+    final_doc_name = ""
+    start_sec = 0
+    dur_val = 20.0
+    unit_norm = "sec"
+    raw_bytes = b""
+    upload_filename = ""
+
+    try:
+        if "application/json" in content_type:
+            data = await request.json()
+            uid = int(data.get("user_id", 0) or 0)
+            s = int(data.get("season") or s)
+            overview = database.get_gv_overview(season=s, user_id=uid)
+            w = int(data.get("week") or overview["current_week"])
+            entry_id = int(data.get("entry_id", 0) or 0)
+            pending_id = int(data.get("pending_id", 0) or 0)
+            final_doc_name = str(data.get("doc_name", "") or "").strip()
+            start_sec = max(0, int(data.get("clip_start_sec", 0) or 0))
+            dur_val = max(1.0, float(data.get("clip_duration_value", 20.0) or 20.0))
+            unit_norm = str(data.get("clip_duration_unit", "sec") or "sec").strip().lower()
+        else:
+            form = await request.form()
+            uid = int(str(form.get("user_id", "0") or "0").strip() or 0)
+            raw_season = str(form.get("season") or "").strip()
+            s = int(raw_season) if raw_season.isdigit() else database.get_active_season_number()
+            overview = database.get_gv_overview(season=s, user_id=uid)
+            raw_week = str(form.get("week") or "").strip()
+            w = int(raw_week) if raw_week.isdigit() else int(overview["current_week"])
+
+            entry_id = int(str(form.get("entry_id", "0") or "0").strip() or 0)
+            pending_id = int(str(form.get("pending_id", "0") or "0").strip() or 0)
+            final_doc_name = str(form.get("doc_name", "") or "").strip()
+            start_sec = max(0, int(float(str(form.get("clip_start_sec", "0") or "0").strip() or 0)))
+            dur_val = max(1.0, float(str(form.get("clip_duration_value", "20.0") or "20.0").strip() or 20.0))
+            unit_norm = str(form.get("clip_duration_unit", "sec") or "sec").strip().lower()
+
+            mp3_item = form.get("mp3_file")
+            if mp3_item is not None and getattr(mp3_item, "filename", ""):
+                upload_filename = mp3_item.filename
+                raw_bytes = await mp3_item.read()
+    except Exception as e:
+        logger.error(f"Medya isteği okunamadı: {e}")
+        return {"success": False, "error": "Dosya/form verisi okunurken hata oluştu."}
+
+    if not database.can_access_gv_studio(uid, FOUNDER_ID):
+        return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
+
+    max_bytes = 15 * 1024 * 1024
+    if raw_bytes and len(raw_bytes) > max_bytes:
+        return {"success": False, "error": "MP3 dosyası 15 MB sınırını aşıyor."}
+
+    dur_sec = max(1, int(round(dur_val * 60.0 if unit_norm in ["min", "dk", "dakika"] else dur_val)))
+    audio_url = ""
+    stored_filename = ""
+
+    if raw_bytes and upload_filename:
+        try:
+            os.makedirs(GV_AUDIO_DIR, exist_ok=True)
+            ts_prefix = int(datetime.now().timestamp() * 1000)
+            clean_orig = _safe_audio_filename(upload_filename)
+            stored_filename = f"s{s}_w{w}_{ts_prefix}_{clean_orig}"
+            save_path = os.path.join(GV_AUDIO_DIR, stored_filename)
+            with open(save_path, "wb") as out_f:
+                out_f.write(raw_bytes)
+            audio_url = f"/api/goldenvision/audio/{stored_filename}"
+            if not final_doc_name:
+                final_doc_name = upload_filename
+        except Exception as e:
+            logger.error(f"MP3 diske yazılamadı: {e}")
+            return {"success": False, "error": "MP3 dosyası sunucuya kaydedilemedi."}
+
+    media_doc = database.save_gv_song_media(
+        season=s,
+        week=w,
+        entry_id=entry_id,
+        pending_id=pending_id,
+        audio_url=audio_url,
+        audio_filename=stored_filename,
+        doc_name=final_doc_name,
+        clip_start_sec=start_sec,
+        clip_duration_sec=dur_sec,
+        audio_bytes=raw_bytes if raw_bytes else None,
+    )
+    resolved_audio_url = media_doc.get("audio_url") or audio_url
+    database.log_action(0, "GV_MEDIA_SAVE", uid, "GameStaff", f"Sezon {s} H{w} medya kaydı ({start_sec}sn / {dur_sec}sn).")
+    return {"success": True, "media": media_doc, "audio_url": resolved_audio_url}
+
+
+@app.post("/api/goldenvision/studio/delete-song")
+async def api_gv_studio_delete_song(request: Request):
+    try:
+        data = await request.json()
+        user_id = int(data.get("user_id", 0) or 0)
+        if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+            return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
+
+        season = int(data.get("season") or database.get_active_season_number())
+        overview = database.get_gv_overview(season=season, user_id=user_id)
+        week = int(data.get("week") or overview["current_week"])
+        entry_id = int(data.get("entry_id", 0) or 0)
+
+        if not entry_id:
+            return {"success": False, "error": "Silinecek şarkı kimliği (entry_id) bulunamadı."}
+
+        res = database.delete_gv_approved_entry(season=season, week=week, entry_id=entry_id)
+        if not res.get("ok"):
+            return {"success": False, "error": res.get("error") or "Şarkı silinemedi."}
+
+        removed_audio = res.get("removed_audio_filename") or ""
+        audio_deleted = False
+        if removed_audio:
+            safe_n = _safe_audio_filename(removed_audio)
+            for d in [GV_AUDIO_DIR, os.path.join(BASE_DIR, "public", "gv_audio"), "/tmp/gv_audio"]:
+                cand = os.path.abspath(os.path.join(os.path.abspath(d), safe_n))
+                if cand.startswith(os.path.abspath(d)) and os.path.isfile(cand):
+                    try:
+                        os.remove(cand)
+                        audio_deleted = True
+                    except Exception:
+                        pass
+
+        report = {
+            "season": season,
+            "week": week,
+            "entry_id": entry_id,
+            "country": res.get("country", ""),
+            "flag": res.get("flag", ""),
+            "artist": res.get("artist", ""),
+            "song": res.get("song", ""),
+            "audio_deleted": audio_deleted,
+            "timestamp": datetime.now().strftime("%H:%M:%S"),
+        }
+
+        database.log_action(0, "GV_DELETE_SONG", user_id, "GameStaff", f"Sezon {season} H{week} şarkı silindi: {report['song']}")
+        return {"success": True, "report": report}
+    except Exception as e:
+        logger.error(f"Şarkı silme hatası: {e}")
+        return {"success": False, "error": str(e)}
+
+
+@app.post("/api/goldenvision/studio/clear-week-songs")
+async def api_gv_studio_clear_week_songs(request: Request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+        return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
+
+    season = int(data.get("season") or database.get_active_season_number())
+    overview = database.get_gv_overview(season=season, user_id=user_id)
+    week = int(data.get("week") or overview["current_week"])
+
+    result = database.clear_gv_week_songs_and_audio(season, week)
+    for fname in result.get("removed_files", []):
+        if not fname:
+            continue
+        safe_n = _safe_audio_filename(fname)
+        for d in [GV_AUDIO_DIR, os.path.join(BASE_DIR, "public", "gv_audio"), "/tmp/gv_audio"]:
+            cand = os.path.abspath(os.path.join(os.path.abspath(d), safe_n))
+            if cand.startswith(os.path.abspath(d)) and os.path.exists(cand):
+                try:
+                    os.remove(cand)
+                except Exception:
+                    pass
+
+    database.log_action(0, "GV_CLEAR_SONGS", user_id, "GameStaff", f"Sezon {season} H{week} şarkı ve MP3 kayıtları temizlendi.")
+    return {"success": True, "result": result}
+
+
+@app.post("/api/goldenvision/entry")
+async def api_gv_entry(request: Request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    if not user_id:
+        return {"success": False, "error": "Kullanıcı kimliği bulunamadı."}
+    season = int(data.get("season") or database.get_active_season_number())
+    overview = database.get_gv_overview(season=season, user_id=user_id)
+    week = int(data.get("week") or overview["current_week"])
+
+    views_mil = database.normalize_views_to_millions(
+        float(data.get("views_amount", data.get("views_m", 0)) or 0),
+        str(data.get("views_unit", "M")),
+    )
+
+    res = database.submit_gv_entry(
+        season=season,
+        week=week,
+        user_id=user_id,
+        username=str(data.get("username", "")),
+        full_name=str(data.get("full_name", "")),
+        countries_list=data.get("countries", []),
+        country=str(data.get("country", "")),
+        flag=str(data.get("flag", "🏳️")),
+        artist=str(data.get("artist", "")),
+        song=str(data.get("song", "")),
+        song_url=str(data.get("song_url", "")),
+        views_m=views_mil,
+        pair_partner=str(data.get("pair_partner", "")),
+    )
+    if not res.get("ok"):
+        return {"success": False, "error": res.get("error")}
+    database.log_action(0, "GV_PENDING_ENTRY", user_id, str(data.get("username", "")), f"Sezon {season} H{week} başvuru.")
+    return {"success": True, "pending": res["pending"]}
+
+
+@app.post("/api/goldenvision/studio/flag")
+async def api_gv_studio_flag(request: Request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+        return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
+
+    season = int(data.get("season") or database.get_active_season_number())
+    overview = database.get_gv_overview(season=season, user_id=user_id)
+    week = int(data.get("week") or overview["current_week"])
+    entry_id = int(data.get("entry_id", 0) or 0)
+    pending_id = int(data.get("pending_id", 0) or 0)
+    new_flag = str(data.get("flag", "🏳️")).strip() or "🏳️"
+
+    res = database.update_gv_entry_flag(season, week, entry_id=entry_id, pending_id=pending_id, new_flag=new_flag)
+    if not res.get("ok"):
+        return {"success": False, "error": res.get("error")}
+
+    database.log_action(0, "GV_FLAG_SET", user_id, "GameStaff", f"Bayrak güncellendi: {new_flag}")
+    return {"success": True, "flag": res["flag"]}
+
+
+@app.post("/api/goldenvision/studio/review")
+async def api_gv_studio_review(request: Request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+        return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
+
+    season = int(data.get("season") or database.get_active_season_number())
+    overview = database.get_gv_overview(season=season, user_id=user_id)
+    week = int(data.get("week") or overview["current_week"])
+    pending_id = int(data.get("pending_id", 0))
+    approve = bool(data.get("approve", False))
+    reject_reason = str(data.get("reject_reason", ""))
+
+    dur_val = max(1.0, float(data.get("clip_duration_value", data.get("clip_duration_sec", 20)) or 20))
+    dur_unit = str(data.get("clip_duration_unit", "sec")).strip().lower()
+    dur_sec = max(1, int(round(dur_val * 60.0 if dur_unit in ["min", "dk", "dakika"] else dur_val)))
+    start_sec = max(0, int(data.get("clip_start_sec", 0) or 0))
+
+    audio_fname = str(data.get("audio_filename", "") or "").strip()
+    audio_u = str(data.get("audio_url", "") or "").strip()
+    if not audio_u and audio_fname:
+        audio_u = f"/api/goldenvision/audio/{_safe_audio_filename(audio_fname)}"
+
+    res = database.review_gv_pending_entry(
+        season=season,
+        week=week,
+        pending_id=pending_id,
+        approve=approve,
+        reject_reason=reject_reason,
+        audio_url=audio_u,
+        audio_filename=audio_fname,
+        doc_name=str(data.get("doc_name", "")),
+        clip_start_sec=start_sec,
+        clip_duration_sec=dur_sec,
+    )
+    if not res.get("ok"):
+        return {"success": False, "error": res.get("error")}
+
+    if not approve and res.get("rejected_user_id") and tg_application and tg_application.bot:
+        try:
+            await tg_application.bot.send_message(
+                chat_id=int(res["rejected_user_id"]),
+                text=f"❌ GOLDENVISION Başvuru Reddedildi\n\nSebep: {reject_reason or 'Kurallara uygun bulunmadı.'}",
+            )
+        except Exception:
+            pass
+
+    database.log_action(0, "GV_REVIEW", user_id, "GameStaff", f"Başvuru #{pending_id} -> {'ONAYLANDI' if approve else 'REDDEDİLDİ'}")
+    return {"success": True, "approved": res.get("approved"), "entry": res.get("entry")}
+
+
+@app.post("/api/goldenvision/studio/finale")
+async def api_gv_studio_finale(request: Request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+        return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
+
+    season = int(data.get("season") or database.get_active_season_number())
+    overview = database.get_gv_overview(season=season, user_id=user_id)
+    week = int(data.get("week") or overview["current_week"])
+
+    database.trigger_grand_finale(season, week)
+    database.log_action(0, "GV_GRAND_FINALE", user_id, "GameStaff", f"Sezon {season} Hafta {week} final başlatıldı.")
+    return {"success": True}
+
+
+@app.post("/api/goldenvision/ballot")
+async def api_gv_ballot(request: Request):
+    data = await request.json()
+    voter_id = int(data.get("user_id", 0))
+    if not voter_id:
+        return {"success": False, "error": "Kullanıcı kimliği bulunamadı."}
+    season = int(data.get("season") or database.get_active_season_number())
+    overview = database.get_gv_overview(season=season, user_id=voter_id)
+    week = int(data.get("week") or overview["current_week"])
+
+    res = database.submit_gv_ballot(
+        season=season,
+        week=week,
+        voter_id=voter_id,
+        voter_username=str(data.get("username", "")),
+        voter_flag=str(data.get("voter_flag", "🏳️")),
+        allocations=data.get("allocations", {}),
+    )
+    if not res.get("ok"):
+        return {"success": False, "error": res.get("error")}
+    database.log_action(0, "GV_VOTE", voter_id, str(data.get("username", "")), f"Sezon {season} H{week} oyları mühürlendi.")
+    return {"success": True, "ballot": res["ballot"]}
+
+
+@app.post("/api/goldenvision/comment")
+async def api_gv_comment(request: Request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    season = int(data.get("season") or database.get_active_season_number())
+    overview = database.get_gv_overview(season=season, user_id=user_id)
+    week = int(data.get("week") or overview["current_week"])
+    entry_id = int(data.get("entry_id", 0))
+    text = str(data.get("text", ""))
+    res = database.add_gv_comment(season, week, user_id, str(data.get("username", "")), entry_id, text)
+    if not res.get("ok"):
+        return {"success": False, "error": res.get("error")}
+    return {"success": True, "comment": res["comment"]}
+
+
+@app.post("/api/goldenvision/studio/state")
+async def api_gv_studio_state(request: Request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+        return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
+
+    season = int(data.get("season") or database.get_active_season_number())
+    action = str(data.get("action", "update"))
+
+    if action == "restart_week":
+        week = int(data.get("week") or 1)
+        database.restart_gv_week(season, week)
+        database.log_action(0, "GV_RESTART_WEEK", user_id, "GameStaff", f"Sezon {season} Hafta {week} baştan alındı.")
+        return {"success": True, "season": season}
+
+    if action == "next_season":
+        new_s = season + 1
+        database.set_active_season(new_s, reset_week_to_one=True)
+        database.log_action(0, "GV_NEW_SEASON", user_id, "GameStaff", f"Yeni sezon: Sezon {new_s}")
+        return {"success": True, "season": new_s}
+
+    if action == "jump_season":
+        target_s = max(1, int(data.get("target_season") or 1))
+        database.set_active_season(target_s, reset_week_to_one=False)
+        database.log_action(0, "GV_JUMP_SEASON", user_id, "GameStaff", f"Sezon {target_s} aktifleştirildi.")
+        return {"success": True, "season": target_s}
+
+    database.update_gv_state(season, data.get("updates", {}))
+    return {"success": True, "season": season}
+
+
+@app.post("/api/goldenvision/studio/week")
+async def api_gv_studio_week(request: Request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+        return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
+    season = int(data.get("season") or database.get_active_season_number())
+    week = int(data.get("week", 1))
+    database.update_gv_week(season, week, data.get("updates", {}))
+    return {"success": True}
+
+
+@app.post("/api/goldenvision/studio/hosts")
+async def api_gv_studio_hosts(request: Request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    sub = str(data.get("sub", "list"))
+
+    if sub == "list":
+        if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+            return {"success": False, "error": "Yetkisiz!"}
+        return {"success": True, "hosts": database.list_gv_hosts(), "bans": database.list_gv_bans()}
+
+    if not _is_founder_id(user_id):
+        return {"success": False, "error": "Host yetki ataması ve ceza işlemleri sadece Kurucu (Founder) tarafından yapılabilir!"}
+
+    if sub == "set":
+        target_id = int(data.get("target_user_id", 0))
+        can_manage = bool(data.get("can_manage", True))
+        if not target_id:
+            return {"success": False, "error": "Geçerli kullanıcı ID girin."}
+        database.set_gv_host_access(target_id, can_manage, user_id)
+        return {"success": True, "can_manage": can_manage, "hosts": database.list_gv_hosts()}
+
+    if sub == "penalty":
+        target_id = int(data.get("target_user_id", 0))
+        mode = str(data.get("mode", "leak_first"))
+        reason = str(data.get("reason", ""))
+        database.apply_gv_penalty(target_id, mode, reason)
+        return {"success": True, "bans": database.list_gv_bans()}
+
+    return {"success": True, "hosts": database.list_gv_hosts(), "bans": database.list_gv_bans()}
+
+
+# --- ETKİNLİK KARTLARI ---
+@app.get("/api/events/list")
+async def api_list_events(only_active: bool = False):
+    return database.get_all_events(only_active=only_active)
+
+
+@app.post("/api/events/save")
+async def api_save_event(request: Request):
+    try:
+        data = await request.json()
+        user_id = int(data.get("user_id", 0))
+        if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+            return {"success": False, "error": "Yetkisiz!"}
+        e_id = database.save_event_db(data)
+        database.log_action(0, "EVENT_SAVE", user_id, "GameStaff", f"Etkinlik kaydedildi: {data.get('title', '')}")
+        return {"success": True, "event_id": e_id}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@app.post("/api/events/delete")
+async def api_delete_event(request: Request):
+    try:
+        data = await request.json()
+        user_id = int(data.get("user_id", 0))
+        event_id = int(data.get("event_id", 0))
+        if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+            return {"success": False, "error": "Yetkisiz!"}
+        database.delete_event_db(event_id)
+        database.log_action(0, "EVENT_DELETE", user_id, "GameStaff", f"Etkinlik silindi ID: {event_id}")
+        return {"success": True}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@app.post("/api/events/vote")
+async def api_vote_event(request: Request):
+    try:
+        data = await request.json()
+        event_id = int(data.get("event_id", 0))
+        user_id = int(data.get("user_id", 0))
+        username = str(data.get("username", "Üye")).strip()
+        choice = str(data.get("choice", "Katıldı")).strip()
+        total_votes = database.vote_event_db(event_id, user_id, username, choice)
+        database.log_action(0, "EVENT_INTERACT", user_id, f"@{username}", f"Etkinlik #{event_id} aksiyon: {choice}")
+        return {"success": True, "votes_count": total_votes}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+# --- SAYFA ROTALARI ---
+def _serve_html(filename: str):
+    paths_to_check = [os.path.join(PUBLIC_DIR, filename), os.path.join(BASE_DIR, filename)]
+    for path in paths_to_check:
+        if os.path.exists(path):
+            try:
+                with open(path, "r", encoding="utf-8") as f:
+                    return HTMLResponse(
+                        content=f.read(),
+                        headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+                    )
+            except Exception as e:
+                logger.error(f"HTML hata ({filename}): {e}")
+    return HTMLResponse(content=f"{filename} bulunamadı!", status_code=500)
+
+
+@app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def handle_root():
+    return _serve_html("index.html")
+
+
+@app.api_route("/member", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def handle_member_portal():
+    return _serve_html("member.html")
+
+
+@app.api_route("/mini_legends.html", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def handle_mini_legends_html():
+    return _serve_html("mini_legends.html")
+
+
+@app.api_route("/yt_panel.html", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def handle_yt_panel_html():
+    return _serve_html("yt_panel.html")
+
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 10000))
+    uvicorn.run("main:app", host="0.0.0.0", port=port)
