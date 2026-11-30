@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GOLDENVISION & MINI LEGENDS | Portal</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --obsidian: #050302;
+            --gold-base: #d4af37;
+            --gold-light: #f8ecbe;
+            --gold-dim: rgba(212, 175, 55, 0.22);
+            --glass-panel: rgba(24, 17, 6, 0.92);
+            --glass-icon: rgba(34, 24, 9, 0.88);
+            --danger: #ff4757;
+            --success: #2ed573;
+            --text-main: #f5f6fa;
+            --text-muted: #c9bfa7;
+            --border-gold: rgba(212, 175, 55, 0.52);
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        html, body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background-color: var(--obsidian);
+            color: var(--text-main);
+        }
+        body {
+            background:
+                radial-gradient(circle at 50% 12%, rgba(212, 175, 55, 0.28) 0%, transparent 58%),
+                linear-gradient(145deg, #0d0903 0%, #040201 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 12px;
+        }
+        .spring-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: var(--glass-panel);
+            border-radius: 14px;
+            border: 1.5px solid var(--border-gold);
+            flex-shrink: 0;
+            gap: 8px;
+        }
+        .brand-title { font-size: 11px; font-weight: 900; color: var(--gold-light); letter-spacing: 2px; }
+        .header-right { display: flex; align-items: center; gap: 6px; }
+        .sound-btn {
+            background: rgba(212, 175, 55, 0.18);
+            color: var(--gold-light);
+            border: 1px solid var(--border-gold);
+            border-radius: 8px;
+            padding: 5px 8px;
+            font-size: 8px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .user-badge {
+            background: var(--gold-dim);
+            color: var(--gold-light);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 8px;
+            border: 1px solid var(--border-gold);
+            font-weight: 900;
+        }
+
+        .homescreen-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            padding: 4px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .system-widget {
+            width: 100%;
+            max-width: 390px;
+            background: var(--glass-panel);
+            border: 1.5px solid var(--border-gold);
+            border-radius: 14px;
+            padding: 11px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .widget-info h3 { font-size: 10px; color: var(--gold-light); font-weight: 900; text-transform: uppercase; }
+        .widget-info p { font-size: 8px; color: var(--text-muted); margin-top: 2px; }
+        .widget-status-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success); }
+
+        .pager-viewport {
+            width: 100%;
+            max-width: 390px;
+            overflow: hidden;
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            touch-action: pan-y;
+        }
+        .pager-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .spring-page {
+            min-width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            align-content: center;
+            justify-items: center;
+            padding: 8px;
+        }
+        .app-icon-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            width: 100%;
+            background: linear-gradient(155deg, rgba(38, 27, 9, 0.92), rgba(20, 14, 4, 0.96));
+            border: 1.5px solid var(--border-gold);
+            border-radius: 18px;
+            padding: 20px 10px;
+            transition: transform 0.12s ease;
+        }
+        .app-icon-card:active { transform: scale(0.94); }
+        .app-icon-box {
+            width: 62px;
+            height: 62px;
+            background: var(--glass-icon);
+            border-radius: 16px;
+            border: 1.5px solid var(--border-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+        .app-icon-box.gv-studio-icon { background: linear-gradient(145deg, #69091c, #29030a); border-color: #ffd166; }
+        .app-label { font-size: 10px; font-weight: 900; color: var(--gold-light); text-align: center; letter-spacing: 0.4px; }
+        .app-sub { font-size: 7.5px; color: var(--text-muted); text-align: center; }
+
+        .home-dock {
+            width: 100%;
+            max-width: 390px;
+            height: 34px;
+            background: rgba(28, 20, 7, 0.82);
+            border-radius: 17px;
+            border: 1.5px solid var(--border-gold);
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .dock-dot {
+            width: 16px;
+            height: 7px;
+            border-radius: 6px;
+            background: var(--gold-light);
+        }
+
+        .fullpage-port {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(160deg, #1b1306 0%, #0d0802 100%);
+            z-index: 120;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .fullpage-port.open { display: flex; }
+        .fullpage-header {
+            padding: 12px 16px;
+            background: linear-gradient(90deg, rgba(42, 29, 8, 0.96), rgba(24, 16, 5, 0.98));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--gold-base);
+            flex-shrink: 0;
+            gap: 8px;
+        }
+        .fullpage-title { font-size: 10.5px; font-weight: 900; color: var(--gold-light); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .fullpage-exit-btn {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold-base));
+            color: #120b02;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 8px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .fullpage-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+
+        input, select, textarea {
+            width: 100%;
+            background: linear-gradient(145deg, rgba(44, 30, 9, 0.92), rgba(25, 17, 5, 0.96));
+            border: 1.5px solid rgba(212, 175, 55, 0.62);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: var(--gold-light);
+            font-size: 9px;
+            font-weight: 700;
+            outline: none;
+            margin-bottom: 6px;
+            box-shadow: inset 0 1px 0 rgba(248, 236, 190, 0.18);
+        }
+        input::placeholder, textarea::placeholder { color: rgba(248, 236, 190, 0.48); font-weight: 500; }
+        select option { background: #221706; color: var(--gold-light); }
+
+        .gold-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-base) 100%);
+            color: #140d02;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-weight: 900;
+            font-size: 8.5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: transform 0.1s ease, opacity 0.12s ease;
+        }
+        .gold-btn:active { transform: scale(0.97); }
+        .gold-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .modal-tabs { display: flex; gap: 5px; overflow-x: auto; flex-shrink: 0; }
+        .modal-tab {
+            flex: 1;
+            background: rgba(36, 25, 8, 0.85);
+            border: 1.5px solid rgba(212, 175, 55, 0.42);
+            color: var(--text-muted);
+            padding: 7px 6px;
+            font-size: 7px;
+            font-weight: 800;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .modal-tab.active { background: linear-gradient(135deg, rgba(212,175,55,0.35), rgba(140,108,24,0.28)); color: var(--gold-light); border-color: var(--gold-light); }
+        .modal-tab-content { display: none; flex-direction: column; gap: 8px; }
+        .modal-tab-content.active { display: flex; }
+
+        .staff-card-box {
+            background: linear-gradient(145deg, rgba(36, 25, 8, 0.92), rgba(20, 14, 4, 0.96));
+            border: 1.5px solid var(--border-gold);
+            border-radius: 12px;
+            padding: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .staff-card-name { font-size: 9.5px; font-weight: 900; color: var(--gold-light); }
+        .pending-card { background: rgba(34, 24, 8, 0.94); border: 1.5px solid var(--border-gold); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 8.5px; }
+        .pending-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .flag-edit-row { display: flex; align-items: center; gap: 6px; }
+        .flag-mini-input { width: 56px !important; text-align: center; font-size: 16px !important; padding: 6px !important; margin-bottom: 0 !important; }
+        .media-box { background: rgba(20, 14, 4, 0.85); border: 1px dashed rgba(212, 175, 55, 0.45); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+        .media-grid-3 { display: grid; grid-template-columns: 1fr 1fr 86px; gap: 6px; }
+        .log-item { background: rgba(26, 18, 6, 0.92); border-left: 3px solid var(--gold-base); padding: 8px 10px; border-radius: 8px; font-size: 8px; border: 1px solid rgba(212,175,55,0.35); display: flex; flex-direction: column; gap: 3px; }
+        .approved-song-card {
+            position: relative;
+            background: rgba(26, 18, 6, 0.92);
+            border: 1px solid rgba(212,175,55,0.35);
+            border-left: 3px solid var(--gold-base);
+            border-radius: 10px;
+            padding: 10px;
+            padding-top: 30px;
+            font-size: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .song-corner-del-btn {
+            position: absolute;
+            top: 7px;
+            right: 7px;
+            background: var(--danger);
+            color: #ffffff;
+            border: none;
+            border-radius: 7px;
+            padding: 4px 8px;
+            font-size: 7px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+        .song-corner-del-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .studio-report-box {
+            background: rgba(46, 213, 115, 0.12);
+            border: 1px solid rgba(46, 213, 115, 0.55);
+            color: var(--gold-light);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 8px;
+            line-height: 1.45;
+            display: none;
+        }
+
+        .toast-popup {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-60px);
+            background: linear-gradient(135deg, var(--gold-light), var(--gold-base));
+            color: #120b02;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-size: 8.5px;
+            font-weight: 900;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.22s ease;
+            pointer-events: none;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.7);
+            max-width: 92vw;
+            text-align: center;
+        }
+        .toast-popup.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    </style>
+</head>
+<body>
+
+    <div class="toast-popup" id="toastPopup">⚜️ İŞLEM ONAYLANDI</div>
+
+    <header class="spring-header">
+        <div class="brand-title">GAMESTAFF &amp; PORTAL</div>
+        <div class="header-right">
+            <button class="sound-btn" id="staffSoundBtn" onclick="toggleStaffSound()">🔊</button>
+            <div class="user-badge" id="userRole">Üye</div>
+        </div>
+    </header>
+
+    <main class="homescreen-container">
+        <div class="system-widget">
+            <div class="widget-info">
+                <h3>GoldenVision &amp; Mini Legends Aktif</h3>
+                <p id="widgetStatusSub">Üye Girişi veya GameStaff YT Girişi seçin</p>
+            </div>
+            <div class="widget-status-dot"></div>
+        </div>
+
+        <div class="pager-viewport">
+            <div class="pager-track">
+                <div class="spring-page">
+                    <div class="app-icon-card" onclick="openMemberPortal()">
+                        <div class="app-icon-box">🎟️</div>
+                        <div class="app-label">Üye Girişi</div>
+                        <div class="app-sub">Üye Portu &amp; Oyunlar</div>
+                    </div>
+
+                    <div class="app-icon-card" onclick="openGameStaff()">
+                        <div class="app-icon-box gv-studio-icon">👑</div>
+                        <div class="app-label">YT Girişi</div>
+                        <div class="app-sub">GameStaff Yönetim</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="home-dock">
+            <div class="dock-dot active"></div>
+        </div>
+    </main>
+
+    <!-- 👑 TAM SAYFA GAMESTAFF (GOLDENVISION & MINI LEGENDS YÖNETİMİ) -->
+    <div class="fullpage-port" id="gameStaffModal">
+        <div class="fullpage-header">
+            <div class="fullpage-title" id="gvStudioHeader">👑 GAMESTAFF • YÖNETİM MASASI</div>
+            <button class="fullpage-exit-btn" onclick="closePort('gameStaffModal')">ÇIKIŞ</button>
+        </div>
+        <div class="fullpage-body">
+            <div class="modal-tabs">
+                <div class="modal-tab active" onclick="switchStudioTab('onay', event)">GV Onay &amp; MP3</div>
+                <div class="modal-tab" onclick="switchStudioTab('kontrol', event)">GV Kontrol</div>
+                <div class="modal-tab" onclick="switchStudioTab('haftalar', event)">25 Hafta</div>
+                <div class="modal-tab" onclick="switchStudioTab('ml', event)">Mini Legends</div>
+                <div class="modal-tab" onclick="switchStudioTab('yetki', event)">YT &amp; Ceza</div>
+            </div>
+
+            <div id="studio-tab-onay" class="modal-tab-content active">
+                <input type="text" id="stRejectReasonInput" placeholder="Red sebebi (Reddet butonuna basınca üyeye iletilir)">
+                <div id="stPendingCardsContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <div id="stSongActionReport" class="studio-report-box"></div>
+                <div style="font-size:8px; color:var(--gold-light); font-weight:900; margin-top:6px;">Onaylanan Yarışan Liste (Bayrak &amp; MP3 / Kesit Ayarı Açık)</div>
+                <div id="stApprovedListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <div id="studio-tab-kontrol" class="modal-tab-content">
+                <div class="log-item" id="gvStudioSummary">Yükleniyor...</div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+                    <select id="stWeekSelect"></select>
+                    <input type="number" id="stDurationInput" placeholder="Şarkı Süresi (sn)" value="120">
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+                    <input type="number" id="stGenLimitInput" placeholder="Genel Limit (Milyon)" value="75">
+                    <input type="number" id="stSpecialLimitInput" placeholder="ABD &amp; TR Limit (Milyon)" value="50">
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+                    <select id="stSubmissionsOpen">
+                        <option value="true">Katılım: AÇIK</option>
+                        <option value="false">Katılım: KAPALI</option>
+                    </select>
+                    <select id="stVotingOpen">
+                        <option value="false">Oylama: KAPALI</option>
+                        <option value="true">Oylama: AÇIK</option>
+                    </select>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+                    <select id="stCommentsOpen">
+                        <option value="false">Yorum İzni: KAPALI</option>
+                        <option value="true">Yorum İzni: AÇIK</option>
+                    </select>
+                    <select id="stPausedSelect">
+                        <option value="false">Akış: AKTİF</option>
+                        <option value="true">Akış: DURAKLATILDI</option>
+                    </select>
+                </div>
+                <button class="gold-btn" onclick="saveGvStudioState(this)">Ayarları Mühürle 💾</button>
+                <button class="gold-btn" style="background:linear-gradient(135deg,#ff4757,#ffd166); color:#120b02;" onclick="triggerFinaleBtn(this)">
+                    🎆 BİTİR • OYLARI TOPLA &amp; ŞENLİK FİNALİNİ BAŞLAT
+                </button>
+                <button class="gold-btn" style="background:#c0392b; color:#fff;" onclick="clearWeekSongsAndAudioBtn(this)">
+                    🗑️ BU HAFTANIN ŞARKI LİSTESİNİ &amp; MP3 KAYITLARINI SİL
+                </button>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+                    <button class="gold-btn" style="background:#e67e22; color:#fff;" onclick="gvStudioAction('restart_week', this)">Aktif Haftayı Baştan Al</button>
+                    <button class="gold-btn" style="background:#9b59b6; color:#fff;" onclick="gvStudioAction('next_season', this)">Yeni Sezona Direkt Atla</button>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <input type="number" id="stJumpSeasonInput" placeholder="Geçilecek Sezon No" style="margin-bottom:0;">
+                    <button class="gold-btn" style="width:auto; padding:8px 12px;" onclick="gvStudioAction('jump_season', this)">Sezona Geç</button>
+                </div>
+            </div>
+
+            <div id="studio-tab-haftalar" class="modal-tab-content">
+                <select id="stEditWeekNum" onchange="loadWeekFormFromCache()"></select>
+                <select id="stEditWeekType">
+                    <option value="NORMAL HAFTA">NORMAL HAFTA</option>
+                    <option value="ÇAKILI HAFTA">ÇAKILI HAFTA</option>
+                    <option value="ÇİFT HAFTASI">ÇİFT HAFTA</option>
+                    <option value="ÖZEL HAFTA">ÖZEL HAFTA (Konsept / Saygı)</option>
+                    <option value="SECOND CHANCE">SECOND CHANCE</option>
+                </select>
+                <input type="text" id="stEditConcept" placeholder="Konsept / Saygı Haftası">
+                <textarea id="stEditRuleNote" rows="2" placeholder="Hafta kural notu..."></textarea>
+                <select id="stEditNoViewLimit">
+                    <option value="false">İzlenme Sınırı: Aktif (75M / ABD-TR 50M)</option>
+                    <option value="true">İzlenme Sınırı: Sınırsız</option>
+                </select>
+                <button class="gold-btn" onclick="saveGvWeekEdit(this)">Hafta Konseptini Güncelle ✨</button>
+                <div id="stWeeksOverviewList" style="display:flex; flex-direction:column; gap:4px; max-height:170px; overflow-y:auto;"></div>
+            </div>
+
+            <div id="studio-tab-ml" class="modal-tab-content">
+                <div class="staff-card-box">
+                    <div class="staff-card-name">Mini Legends • Lobi &amp; Tur Kontrolü</div>
+                    <div class="log-item" id="mlLobbySummary">Yükleniyor...</div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+                        <select id="mlConceptSelect">
+                            <option value="3">3 Tur Kısa</option>
+                            <option value="5">5 Tur Uzun</option>
+                            <option value="7">7 Tur Şafak Seferi</option>
+                            <option value="9">9 Tur Kadim Efsane</option>
+                        </select>
+                        <select id="mlPhaseSelect">
+                            <option value="night">Başlangıç: Gece</option>
+                            <option value="day">Başlangıç: Şafak</option>
+                        </select>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+                        <button class="gold-btn" onclick="syncMlFromGameStaff(true, this)">Maçı Başlat ▶</button>
+                        <button class="gold-btn" style="background:var(--danger); color:#fff;" onclick="syncMlFromGameStaff(false, this)">Lobiyi Sıfırla 🔄</button>
+                    </div>
+                    <button class="gold-btn" style="background:#2980b9; color:#fff;" onclick="window.location.href='/mini_legends.html'">
+                        ⚔️ Mini Legends Arenasına Geç
+                    </button>
+                </div>
+            </div>
+
+            <div id="studio-tab-yetki" class="modal-tab-content">
+                <div style="font-size:8px; color:var(--gold-light); font-weight:900;">GameStaff / YT Masası Erişim Yetkisi</div>
+                <div style="display:flex; gap:6px;">
+                    <input type="number" id="stHostUserId" placeholder="Yetkili Telegram ID" style="margin-bottom:0;">
+                    <button class="gold-btn" style="width:auto; padding:8px 12px;" onclick="setGvHost(true, this)">YT Aç</button>
+                    <button class="gold-btn" style="width:auto; padding:8px 12px; background:var(--danger); color:#fff;" onclick="setGvHost(false, this)">YT Kapat</button>
+                </div>
+                <div id="stHostsList" style="font-size:8px; color:#ddd2b8;"></div>
+
+                <div style="font-size:8px; color:var(--gold-light); font-weight:900; margin-top:8px;">Gizlilik / Sızdırma Cezası</div>
+                <input type="number" id="stPenaltyUserId" placeholder="Ceza uygulanacak Kullanıcı ID">
+                <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px;">
+                    <button class="gold-btn" style="background:#e67e22; color:#fff; font-size:7px;" onclick="applyGvPenalty('leak_first', this)">3 Hafta Ban</button>
+                    <button class="gold-btn" style="background:var(--danger); color:#fff; font-size:7px;" onclick="applyGvPenalty('leak_repeat', this)">Tam Ban</button>
+                    <button class="gold-btn" style="background:var(--success); color:#120b02; font-size:7px;" onclick="applyGvPenalty('clear', this)">Temizle</button>
+                </div>
+                <div id="stBansList" style="font-size:8px; color:#ffb3bf;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        try {
+            if (tg) {
+                tg.ready();
+                tg.expand();
+            }
+        } catch (e) {}
+
+        const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user)
+            ? tg.initDataUnsafe.user
+            : { id: 8245373459, first_name: "Breskavica", username: "breskavica" };
+
+        let isFounder = String(user.id) === "8245373459";
+        let canGameStaff = isFounder;
+        let studioDataCache = null;
+
+        let staffSoundOn = true;
+        let sAudioCtx = null;
+        function playStaffSfx(kind = 'tap') {
+            if (!staffSoundOn) return;
+            try {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!sAudioCtx && Ctx) sAudioCtx = new Ctx();
+                if (sAudioCtx && sAudioCtx.state === 'suspended') sAudioCtx.resume();
+                if (!sAudioCtx) return;
+                const now = sAudioCtx.currentTime;
+                const osc = sAudioCtx.createOscillator();
+                const gain = sAudioCtx.createGain();
+                osc.type = kind === 'ok' ? 'triangle' : 'sine';
+                osc.frequency.setValueAtTime(kind === 'ok' ? 784 : 580, now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.11, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+                osc.connect(gain); gain.connect(sAudioCtx.destination);
+                osc.start(now); osc.stop(now + 0.16);
+            } catch (e) {}
+        }
+
+        function toggleStaffSound() {
+            staffSoundOn = !staffSoundOn;
+            document.getElementById('staffSoundBtn').innerText = staffSoundOn ? "🔊" : "🔇";
+            if (staffSoundOn) playStaffSfx('tap');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toastPopup');
+            t.innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        function openMemberPortal() {
+            playStaffSfx('tap');
+            window.location.href = '/member';
+        }
+
+        function closePort(id) {
+            playStaffSfx('tap');
+            document.getElementById(id).classList.remove('open');
+        }
+
+        function switchStudioTab(tabKey, evt) {
+            playStaffSfx('tap');
+            ['onay', 'kontrol', 'haftalar', 'ml', 'yetki'].forEach(k => {
+                document.getElementById('studio-tab-' + k).classList.remove('active');
+            });
+            document.querySelectorAll('#gameStaffModal .modal-tab').forEach(el => el.classList.remove('active'));
+            document.getElementById('studio-tab-' + tabKey).classList.add('active');
+            if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
+            if (tabKey === 'yetki') loadStudioHostsAndBans();
+            if (tabKey === 'ml') loadMlLobbySummary();
+        }
+
+        async function verifyGameStaffAccess() {
+            try {
+                const res = await fetch(`/api/goldenvision/overview?user_id=${encodeURIComponent(user.id)}`, { cache: 'no-store' });
+                const data = await res.json();
+                canGameStaff = isFounder || Boolean(data.can_gv_studio);
+                document.getElementById('userRole').innerText = (user.first_name || 'Üye') + (canGameStaff ? ' 👑' : ' 🎟️');
+            } catch (e) {
+                document.getElementById('userRole').innerText = (user.first_name || 'Üye') + (isFounder ? ' 👑' : ' 🎟️');
+            }
+        }
+
+        async function openGameStaff() {
+            playStaffSfx('tap');
+            await verifyGameStaffAccess();
+            if (!canGameStaff) {
+                alert("⛔ GameStaff / YT Girişi yetkiniz bulunmuyor!");
+                return;
+            }
+            document.getElementById('gameStaffModal').classList.add('open');
+            await refreshGvStudio();
+            await loadMlLobbySummary();
+        }
+
+        async function loadMlLobbySummary() {
+            try {
+                const res = await fetch('/api/lobby', { cache: 'no-store' });
+                const d = await res.json();
+                const members = Array.isArray(d.lobbyMembers) ? d.lobbyMembers : [];
+                document.getElementById('mlLobbySummary').innerText =
+                    `Durum: ${d.gameStarted ? 'Oyun Aktif' : 'Lobide Bekliyor'} • Katılımcı: ${members.length} • Konsept: ${d.maxTurns || 3} Tur • Şafak ${d.dawnCount || 1}`;
+                if (d.maxTurns) document.getElementById('mlConceptSelect').value = String(d.maxTurns);
+                if (d.startPhase) document.getElementById('mlPhaseSelect').value = String(d.startPhase);
+            } catch (e) {}
+        }
+
+        async function syncMlFromGameStaff(startGame, btn) {
+            if (btn) btn.disabled = true;
+            try {
+                const maxTurns = Number(document.getElementById('mlConceptSelect').value || 3);
+                const startPhase = document.getElementById('mlPhaseSelect').value || 'night';
+                const res = await fetch('/api/lobby/sync', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        gameStarted: Boolean(startGame),
+                        maxTurns,
+                        startPhase,
+                        isNight: startPhase === 'night',
+                        dawnCount: 1,
+                        turn: 1
+                    })
+                });
+                const d = await res.json();
+                if (d.success) {
+                    playStaffSfx('ok');
+                    showToast(startGame ? "✔ Mini Legends Başlatıldı!" : "✔ Mini Legends Lobisi Sıfırlandı!");
+                    await loadMlLobbySummary();
+                }
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function refreshGvStudio() {
+            const res = await fetch(`/api/goldenvision/overview?user_id=${user.id}`);
+            studioDataCache = await res.json();
+            canGameStaff = isFounder || Boolean(studioDataCache.can_gv_studio);
+            if (!canGameStaff) {
+                closePort('gameStaffModal');
+                return alert("⛔ Yetkiniz bulunmuyor.");
+            }
+
+            const s = studioDataCache.season || 3;
+            const w = studioDataCache.current_week || 1;
+            const st = studioDataCache.state || {};
+            document.getElementById('gvStudioHeader').innerText = `👑 GAMESTAFF • SEZON ${s}`;
+            document.getElementById('gvStudioSummary').innerText =
+                `Sezon ${s} • Hafta ${w} (${studioDataCache.active_week?.week_type || ''}) • Onay Bekleyen: ${studioDataCache.pending_entries?.length || 0} • Onaylı: ${studioDataCache.entries?.length || 0}`;
+
+            const opts = Array.from({length: 25}, (_, i) => i + 1).map(num => `<option value="${num}">Hafta ${num}</option>`).join('');
+            document.getElementById('stWeekSelect').innerHTML = opts;
+            document.getElementById('stEditWeekNum').innerHTML = opts;
+            document.getElementById('stWeekSelect').value = String(w);
+            if (!document.getElementById('stEditWeekNum').value) document.getElementById('stEditWeekNum').value = String(w);
+
+            document.getElementById('stDurationInput').value = st.song_duration_sec || 120;
+            document.getElementById('stGenLimitInput').value = st.max_views_million || 75;
+            document.getElementById('stSpecialLimitInput').value = st.special_country_limit_million || 50;
+            document.getElementById('stSubmissionsOpen').value = String(st.submissions_open !== false);
+            document.getElementById('stVotingOpen').value = String(Boolean(st.voting_open));
+            document.getElementById('stCommentsOpen').value = String(Boolean(st.comments_open));
+            document.getElementById('stPausedSelect').value = String(Boolean(st.paused));
+
+            const pendingList = studioDataCache.pending_entries || [];
+            document.getElementById('stPendingCardsContainer').innerHTML = pendingList.map(p => `
+                <div class="pending-card">
+                    <div class="flag-edit-row">
+                        <input class="flag-mini-input" id="pendingFlag_${p.pending_id}" value="${p.flag || '🏳️'}">
+                        <div style="flex:1;"><b style="color:var(--gold-light);">${p.country}</b> — <b>${p.song}</b> (${p.artist})</div>
+                    </div>
+                    <div>Üye: @${p.username || p.user_id} (ID: ${p.user_id}) • İzlenme: <b>${p.views_m} Milyon</b></div>
+                    <div>Şarkı Linki: ${p.song_url ? `<a href="${p.song_url}" target="_blank" style="color:#ffd166;">${p.song_url}</a>` : 'Yok'}</div>
+                    <div class="media-box">
+                        <div style="font-size:7.5px; color:var(--gold-light); font-weight:800;">🎵 Opsiyonel MP3 / Doküman &amp; Final Kesit Süresi (Max 15 MB)</div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <button type="button" class="gold-btn" style="width:auto; padding:7px 10px; font-size:7.5px;" onclick="triggerMp3Picker('pendingMp3_${p.pending_id}')">📁 MP3 Seç</button>
+                            <span id="pendingMp3Name_${p.pending_id}" style="font-size:7.5px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">${p.doc_name || 'Dosya seçilmedi'}</span>
+                        </div>
+                        <input type="file" id="pendingMp3_${p.pending_id}" accept="audio/*,.mp3" style="display:none;" onchange="onMp3FilePicked(this, 'pendingMp3Name_${p.pending_id}')">
+                        <input type="text" id="pendingDoc_${p.pending_id}" placeholder="Doküman / Not adı (opsiyonel)" value="${p.doc_name || ''}" style="margin-bottom:0; padding:7px 9px;">
+                        <div class="media-grid-3">
+                            <input type="number" id="pendingStart_${p.pending_id}" placeholder="Başlangıç sn" value="${p.clip_start_sec || 0}" style="margin-bottom:0; padding:7px 9px;">
+                            <input type="number" id="pendingDurVal_${p.pending_id}" placeholder="Kesit süresi" value="${p.clip_duration_sec || 20}" style="margin-bottom:0; padding:7px 9px;">
+                            <select id="pendingDurUnit_${p.pending_id}" style="margin-bottom:0; padding:7px 6px;">
+                                <option value="sec">Saniye</option>
+                                <option value="min">Dakika</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="pending-actions">
+                        <button class="gold-btn" style="background:var(--success); color:#120b02;" onclick="reviewPending(${p.pending_id}, true, this)">Onayla ✅</button>
+                        <button class="gold-btn" style="background:var(--danger); color:#fff;" onclick="reviewPending(${p.pending_id}, false, this)">Reddet ❌</button>
+                    </div>
+                </div>
+            `).join('') || `<div class="log-item">Onay bekleyen kart bulunmuyor.</div>`;
+
+            const approvedList = studioDataCache.entries || [];
+            document.getElementById('stApprovedListContainer').innerHTML = approvedList.map(e => `
+                <div class="approved-song-card">
+                    <button type="button" class="song-corner-del-btn" onclick="deleteApprovedSong(${e.entry_id}, this)">🗑️ Sil</button>
+                    <div class="flag-edit-row">
+                        <input class="flag-mini-input" id="approvedFlag_${e.entry_id}" value="${e.flag || '🏳️'}">
+                        <div style="flex:1;"><b>${e.country} — ${e.song} (${e.artist})</b></div>
+                        <button class="gold-btn" style="width:auto; padding:6px 10px; font-size:7.5px;" onclick="updateEntryFlag(${e.entry_id}, this)">Bayrak Kaydet</button>
+                    </div>
+                    <span>@${e.username || e.user_id} • ${e.views_m}M • MP3: ${e.audio_url ? '✅ Yüklü' : 'Yok'} • Kesit: ${e.clip_start_sec || 0}sn / ${e.clip_duration_sec || 20}sn</span>
+                    <div class="media-box">
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <button type="button" class="gold-btn" style="width:auto; padding:7px 10px; font-size:7.5px;" onclick="triggerMp3Picker('approvedMp3_${e.entry_id}')">📁 MP3 Seç</button>
+                            <span id="approvedMp3Name_${e.entry_id}" style="font-size:7.5px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">${e.doc_name || (e.audio_url ? 'Yüklü MP3 mevcut' : 'Dosya seçilmedi')}</span>
+                        </div>
+                        <input type="file" id="approvedMp3_${e.entry_id}" accept="audio/*,.mp3" style="display:none;" onchange="onMp3FilePicked(this, 'approvedMp3Name_${e.entry_id}')">
+                        <input type="text" id="approvedDoc_${e.entry_id}" placeholder="Doküman adı (opsiyonel)" value="${e.doc_name || ''}" style="margin-bottom:0; padding:7px 9px;">
+                        <div class="media-grid-3">
+                            <input type="number" id="approvedStart_${e.entry_id}" placeholder="Başlangıç sn" value="${e.clip_start_sec || 0}" style="margin-bottom:0; padding:7px 9px;">
+                            <input type="number" id="approvedDurVal_${e.entry_id}" placeholder="Kesit süresi" value="${e.clip_duration_sec || 20}" style="margin-bottom:0; padding:7px 9px;">
+                            <select id="approvedDurUnit_${e.entry_id}" style="margin-bottom:0; padding:7px 6px;">
+                                <option value="sec">Saniye</option>
+                                <option value="min">Dakika</option>
+                            </select>
+                        </div>
+                        <button class="gold-btn" style="padding:7px 10px; font-size:7.5px;" onclick="saveApprovedMedia(${e.entry_id}, this)">MP3 &amp; Kesit Süresini Kaydet 🎵</button>
+                    </div>
+                </div>
+            `).join('') || `<div class="log-item">Henüz onaylanmış şarkı yok.</div>`;
+
+            loadWeekFormFromCache();
+        }
+
+        async function deleteApprovedSong(entryId, btn) {
+            if (!confirm("Bu onaylanmış şarkıyı listeden silmek istiyor musunuz?")) return;
+            const origText = btn ? btn.innerText : '';
+            if (btn) { btn.disabled = true; btn.innerText = "Siliniyor..."; }
+            try {
+                const res = await fetch('/api/goldenvision/studio/delete-song', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, season: studioDataCache?.season || 3, week: studioDataCache?.current_week || 1, entry_id: entryId })
+                });
+                const d = await res.json();
+                const repBox = document.getElementById('stSongActionReport');
+                if (d.success) {
+                    playStaffSfx('ok');
+                    const r = d.report || {};
+                    if (repBox) {
+                        repBox.style.display = 'block';
+                        repBox.innerHTML = `<b>📋 İŞLEM RAPORU (${r.timestamp || ''})</b><br>Durum: <b>Silindi ✅</b> • Sezon ${r.season} / Hafta ${r.week}<br>Şarkı: <b>${r.flag || ''} ${r.country || ''} — ${r.song || ''}</b>`;
+                    }
+                    showToast("✔ Onaylı şarkı silindi!");
+                    await refreshGvStudio();
+                } else alert(d.error || "Şarkı silinemedi!");
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = origText; }
+            }
+        }
+
+        function triggerMp3Picker(inputId) {
+            playStaffSfx('tap');
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            el.value = "";
+            el.click();
+        }
+
+        function onMp3FilePicked(inputEl, labelId) {
+            const lbl = document.getElementById(labelId);
+            if (!inputEl || !inputEl.files || !inputEl.files[0]) {
+                if (lbl) lbl.innerText = "Dosya seçilmedi";
+                return;
+            }
+            const f = inputEl.files[0];
+            if (f.size > 15 * 1024 * 1024) {
+                alert("Seçilen dosya 15 MB sınırını aşıyor!");
+                inputEl.value = "";
+                if (lbl) lbl.innerText = "Dosya seçilmedi";
+                return;
+            }
+            if (lbl) lbl.innerText = `🎵 ${f.name}`;
+            showToast(`🎵 Dosya hazır: ${f.name}`);
+        }
+
+        async function updateEntryFlag(entryId, btn) {
+            if (btn) btn.disabled = true;
+            try {
+                const new_flag = (document.getElementById('approvedFlag_' + entryId)?.value.trim() || '🏳️');
+                const res = await fetch('/api/goldenvision/studio/flag', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, season: studioDataCache?.season || 3, week: studioDataCache?.current_week || 1, entry_id: entryId, flag: new_flag })
+                });
+                const d = await res.json();
+                if (d.success) {
+                    playStaffSfx('ok');
+                    showToast(`✔ Bayrak Güncellendi: ${new_flag}`);
+                    await refreshGvStudio();
+                } else alert(d.error || "Bayrak güncellenemedi!");
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function uploadMediaForm({ entryId = 0, pendingId = 0, fileInput, docName, startSec, durVal, durUnit }) {
+            const fd = new FormData();
+            fd.append("user_id", String(user.id));
+            fd.append("season", String(studioDataCache?.season || 3));
+            fd.append("week", String(studioDataCache?.current_week || 1));
+            fd.append("entry_id", String(entryId || 0));
+            fd.append("pending_id", String(pendingId || 0));
+            fd.append("doc_name", docName || "");
+            fd.append("clip_start_sec", String(Math.max(0, Number(startSec || 0))));
+            fd.append("clip_duration_value", String(Math.max(1, Number(durVal || 20))));
+            fd.append("clip_duration_unit", durUnit || "sec");
+            if (fileInput && fileInput.files && fileInput.files[0]) fd.append("mp3_file", fileInput.files[0]);
+            const res = await fetch('/api/goldenvision/studio/media', { method: 'POST', body: fd });
+            if (!res.ok) return { success: false, error: `Sunucu hatası (${res.status})` };
+            return await res.json();
+        }
+
+        async function saveApprovedMedia(entryId, btn) {
+            const origText = btn ? btn.innerText : '';
+            if (btn) { btn.disabled = true; btn.innerText = "Yükleniyor..."; }
+            try {
+                const fileInput = document.getElementById('approvedMp3_' + entryId);
+                const docName = document.getElementById('approvedDoc_' + entryId)?.value.trim() || '';
+                const startSec = document.getElementById('approvedStart_' + entryId)?.value || 0;
+                const durVal = document.getElementById('approvedDurVal_' + entryId)?.value || 20;
+                const durUnit = document.getElementById('approvedDurUnit_' + entryId)?.value || 'sec';
+                const d = await uploadMediaForm({ entryId, fileInput, docName, startSec, durVal, durUnit });
+                if (d.success) {
+                    playStaffSfx('ok');
+                    showToast("✔ MP3 & Kesit Ayarı Güncellendi!");
+                    await refreshGvStudio();
+                } else alert(d.error || "Medya kaydedilemedi!");
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = origText; }
+            }
+        }
+
+        async function reviewPending(pendingId, approve, btn) {
+            const origText = btn ? btn.innerText : '';
+            if (btn) { btn.disabled = true; btn.innerText = approve ? "Onaylanıyor..." : "Reddediliyor..."; }
+            try {
+                const reject_reason = document.getElementById('stRejectReasonInput').value.trim();
+                const custom_flag = document.getElementById('pendingFlag_' + pendingId)?.value.trim() || '';
+                const fileInput = document.getElementById('pendingMp3_' + pendingId);
+                const hasMp3File = Boolean(fileInput && fileInput.files && fileInput.files[0]);
+                const docNameVal = document.getElementById('pendingDoc_' + pendingId)?.value.trim() || '';
+                const startSecVal = Number(document.getElementById('pendingStart_' + pendingId)?.value || 0);
+                const durValNum = Number(document.getElementById('pendingDurVal_' + pendingId)?.value || 20);
+                const durUnitVal = document.getElementById('pendingDurUnit_' + pendingId)?.value || 'sec';
+
+                let mediaInfo = { audio_url: '', audio_filename: '', doc_name: docNameVal, clip_start_sec: startSecVal, clip_duration_value: durValNum, clip_duration_unit: durUnitVal };
+                if (approve && hasMp3File) {
+                    const mRes = await uploadMediaForm({ pendingId, fileInput, docName: docNameVal, startSec: startSecVal, durVal: durValNum, durUnit: durUnitVal });
+                    if (!mRes || !mRes.success) { alert(mRes?.error || "MP3 yüklenemedi!"); return; }
+                    if (mRes.media) {
+                        mediaInfo.audio_url = mRes.media.audio_url || '';
+                        mediaInfo.audio_filename = mRes.media.audio_filename || '';
+                        mediaInfo.doc_name = mRes.media.doc_name || docNameVal;
+                    }
+                }
+
+                const res = await fetch('/api/goldenvision/studio/review', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, season: studioDataCache?.season || 3, week: studioDataCache?.current_week || 1, pending_id: pendingId, approve, reject_reason, custom_flag, ...mediaInfo })
+                });
+                const d = await res.json();
+                if (d.success) {
+                    playStaffSfx('ok');
+                    showToast(approve ? "✔ Başvuru Onaylandı!" : "✔ Başvuru Reddedildi!");
+                    await refreshGvStudio();
+                } else alert(d.error || "İşlem başarısız!");
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = origText; }
+            }
+        }
+
+        async function triggerFinaleBtn(btn) {
+            if (!confirm("Haftayı BİTİRİP oyları toplamak ve şenlik finalini başlatmak istiyor musunuz?")) return;
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/goldenvision/studio/finale', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, season: studioDataCache?.season || 3, week: studioDataCache?.current_week || 1 })
+                });
+                const d = await res.json();
+                if (d.success) { playStaffSfx('ok'); showToast("✔ Şenlik Finali Başlatıldı!"); await refreshGvStudio(); }
+            } finally { if (btn) btn.disabled = false; }
+        }
+
+        async function clearWeekSongsAndAudioBtn(btn) {
+            const w = studioDataCache?.current_week || 1;
+            const s = studioDataCache?.season || 3;
+            if (!confirm(`Sezon ${s} Hafta ${w} şarkı listesini ve MP3 kayıtlarını silmek istiyor musunuz?`)) return;
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/goldenvision/studio/clear-week-songs', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, season: s, week: w })
+                });
+                const d = await res.json();
+                if (d.success) { playStaffSfx('ok'); showToast("✔ Şarkı Listesi ve MP3 Silindi!"); await refreshGvStudio(); }
+            } finally { if (btn) btn.disabled = false; }
+        }
+
+        function loadWeekFormFromCache() {
+            if (!studioDataCache) return;
+            const wNum = Number(document.getElementById('stEditWeekNum').value || 1);
+            const wk = (studioDataCache.weeks || []).find(x => Number(x.week) === wNum) || {};
+            document.getElementById('stEditWeekType').value = wk.week_type || 'NORMAL HAFTA';
+            document.getElementById('stEditConcept').value = wk.concept || '';
+            document.getElementById('stEditRuleNote').value = wk.rule_note || '';
+            document.getElementById('stEditNoViewLimit').value = String(Boolean(wk.no_view_limit));
+            document.getElementById('stWeeksOverviewList').innerHTML = (studioDataCache.weeks || []).map(x =>
+                `<div class="log-item"><b style="color:var(--gold-light);">H${x.week}</b><span>[${x.week_type}] — ${x.concept || ''}</span></div>`
+            ).join('');
+        }
+
+        async function saveGvStudioState(btn) {
+            if (btn) btn.disabled = true;
+            try {
+                const season = studioDataCache?.season || 3;
+                const updates = {
+                    current_week: Number(document.getElementById('stWeekSelect').value || 1),
+                    song_duration_sec: Number(document.getElementById('stDurationInput').value || 120),
+                    max_views_million: Number(document.getElementById('stGenLimitInput').value || 75),
+                    special_country_limit_million: Number(document.getElementById('stSpecialLimitInput').value || 50),
+                    submissions_open: document.getElementById('stSubmissionsOpen').value === 'true',
+                    voting_open: document.getElementById('stVotingOpen').value === 'true',
+                    comments_open: document.getElementById('stCommentsOpen').value === 'true',
+                    paused: document.getElementById('stPausedSelect').value === 'true'
+                };
+                const res = await fetch('/api/goldenvision/studio/state', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, season, action: 'update', updates })
+                });
+                const d = await res.json();
+                if (d.success) { playStaffSfx('ok'); showToast("✔ Ayarlar Mühürlendi!"); await refreshGvStudio(); }
+            } finally { if (btn) btn.disabled = false; }
+        }
+
+        async function gvStudioAction(action, btn) {
+            if (btn) btn.disabled = true;
+            try {
+                const season = studioDataCache?.season || 3;
+                const week = studioDataCache?.current_week || 1;
+                const target_season = Number(document.getElementById('stJumpSeasonInput').value || season);
+                const res = await fetch('/api/goldenvision/studio/state', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, season, week, action, target_season })
+                });
+                const d = await res.json();
+                if (d.success) { playStaffSfx('ok'); showToast("✔ Geçiş Tamamlandı!"); await refreshGvStudio(); }
+            } finally { if (btn) btn.disabled = false; }
+        }
+
+        async function saveGvWeekEdit(btn) {
+            if (btn) btn.disabled = true;
+            try {
+                const season = studioDataCache?.season || 3;
+                const week = Number(document.getElementById('stEditWeekNum').value || 1);
+                const updates = {
+                    week_type: document.getElementById('stEditWeekType').value,
+                    concept: document.getElementById('stEditConcept').value.trim(),
+                    rule_note: document.getElementById('stEditRuleNote').value.trim(),
+                    no_view_limit: document.getElementById('stEditNoViewLimit').value === 'true'
+                };
+                const res = await fetch('/api/goldenvision/studio/week', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, season, week, updates })
+                });
+                const d = await res.json();
+                if (d.success) { playStaffSfx('ok'); showToast(`✔ Hafta ${week} Güncellendi!`); await refreshGvStudio(); }
+            } finally { if (btn) btn.disabled = false; }
+        }
+
+        async function loadStudioHostsAndBans() {
+            const res = await fetch('/api/goldenvision/studio/hosts', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: user.id, sub: 'list' })
+            });
+            const d = await res.json();
+            if (!d.success) return;
+            document.getElementById('stHostsList').innerHTML = (d.hosts || []).map(h =>
+                `<div>ID ${h.user_id}: ${h.can_manage ? '✅ YT Yetkisi Açık' : '❌ YT Yetkisi Kapalı'}</div>`
+            ).join('') || '<div>Kurucu her zaman yetkili.</div>';
+            document.getElementById('stBansList').innerHTML = (d.bans || []).map(b =>
+                `<div>⛔ ID ${b.user_id}: ${b.reason}</div>`
+            ).join('') || '<div>Aktif ceza yok.</div>';
+        }
+
+        async function setGvHost(can_manage, btn) {
+            if (!isFounder) return alert("Sadece Kurucu host yetkisi verebilir!");
+            const target_user_id = Number(document.getElementById('stHostUserId').value || 0);
+            if (!target_user_id) return alert("Kullanıcı ID girin.");
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/goldenvision/studio/hosts', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, sub: 'set', target_user_id, can_manage })
+                });
+                const d = await res.json();
+                if (d.success) { playStaffSfx('ok'); showToast(`✔ YT Yetkisi ${can_manage ? 'AÇIK ✅' : 'KAPALI ❌'}`); await loadStudioHostsAndBans(); }
+                else alert(d.error);
+            } finally { if (btn) btn.disabled = false; }
+        }
+
+        async function applyGvPenalty(mode, btn) {
+            if (!isFounder) return alert("Sadece Kurucu ceza işleyebilir!");
+            const target_user_id = Number(document.getElementById('stPenaltyUserId').value || 0);
+            if (!target_user_id) return alert("Kullanıcı ID girin.");
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/goldenvision/studio/hosts', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, sub: 'penalty', target_user_id, mode })
+                });
+                const d = await res.json();
+                if (d.success) { playStaffSfx('ok'); showToast("✔ Ceza Güncellendi"); await loadStudioHostsAndBans(); }
+                else alert(d.error);
+            } finally { if (btn) btn.disabled = false; }
+        }
+
+        verifyGameStaffAccess();
+    </script>
+</body>
+</html>
