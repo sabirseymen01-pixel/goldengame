@@ -866,7 +866,7 @@ async def api_gv_studio_week(request: Request):
 @app.post("/api/goldenvision/studio/hosts")
 async def api_gv_studio_hosts(request: Request):
     data = await request.json()
-    user_id = int(data.get("user_id", 0))
+    user_id = int(data.get("user_id", 0) or 0)
     sub = str(data.get("sub", "list"))
 
     if sub == "list":
@@ -877,16 +877,26 @@ async def api_gv_studio_hosts(request: Request):
     if not _is_founder_id(user_id):
         return {"success": False, "error": "Host yetki ataması ve ceza işlemleri sadece Kurucu (Founder) tarafından yapılabilir!"}
 
+    target_id = database.resolve_user_id_by_identifier(
+        data.get("target_user_id", 0),
+        str(data.get("target_username", "") or ""),
+    )
+    if not target_id:
+        return {
+            "success": False,
+            "error": "Kullanıcı bulunamadı. Önce bota /start vermesini sağlayın veya sayısal Telegram ID girin.",
+        }
+
     if sub == "set":
-        target_id = int(data.get("target_user_id", 0))
         can_manage = bool(data.get("can_manage", True))
-        if not target_id:
-            return {"success": False, "error": "Geçerli kullanıcı ID girin."}
         database.set_gv_host_access(target_id, can_manage, user_id)
         return {"success": True, "can_manage": can_manage, "hosts": database.list_gv_hosts()}
 
+    if sub == "remove":
+        database.remove_gv_host_access(target_id)
+        return {"success": True, "hosts": database.list_gv_hosts()}
+
     if sub == "penalty":
-        target_id = int(data.get("target_user_id", 0))
         mode = str(data.get("mode", "leak_first"))
         reason = str(data.get("reason", ""))
         database.apply_gv_penalty(target_id, mode, reason)
