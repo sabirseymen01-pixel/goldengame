@@ -292,6 +292,7 @@
         .status-chip { padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(212,175,55,0.4); background: rgba(24,17,5,0.9); }
         .status-chip.on { color: var(--success); border-color: rgba(46,213,115,0.55); }
         .status-chip.off { color: var(--danger); border-color: rgba(255,71,87,0.55); }
+        .host-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
         .pending-card { background: rgba(34, 24, 8, 0.94); border: 1.5px solid var(--border-gold); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 8.5px; }
         .pending-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -479,22 +480,26 @@
             </div>
 
             <div id="studio-tab-yetki" class="modal-tab-content">
-                <div style="font-size:8px; color:var(--gold-light); font-weight:900;">GOLDENVISION YT Masası Erişim Yetkisi</div>
-                <div style="display:flex; gap:6px;">
-                    <input type="number" id="stHostUserId" placeholder="Yetkili Telegram ID" style="margin-bottom:0;">
-                    <button class="gold-btn" style="width:auto; padding:8px 12px;" onclick="setGvHost(true, this)">YT Aç</button>
-                    <button class="gold-btn" style="width:auto; padding:8px 12px; background:var(--danger); color:#fff;" onclick="setGvHost(false, this)">YT Kapat</button>
+                <div class="staff-card-box">
+                    <div class="staff-card-name">👑 Güncel Yetkili Admin &amp; Host Listesi</div>
+                    <div style="display:flex; gap:6px;">
+                        <input type="text" id="stHostUserInput" placeholder="Telegram ID veya @kullaniciadi" style="margin-bottom:0;">
+                        <button class="gold-btn" style="width:auto; padding:8px 12px;" onclick="setGvHostFromInput('stHostUserInput', true, this)">Ekle / Aç</button>
+                        <button class="gold-btn" style="width:auto; padding:8px 12px; background:var(--danger); color:#fff;" onclick="removeGvHostFromInput('stHostUserInput', this)">Çıkar</button>
+                    </div>
+                    <div id="stHostsList" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
-                <div id="stHostsList" style="font-size:8px; color:#ddd2b8;"></div>
 
-                <div style="font-size:8px; color:var(--gold-light); font-weight:900; margin-top:8px;">Gizlilik / Sızdırma Cezası</div>
-                <input type="number" id="stPenaltyUserId" placeholder="Ceza uygulanacak Kullanıcı ID">
-                <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px;">
-                    <button class="gold-btn" style="background:#e67e22; color:#fff; font-size:7px;" onclick="applyGvPenalty('leak_first', this)">3 Hafta Ban</button>
-                    <button class="gold-btn" style="background:var(--danger); color:#fff; font-size:7px;" onclick="applyGvPenalty('leak_repeat', this)">Tam Ban</button>
-                    <button class="gold-btn" style="background:var(--success); color:#120b02; font-size:7px;" onclick="applyGvPenalty('clear', this)">Temizle</button>
+                <div class="staff-card-box">
+                    <div class="staff-card-name">⛔ Gizlilik / Sızdırma Cezası</div>
+                    <input type="text" id="stPenaltyUserInput" placeholder="Telegram ID veya @kullaniciadi" style="margin-bottom:0;">
+                    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px;">
+                        <button class="gold-btn" style="background:#e67e22; color:#fff; font-size:7px;" onclick="applyGvPenalty('leak_first', this)">3 Hafta Ban</button>
+                        <button class="gold-btn" style="background:var(--danger); color:#fff; font-size:7px;" onclick="applyGvPenalty('leak_repeat', this)">Tam Ban</button>
+                        <button class="gold-btn" style="background:var(--success); color:#120b02; font-size:7px;" onclick="applyGvPenalty('clear', this)">Temizle</button>
+                    </div>
+                    <div id="stBansList" style="font-size:8px; color:#ffb3bf;"></div>
                 </div>
-                <div id="stBansList" style="font-size:8px; color:#ffb3bf;"></div>
             </div>
         </div>
     </div>
@@ -502,21 +507,22 @@
     <!-- ⚜️ TAM SAYFA YT YETKİ MATRİSİ PORTU -->
     <div class="fullpage-port" id="staffModal">
         <div class="fullpage-header">
-            <div class="fullpage-title">⚜️ YT Erişim Yetkisi Yönetimi</div>
+            <div class="fullpage-title">⚜️ Yetkili Admin &amp; Host Yönetimi</div>
             <button class="fullpage-exit-btn" onclick="closePort('staffModal')">ÇIKIŞ</button>
         </div>
         <div class="fullpage-body">
             <div class="staff-card-box">
-                <div class="staff-card-name">Yeni YT Host / Yönetici Yetkilendir</div>
-                <input type="number" id="ytQuickUserId" placeholder="Yetkili Telegram ID">
+                <div class="staff-card-name">Yetkili Admin Ekle / Çıkar (ID veya @kullaniciadi)</div>
+                <input type="text" id="ytQuickUserInput" placeholder="Telegram ID veya @kullaniciadi (Örn: @breskavica veya 8245373459)">
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-                    <button class="gold-btn" onclick="quickSetGvHost(true, this)">YT Yetkisi Aç ✅</button>
-                    <button class="gold-btn" style="background:var(--danger); color:#fff;" onclick="quickSetGvHost(false, this)">YT Yetkisi Kapat ❌</button>
+                    <button class="gold-btn" onclick="setGvHostFromInput('ytQuickUserInput', true, this)">Admin Ekle / Aç ✅</button>
+                    <button class="gold-btn" style="background:var(--danger); color:#fff;" onclick="removeGvHostFromInput('ytQuickUserInput', this)">Admin Çıkar 🗑️</button>
                 </div>
                 <div id="permLastActionBanner" style="font-size:8px; color:var(--success); font-weight:800;">
-                    Durum: Hazır — Yetki değişikliği doğrudan veritabanına işlenir.
+                    Durum: Hazır — Yetki listesi canlı veritabanından okunur.
                 </div>
             </div>
+            <div style="font-size:8.5px; color:var(--gold-light); font-weight:900;">📋 GÜNCEL YETKİLİ ADMİN LİSTESİ</div>
             <div id="staffListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
     </div>
@@ -541,6 +547,22 @@
         let canGvStudio = isFounder;
         let studioDataCache = null;
         let currentStaffPage = 0;
+        let knownUsersDirectory = {};
+
+        function rememberUserInfo(uid, username, fullName = "") {
+            const numId = Number(uid || 0);
+            const cleanU = String(username || "").replace(/^@/, "").trim().toLowerCase();
+            if (!numId) return;
+            const prev = knownUsersDirectory[numId] || {};
+            knownUsersDirectory[numId] = {
+                user_id: numId,
+                username: cleanU || prev.username || "",
+                full_name: String(fullName || "").trim() || prev.full_name || ""
+            };
+        }
+
+        rememberUserInfo(user.id, user.username || "", [user.first_name, user.last_name].filter(Boolean).join(" "));
+        rememberUserInfo(8245373459, "breskavica", "Breskavica (Kurucu)");
 
         let staffSoundOn = true;
         let sAudioCtx = null;
@@ -580,7 +602,7 @@
         const STAFF_APPS = [
             { id: 'gv', icon: '👑', label: 'GOLDENVISION', special: true, boxClass: 'gv-studio-icon', action: () => openGvStudio() },
             { id: 'ml_yt', icon: '⚔️', label: 'Mini Legends YT', boxClass: 'ml-yt-icon', action: () => openMiniLegendsYt() },
-            { id: 'staff', icon: '⚜️', label: 'YT Yetkisi', action: () => openPort('staffModal') },
+            { id: 'staff', icon: '⚜️', label: 'Yetkili Adminler', action: () => openPort('staffModal') },
             { id: 'logs', icon: '📜', label: 'Loglar', action: () => openPort('logsModal') },
             { id: 'sync', icon: '🔄', label: 'Yenile', action: () => { verifyAccess(); showToast("🔄 Güncellendi"); } }
         ];
@@ -649,13 +671,13 @@
         function showToast(msg) {
             const t = document.getElementById('toastPopup');
             t.innerText = msg; t.classList.add('show');
-            setTimeout(() => t.classList.remove('show'), 2500);
+            setTimeout(() => t.classList.remove('show'), 2600);
         }
 
         function openPort(id) {
             playStaffSfx('tap');
             document.getElementById(id).classList.add('open');
-            if (id === 'staffModal') loadYtStaffHosts();
+            if (id === 'staffModal') loadStudioHostsAndBans();
             if (id === 'logsModal') loadGlobalLogs();
         }
         function closePort(id) {
@@ -674,6 +696,45 @@
             if (tabKey === 'yetki') loadStudioHostsAndBans();
         }
 
+        async function hydrateUsersDirectory() {
+            try {
+                const [ovRes, logRes] = await Promise.all([
+                    fetch(`/api/goldenvision/overview?user_id=${user.id}`),
+                    fetch('/api/logs?filter=all&limit=100')
+                ]);
+                if (ovRes.ok) {
+                    const ov = await ovRes.json();
+                    (ov.pending_entries || []).forEach(p => rememberUserInfo(p.user_id, p.username, p.full_name));
+                    (ov.entries || []).forEach(e => rememberUserInfo(e.user_id, e.username, e.full_name));
+                }
+                if (logRes.ok) {
+                    const logs = await logRes.json();
+                    (logs || []).forEach(l => rememberUserInfo(l.user_id, l.username));
+                }
+            } catch (e) {}
+        }
+
+        async function resolveIdentifierToUser(rawInput) {
+            const clean = String(rawInput || "").trim();
+            if (!clean) return null;
+            if (/^\d+$/.test(clean)) {
+                const numId = Number(clean);
+                const info = knownUsersDirectory[numId] || {};
+                return { user_id: numId, username: info.username || "" };
+            }
+            const targetUname = clean.replace(/^@/, "").trim().toLowerCase();
+            if (!targetUname) return null;
+
+            await hydrateUsersDirectory();
+            const found = Object.values(knownUsersDirectory).find(
+                u => String(u.username || "").toLowerCase() === targetUname
+            );
+            if (found && found.user_id) {
+                return { user_id: Number(found.user_id), username: found.username };
+            }
+            return { user_id: 0, username: targetUname };
+        }
+
         async function verifyAccess() {
             try {
                 const res = await fetch('/api/verify-admin', {
@@ -687,6 +748,7 @@
                 document.getElementById('widgetStatusText').innerText = canGvStudio
                     ? "GoldenVision & Mini Legends YT Masaları Aktif"
                     : "Yetkisiz Hesap (YT Erişimi Kapalı)";
+                await hydrateUsersDirectory();
             } catch (e) {
                 document.getElementById('widgetStatusText').innerText = isFounder ? "Kurucu Oturumu Aktif" : "Bağlantı kontrol ediliyor...";
             }
@@ -709,6 +771,9 @@
                 closePort('gvStudioModal');
                 return alert("⛔ Yetkiniz bulunmuyor.");
             }
+
+            (studioDataCache.pending_entries || []).forEach(p => rememberUserInfo(p.user_id, p.username, p.full_name));
+            (studioDataCache.entries || []).forEach(e => rememberUserInfo(e.user_id, e.username, e.full_name));
 
             const s = studioDataCache.season || 3;
             const w = studioDataCache.current_week || 1;
@@ -808,20 +873,11 @@
         async function deleteApprovedSong(entryId, btn) {
             if (!confirm("Bu onaylanmış şarkıyı listeden silmek istiyor musunuz?")) return;
             const origText = btn ? btn.innerText : '';
-            if (btn) {
-                btn.disabled = true;
-                btn.innerText = "Siliniyor...";
-            }
+            if (btn) { btn.disabled = true; btn.innerText = "Siliniyor..."; }
             try {
                 const res = await fetch('/api/goldenvision/studio/delete-song', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        user_id: user.id,
-                        season: studioDataCache?.season || 3,
-                        week: studioDataCache?.current_week || 1,
-                        entry_id: entryId
-                    })
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, season: studioDataCache?.season || 3, week: studioDataCache?.current_week || 1, entry_id: entryId })
                 });
                 const d = await res.json();
                 const repBox = document.getElementById('stSongActionReport');
@@ -838,16 +894,9 @@
                     }
                     showToast("✔ Onaylı şarkı silindi ve raporlandı!");
                     await refreshGvStudio();
-                } else {
-                    alert(d.error || "Şarkı silinemedi!");
-                }
-            } catch (e) {
-                alert("Silme sırasında bağlantı hatası oluştu.");
+                } else alert(d.error || "Şarkı silinemedi!");
             } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerText = origText;
-                }
+                if (btn) { btn.disabled = false; btn.innerText = origText; }
             }
         }
 
@@ -855,12 +904,7 @@
             playStaffSfx('tap');
             const el = document.getElementById(inputId);
             if (!el) return;
-            try {
-                el.value = "";
-                el.click();
-            } catch (e) {
-                alert("Dosya seçici açılamadı.");
-            }
+            try { el.value = ""; el.click(); } catch (e) { alert("Dosya seçici açılamadı."); }
         }
 
         function onMp3FilePicked(inputEl, labelId) {
@@ -870,9 +914,8 @@
                 return;
             }
             const f = inputEl.files[0];
-            const maxBytes = 15 * 1024 * 1024;
-            if (f.size > maxBytes) {
-                alert("Seçilen dosya 15 MB sınırını aşıyor! Daha küçük bir MP3 seçin.");
+            if (f.size > 15 * 1024 * 1024) {
+                alert("Seçilen dosya 15 MB sınırını aşıyor!");
                 inputEl.value = "";
                 if (lbl) lbl.innerText = "Dosya seçilmedi";
                 return;
@@ -884,29 +927,18 @@
         async function updateEntryFlag(entryId, btn) {
             if (btn) btn.disabled = true;
             try {
-                const flagEl = document.getElementById('approvedFlag_' + entryId);
-                const new_flag = (flagEl ? flagEl.value.trim() : '🏳️') || '🏳️';
+                const new_flag = (document.getElementById('approvedFlag_' + entryId)?.value.trim() || '🏳️');
                 const res = await fetch('/api/goldenvision/studio/flag', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        user_id: user.id,
-                        season: studioDataCache?.season || 3,
-                        week: studioDataCache?.current_week || 1,
-                        entry_id: entryId,
-                        flag: new_flag
-                    })
+                    body: JSON.stringify({ user_id: user.id, season: studioDataCache?.season || 3, week: studioDataCache?.current_week || 1, entry_id: entryId, flag: new_flag })
                 });
                 const d = await res.json();
                 if (d.success) {
                     playStaffSfx('ok');
                     showToast(`✔ Bayrak Güncellendi: ${new_flag}`);
                     await refreshGvStudio();
-                } else {
-                    alert(d.error || "Bayrak güncellenemedi!");
-                }
-            } finally {
-                if (btn) btn.disabled = false;
-            }
+                } else alert(d.error || "Bayrak güncellenemedi!");
+            } finally { if (btn) btn.disabled = false; }
         }
 
         async function uploadMediaForm({ entryId = 0, pendingId = 0, fileInput, docName, startSec, durVal, durUnit }) {
@@ -920,22 +952,15 @@
             fd.append("clip_start_sec", String(Math.max(0, Number(startSec || 0))));
             fd.append("clip_duration_value", String(Math.max(1, Number(durVal || 20))));
             fd.append("clip_duration_unit", durUnit || "sec");
-            if (fileInput && fileInput.files && fileInput.files[0]) {
-                fd.append("mp3_file", fileInput.files[0]);
-            }
+            if (fileInput && fileInput.files && fileInput.files[0]) fd.append("mp3_file", fileInput.files[0]);
             const res = await fetch('/api/goldenvision/studio/media', { method: 'POST', body: fd });
-            if (!res.ok) {
-                return { success: false, error: `Sunucu hatası (${res.status})` };
-            }
+            if (!res.ok) return { success: false, error: `Sunucu hatası (${res.status})` };
             return await res.json();
         }
 
         async function saveApprovedMedia(entryId, btn) {
             const origText = btn ? btn.innerText : '';
-            if (btn) {
-                btn.disabled = true;
-                btn.innerText = "Yükleniyor...";
-            }
+            if (btn) { btn.disabled = true; btn.innerText = "Yükleniyor..."; }
             try {
                 const fileInput = document.getElementById('approvedMp3_' + entryId);
                 const docName = document.getElementById('approvedDoc_' + entryId)?.value.trim() || '';
@@ -947,30 +972,16 @@
                     playStaffSfx('ok');
                     showToast("✔ DB Kaydedildi: MP3 & Kesit Ayarı Güncellendi!");
                     await refreshGvStudio();
-                } else {
-                    alert(d.error || "Medya kaydedilemedi!");
-                }
-            } catch (e) {
-                alert("MP3 yüklenirken bağlantı hatası oluştu.");
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerText = origText;
-                }
-            }
+                } else alert(d.error || "Medya kaydedilemedi!");
+            } finally { if (btn) { btn.disabled = false; btn.innerText = origText; } }
         }
 
         async function reviewPending(pendingId, approve, btn) {
             const origText = btn ? btn.innerText : '';
-            if (btn) {
-                btn.disabled = true;
-                btn.innerText = approve ? "Onaylanıyor..." : "Reddediliyor...";
-            }
+            if (btn) { btn.disabled = true; btn.innerText = approve ? "Onaylanıyor..." : "Reddediliyor..."; }
             try {
                 const reject_reason = document.getElementById('stRejectReasonInput').value.trim();
-                const flagEl = document.getElementById('pendingFlag_' + pendingId);
-                const custom_flag = flagEl ? flagEl.value.trim() : '';
-
+                const custom_flag = document.getElementById('pendingFlag_' + pendingId)?.value.trim() || '';
                 const fileInput = document.getElementById('pendingMp3_' + pendingId);
                 const hasMp3File = Boolean(fileInput && fileInput.files && fileInput.files[0]);
                 const docNameVal = document.getElementById('pendingDoc_' + pendingId)?.value.trim() || '';
@@ -978,28 +989,10 @@
                 const durValNum = Number(document.getElementById('pendingDurVal_' + pendingId)?.value || 20);
                 const durUnitVal = document.getElementById('pendingDurUnit_' + pendingId)?.value || 'sec';
 
-                let mediaInfo = {
-                    audio_url: '',
-                    audio_filename: '',
-                    doc_name: docNameVal,
-                    clip_start_sec: startSecVal,
-                    clip_duration_value: durValNum,
-                    clip_duration_unit: durUnitVal
-                };
-
+                let mediaInfo = { audio_url: '', audio_filename: '', doc_name: docNameVal, clip_start_sec: startSecVal, clip_duration_value: durValNum, clip_duration_unit: durUnitVal };
                 if (approve && hasMp3File) {
-                    const mRes = await uploadMediaForm({
-                        pendingId,
-                        fileInput,
-                        docName: docNameVal,
-                        startSec: startSecVal,
-                        durVal: durValNum,
-                        durUnit: durUnitVal
-                    });
-                    if (!mRes || !mRes.success) {
-                        alert(mRes?.error || "MP3 dosyası yüklenemedi!");
-                        return;
-                    }
+                    const mRes = await uploadMediaForm({ pendingId, fileInput, docName: docNameVal, startSec: startSecVal, durVal: durValNum, durUnit: durUnitVal });
+                    if (!mRes || !mRes.success) { alert(mRes?.error || "MP3 dosyası yüklenemedi!"); return; }
                     if (mRes.media) {
                         mediaInfo.audio_url = mRes.media.audio_url || '';
                         mediaInfo.audio_filename = mRes.media.audio_filename || '';
@@ -1009,33 +1002,15 @@
 
                 const res = await fetch('/api/goldenvision/studio/review', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        user_id: user.id,
-                        season: studioDataCache?.season || 3,
-                        week: studioDataCache?.current_week || 1,
-                        pending_id: pendingId,
-                        approve,
-                        reject_reason,
-                        custom_flag,
-                        ...mediaInfo
-                    })
+                    body: JSON.stringify({ user_id: user.id, season: studioDataCache?.season || 3, week: studioDataCache?.current_week || 1, pending_id: pendingId, approve, reject_reason, custom_flag, ...mediaInfo })
                 });
                 const d = await res.json();
                 if (d.success) {
                     playStaffSfx('ok');
                     showToast(approve ? "✔ DB Kaydedildi: Başvuru Onaylandı!" : "✔ DB Kaydedildi: Başvuru Reddedildi!");
                     await refreshGvStudio();
-                } else {
-                    alert(d.error || "İşlem başarısız!");
-                }
-            } catch (err) {
-                alert("Onaylama sırasında ağ veya sunucu hatası oluştu.");
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerText = origText;
-                }
-            }
+                } else alert(d.error || "İşlem başarısız!");
+            } finally { if (btn) { btn.disabled = false; btn.innerText = origText; } }
         }
 
         async function triggerFinaleBtn(btn) {
@@ -1044,27 +1019,17 @@
             try {
                 const res = await fetch('/api/goldenvision/studio/finale', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        user_id: user.id,
-                        season: studioDataCache?.season || 3,
-                        week: studioDataCache?.current_week || 1
-                    })
+                    body: JSON.stringify({ user_id: user.id, season: studioDataCache?.season || 3, week: studioDataCache?.current_week || 1 })
                 });
                 const d = await res.json();
-                if (d.success) {
-                    playStaffSfx('ok');
-                    showToast("✔ DB Kaydedildi: Şenlik Finali Başlatıldı!");
-                    await refreshGvStudio();
-                }
-            } finally {
-                if (btn) btn.disabled = false;
-            }
+                if (d.success) { playStaffSfx('ok'); showToast("✔ Şenlik Finali Başlatıldı!"); await refreshGvStudio(); }
+            } finally { if (btn) btn.disabled = false; }
         }
 
         async function clearWeekSongsAndAudioBtn(btn) {
             const w = studioDataCache?.current_week || 1;
             const s = studioDataCache?.season || 3;
-            if (!confirm(`Sezon ${s} Hafta ${w} için onaylı şarkı listesini ve yüklenmiş MP3 kayıtlarını silmek istiyor musunuz?`)) return;
+            if (!confirm(`Sezon ${s} Hafta ${w} şarkı listesini ve MP3 kayıtlarını silmek istiyor musunuz?`)) return;
             if (btn) btn.disabled = true;
             try {
                 const res = await fetch('/api/goldenvision/studio/clear-week-songs', {
@@ -1072,16 +1037,8 @@
                     body: JSON.stringify({ user_id: user.id, season: s, week: w })
                 });
                 const d = await res.json();
-                if (d.success) {
-                    playStaffSfx('ok');
-                    showToast("✔ DB Temizlendi: Şarkı Listesi ve MP3 Kayıtları Silindi!");
-                    await refreshGvStudio();
-                } else {
-                    alert(d.error || "Temizleme başarısız!");
-                }
-            } finally {
-                if (btn) btn.disabled = false;
-            }
+                if (d.success) { playStaffSfx('ok'); showToast("✔ Şarkı Listesi ve MP3 Silindi!"); await refreshGvStudio(); }
+            } finally { if (btn) btn.disabled = false; }
         }
 
         function loadWeekFormFromCache() {
@@ -1092,7 +1049,6 @@
             document.getElementById('stEditConcept').value = wk.concept || '';
             document.getElementById('stEditRuleNote').value = wk.rule_note || '';
             document.getElementById('stEditNoViewLimit').value = String(Boolean(wk.no_view_limit));
-
             document.getElementById('stWeeksOverviewList').innerHTML = (studioDataCache.weeks || []).map(x =>
                 `<div class="log-item" style="cursor:default;"><b style="color:var(--gold-light);">H${x.week}</b><span>[${x.week_type}] — ${x.concept || ''} ${x.no_view_limit ? '• Sınırsız İzlenme' : ''}</span></div>`
             ).join('');
@@ -1117,14 +1073,8 @@
                     body: JSON.stringify({ user_id: user.id, season, action: 'update', updates })
                 });
                 const d = await res.json();
-                if (d.success) {
-                    playStaffSfx('ok');
-                    showToast("✔ DB Kaydedildi: Ayarlar Mühürlendi!");
-                    await refreshGvStudio();
-                }
-            } finally {
-                if (btn) btn.disabled = false;
-            }
+                if (d.success) { playStaffSfx('ok'); showToast("✔ Ayarlar Mühürlendi!"); await refreshGvStudio(); }
+            } finally { if (btn) btn.disabled = false; }
         }
 
         async function gvStudioAction(action, btn) {
@@ -1138,14 +1088,8 @@
                     body: JSON.stringify({ user_id: user.id, season, week, action, target_season })
                 });
                 const d = await res.json();
-                if (d.success) {
-                    playStaffSfx('ok');
-                    showToast("✔ DB Kaydedildi: Geçiş Tamamlandı!");
-                    await refreshGvStudio();
-                }
-            } finally {
-                if (btn) btn.disabled = false;
-            }
+                if (d.success) { playStaffSfx('ok'); showToast("✔ Geçiş Tamamlandı!"); await refreshGvStudio(); }
+            } finally { if (btn) btn.disabled = false; }
         }
 
         async function saveGvWeekEdit(btn) {
@@ -1164,17 +1108,53 @@
                     body: JSON.stringify({ user_id: user.id, season, week, updates })
                 });
                 const d = await res.json();
-                if (d.success) {
-                    playStaffSfx('ok');
-                    showToast(`✔ DB Kaydedildi: Hafta ${week} Güncellendi!`);
-                    await refreshGvStudio();
-                }
-            } finally {
-                if (btn) btn.disabled = false;
+                if (d.success) { playStaffSfx('ok'); showToast(`✔ Hafta ${week} Güncellendi!`); await refreshGvStudio(); }
+            } finally { if (btn) btn.disabled = false; }
+        }
+
+        function formatHostDisplay(h) {
+            const uid = Number(h.user_id || 0);
+            const cached = knownUsersDirectory[uid] || {};
+            const uname = String(h.username || cached.username || "").replace(/^@/, "").trim();
+            const fullName = String(h.full_name || cached.full_name || "").trim();
+            const title = uname ? `@${uname}` : (fullName || `Yetkili #${uid}`);
+            return { uid, uname, fullName, title };
+        }
+
+        function renderHostCardsHTML(hostsList) {
+            const list = Array.isArray(hostsList) ? hostsList : [];
+            if (!list.length) {
+                return `<div class="log-item" style="cursor:default;">Henüz eklenmiş ek YT Admin/Host yok. (Kurucu: @breskavica • ID: 8245373459 her zaman yetkilidir.)</div>`;
             }
+            return list.map(h => {
+                const info = formatHostDisplay(h);
+                const ytOn = Boolean(h.can_manage);
+                return `
+                    <div class="staff-card-box">
+                        <div class="staff-card-top">
+                            <div style="min-width:0; flex:1;">
+                                <div class="staff-card-name">${info.title}</div>
+                                <div class="staff-card-sub">Telegram ID: ${info.uid}${info.fullName ? ` • ${info.fullName}` : ''}</div>
+                            </div>
+                            <span class="status-chip ${ytOn ? 'on' : 'off'}">${ytOn ? 'YT AÇIK ✅' : 'YT KAPALI ❌'}</span>
+                        </div>
+                        ${isFounder ? `
+                            <div class="host-card-actions">
+                                <button class="gold-btn" style="padding:7px 8px; font-size:7.5px;" onclick="setGvHostDirect(${info.uid}, '${info.uname}', ${!ytOn}, this)">
+                                    ${ytOn ? 'Yetkiyi Kapat ⏸️' : 'Yetkiyi Aç ✅'}
+                                </button>
+                                <button class="gold-btn" style="padding:7px 8px; font-size:7.5px; background:var(--danger); color:#fff;" onclick="removeGvHostDirect(${info.uid}, '${info.uname}', this)">
+                                    Listeden Çıkar 🗑️
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
         }
 
         async function loadStudioHostsAndBans() {
+            await hydrateUsersDirectory();
             const res = await fetch('/api/goldenvision/studio/hosts', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ user_id: user.id, sub: 'list' })
@@ -1182,128 +1162,141 @@
             const d = await res.json();
             if (!d.success) return;
 
-            document.getElementById('stHostsList').innerHTML = (d.hosts || []).map(h =>
-                `<div>ID ${h.user_id}: ${h.can_manage ? '✅ YT Yetkisi Açık' : '❌ YT Yetkisi Kapalı'}</div>`
-            ).join('') || '<div>Kurucu her zaman yetkili.</div>';
+            (d.hosts || []).forEach(h => rememberUserInfo(h.user_id, h.username, h.full_name));
 
-            document.getElementById('stBansList').innerHTML = (d.bans || []).map(b =>
-                `<div>⛔ ID ${b.user_id}: ${b.reason}</div>`
-            ).join('') || '<div>Aktif ceza yok.</div>';
+            const cardsHtml = renderHostCardsHTML(d.hosts || []);
+            const stHostsEl = document.getElementById('stHostsList');
+            const staffListEl = document.getElementById('staffListContainer');
+            if (stHostsEl) stHostsEl.innerHTML = cardsHtml;
+            if (staffListEl) staffListEl.innerHTML = cardsHtml;
+
+            const stBansEl = document.getElementById('stBansList');
+            if (stBansEl) {
+                stBansEl.innerHTML = (d.bans || []).map(b => {
+                    const info = formatHostDisplay(b);
+                    return `<div>⛔ ${info.title} (ID: ${info.uid}): ${b.reason}</div>`;
+                }).join('') || '<div>Aktif ceza yok.</div>';
+            }
         }
 
-        async function setGvHost(can_manage, btn) {
-            if (!isFounder) return alert("Sadece Kurucu host yetkisi verebilir!");
-            const target_user_id = Number(document.getElementById('stHostUserId').value || 0);
-            if (!target_user_id) return alert("Kullanıcı ID girin.");
+        async function setGvHostFromInput(inputId, can_manage, btn) {
+            if (!isFounder) return alert("Sadece Kurucu admin yetkisi verebilir!");
+            const inp = document.getElementById(inputId);
+            const rawVal = inp ? inp.value.trim() : "";
+            if (!rawVal) return alert("Telegram ID veya @kullaniciadi girin.");
+
+            const resolved = await resolveIdentifierToUser(rawVal);
+            if (!resolved) return alert("Geçerli bir ID veya @kullaniciadi girin.");
+
+            await setGvHostDirect(resolved.user_id, resolved.username, can_manage, btn);
+            if (inp) inp.value = "";
+        }
+
+        async function removeGvHostFromInput(inputId, btn) {
+            if (!isFounder) return alert("Sadece Kurucu admin çıkarabilir!");
+            const inp = document.getElementById(inputId);
+            const rawVal = inp ? inp.value.trim() : "";
+            if (!rawVal) return alert("Çıkarılacak adminin Telegram ID veya @kullaniciadi bilgisini girin.");
+
+            const resolved = await resolveIdentifierToUser(rawVal);
+            if (!resolved) return alert("Geçerli bir ID veya @kullaniciadi girin.");
+
+            await removeGvHostDirect(resolved.user_id, resolved.username, btn);
+            if (inp) inp.value = "";
+        }
+
+        async function setGvHostDirect(target_user_id, target_username, can_manage, btn) {
+            if (!isFounder) return alert("Sadece Kurucu admin yetkisi değiştirebilir!");
             if (btn) btn.disabled = true;
             try {
+                const payload = {
+                    user_id: user.id,
+                    sub: 'set',
+                    target_user_id: Number(target_user_id || 0),
+                    target_username: String(target_username || "").replace(/^@/, "").trim(),
+                    can_manage: Boolean(can_manage)
+                };
                 const res = await fetch('/api/goldenvision/studio/hosts', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: user.id, sub: 'set', target_user_id, can_manage })
+                    body: JSON.stringify(payload)
                 });
                 const d = await res.json();
                 if (d.success) {
                     playStaffSfx('ok');
-                    showToast(`✔ DB Kaydedildi: YT Yetkisi ${can_manage ? 'AÇIK ✅' : 'KAPALI ❌'}`);
+                    const label = target_username ? `@${target_username}` : `ID ${target_user_id}`;
+                    const msg = `✔ DB İşlendi: ${label} için YT yetkisi ${can_manage ? 'AÇIK ✅' : 'KAPALI ❌'}.`;
+                    const banner = document.getElementById('permLastActionBanner');
+                    if (banner) banner.innerText = msg;
+                    showToast(msg);
                     await loadStudioHostsAndBans();
-                    await loadYtStaffHosts();
-                } else alert(d.error);
-            } finally {
-                if (btn) btn.disabled = false;
-            }
+                } else {
+                    alert(d.error || "Kullanıcı bulunamadı. Kullanıcı daha önce bota /start verdiyse @kullaniciadi ile, vermediyse sayısal Telegram ID ile ekleyin.");
+                }
+            } finally { if (btn) btn.disabled = false; }
         }
 
-        async function applyGvPenalty(mode, btn) {
-            if (!isFounder) return alert("Sadece Kurucu ceza işleyebilir!");
-            const target_user_id = Number(document.getElementById('stPenaltyUserId').value || 0);
-            if (!target_user_id) return alert("Kullanıcı ID girin.");
+        async function removeGvHostDirect(target_user_id, target_username, btn) {
+            if (!isFounder) return alert("Sadece Kurucu admin çıkarabilir!");
+            const label = target_username ? `@${target_username}` : `ID ${target_user_id}`;
+            if (!confirm(`${label} yetkili admin listesinden çıkarılsın mı?`)) return;
             if (btn) btn.disabled = true;
             try {
                 const res = await fetch('/api/goldenvision/studio/hosts', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: user.id, sub: 'penalty', target_user_id, mode })
+                    body: JSON.stringify({
+                        user_id: user.id,
+                        sub: 'remove',
+                        target_user_id: Number(target_user_id || 0),
+                        target_username: String(target_username || "").replace(/^@/, "").trim()
+                    })
+                });
+                const d = await res.json();
+                if (d.success) {
+                    playStaffSfx('ok');
+                    const msg = `✔ DB İşlendi: ${label} yetkili listesinden çıkarıldı 🗑️`;
+                    const banner = document.getElementById('permLastActionBanner');
+                    if (banner) banner.innerText = msg;
+                    showToast(msg);
+                    await loadStudioHostsAndBans();
+                } else {
+                    alert(d.error || "Admin çıkarılamadı.");
+                }
+            } finally { if (btn) btn.disabled = false; }
+        }
+
+        async function applyGvPenalty(mode, btn) {
+            if (!isFounder) return alert("Sadece Kurucu ceza işleyebilir!");
+            const rawVal = document.getElementById('stPenaltyUserInput').value.trim();
+            if (!rawVal) return alert("Telegram ID veya @kullaniciadi girin.");
+            const resolved = await resolveIdentifierToUser(rawVal);
+            if (!resolved) return alert("Geçerli bir ID veya @kullaniciadi girin.");
+
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/goldenvision/studio/hosts', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: user.id,
+                        sub: 'penalty',
+                        target_user_id: Number(resolved.user_id || 0),
+                        target_username: resolved.username || "",
+                        mode
+                    })
                 });
                 const d = await res.json();
                 if (d.success) {
                     playStaffSfx('ok');
                     showToast("✔ DB Kaydedildi: Ceza Güncellendi");
+                    document.getElementById('stPenaltyUserInput').value = "";
                     await loadStudioHostsAndBans();
-                } else alert(d.error);
-            } finally {
-                if (btn) btn.disabled = false;
-            }
-        }
-
-        async function loadYtStaffHosts() {
-            try {
-                const res = await fetch('/api/goldenvision/studio/hosts', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: user.id, sub: 'list' })
-                });
-                const d = await res.json();
-                const container = document.getElementById('staffListContainer');
-                if (!d.success || !d.hosts || !d.hosts.length) {
-                    container.innerHTML = `<div class="log-item" style="cursor:default;">Henüz eklenmiş ek YT Host yok (Kurucu her zaman yetkili).</div>`;
-                    return;
-                }
-                container.innerHTML = d.hosts.map(h => {
-                    const ytOn = Boolean(h.can_manage);
-                    return `
-                        <div class="staff-card-box">
-                            <div class="staff-card-top">
-                                <div style="min-width:0; flex:1;">
-                                    <div class="staff-card-name">YT Host ID: ${h.user_id}</div>
-                                    <div class="staff-card-sub">GoldenVision &amp; Mini Legends YT Erişimi</div>
-                                </div>
-                            </div>
-                            <div class="status-pill-row">
-                                <span class="status-chip ${ytOn ? 'on' : 'off'}">GV &amp; ML YT: ${ytOn ? 'AÇIK ✅' : 'KAPALI ❌'}</span>
-                            </div>
-                            ${isFounder ? `
-                                <button class="gold-btn" style="background:rgba(110,12,30,0.92); color:#fff1b8; border:1px solid #ffd166;" onclick="toggleQuickHostRow(${h.user_id}, ${!ytOn}, this)">
-                                    YT Erişimi: ${ytOn ? 'KAPAT ❌' : 'AÇ ✅'}
-                                </button>
-                            ` : ''}
-                        </div>
-                    `;
-                }).join('');
-            } catch (e) {}
-        }
-
-        async function quickSetGvHost(can_manage, btn) {
-            if (!isFounder) return alert("Sadece Kurucu YT yetkisi değiştirebilir!");
-            const target_user_id = Number(document.getElementById('ytQuickUserId').value || 0);
-            if (!target_user_id) return alert("Geçerli bir Telegram ID girin.");
-            await toggleQuickHostRow(target_user_id, can_manage, btn);
-            document.getElementById('ytQuickUserId').value = '';
-        }
-
-        async function toggleQuickHostRow(target_user_id, can_manage, btn) {
-            if (!isFounder) return alert("Sadece Kurucu YT yetkisi değiştirebilir!");
-            if (btn) btn.disabled = true;
-            try {
-                const res = await fetch('/api/goldenvision/studio/hosts', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: user.id, sub: 'set', target_user_id, can_manage })
-                });
-                const d = await res.json();
-                if (d.success) {
-                    playStaffSfx('ok');
-                    const msg = `✔ DB İşlendi: ID ${target_user_id} için YT yetkisi ${can_manage ? 'AÇIK ✅' : 'KAPALI ❌'}.`;
-                    document.getElementById('permLastActionBanner').innerText = msg;
-                    showToast(msg);
-                    await loadYtStaffHosts();
-                } else {
-                    alert(d.error || "Yetki güncellenemedi!");
-                }
-            } finally {
-                if (btn) btn.disabled = false;
-            }
+                } else alert(d.error || "Ceza uygulanamadı.");
+            } finally { if (btn) btn.disabled = false; }
         }
 
         async function loadGlobalLogs() {
             const res = await fetch('/api/logs?filter=all&limit=50');
             const logs = await res.json();
+            (logs || []).forEach(l => rememberUserInfo(l.user_id, l.username));
             document.getElementById('globalLogsContainer').innerHTML = (logs || []).map(l =>
                 `<div class="log-item" style="cursor:default;"><b>[${l.action_type}]</b><span>@${l.username} • ${l.details || ''}</span></div>`
             ).join('') || '<div class="log-item" style="cursor:default;">Log yok.</div>';
