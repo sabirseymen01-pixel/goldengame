@@ -34,6 +34,8 @@ except ImportError:
     config = None
 
 logging.basicConfig(format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO)
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
 BOT_TOKEN = (os.environ.get("BOT_TOKEN") or (config and getattr(config, "BOT_TOKEN", None)) or "").strip()
@@ -117,8 +119,7 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.message:
         return
     uid = update.effective_user.id if update.effective_user else 0
-    if uid and update.effective_user and update.effective_user.username:
-        database.save_user(0, uid, update.effective_user.username.lower())
+    uname = (update.effective_user.username or "").lower() if update.effective_user else ""
 
     welcome_text = (
         "🎟️ Üye Girişi & 👑 GameStaff Portalı\n\n"
@@ -128,13 +129,16 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     base_url = (os.environ.get("WEBAPP_URL") or (config and getattr(config, "WEBAPP_URL", "")) or "").rstrip("/")
     if not base_url:
         host_env = (os.environ.get("RENDER_EXTERNAL_HOSTNAME") or "").strip()
-        base_url = f"https://{host_env}" if host_env else "https://localhost:10000"
+        base_url = f"https://{host_env}" if host_env else "https://goldengame.onrender.com"
 
     keyboard = [
         [InlineKeyboardButton(text="🎟️ Üye Girişi", web_app=WebAppInfo(url=f"{base_url}/member"))],
         [InlineKeyboardButton(text="👑 YT Girişi", web_app=WebAppInfo(url=f"{base_url}/"))],
     ]
     await update.message.reply_text(welcome_text, reply_markup=InlineKeyboardMarkup(keyboard))
+
+    if uid and uname:
+        asyncio.create_task(asyncio.to_thread(database.save_user, 0, uid, uname))
 
 
 COMMAND_MAP = {
@@ -148,7 +152,7 @@ async def master_message_router(update: Update, context: ContextTypes.DEFAULT_TY
         return
     user = update.effective_user
     if user.username:
-        database.save_user(0, user.id, user.username.lower())
+        asyncio.create_task(asyncio.to_thread(database.save_user, 0, user.id, user.username.lower()))
 
 
 @asynccontextmanager
@@ -157,15 +161,15 @@ async def lifespan(app: FastAPI):
     if not EDGE_TTS_AVAILABLE:
         logger.warning("edge_tts yüklü değil; /api/ml/tts aktif olmayacak.")
     os.makedirs(GV_AUDIO_DIR, exist_ok=True)
-    database.init_db()
+    await asyncio.to_thread(database.init_db)
     async with _ml_state_lock:
-        database.ensure_ml_initialized()
+        await asyncio.to_thread(database.ensure_ml_initialized)
 
     if BOT_TOKEN:
         tg_application = (
             ApplicationBuilder()
             .token(BOT_TOKEN)
-            .request(HTTPXRequest(connect_timeout=30.0, read_timeout=30.0))
+            .request(HTTPXRequest(connect_timeout=20.0, read_timeout=20.0))
             .build()
         )
         tg_application.add_error_handler(global_error_handler)
@@ -209,26 +213,38 @@ if os.path.isdir(SCENES_DIR):
     app.mount("/scenes", StaticFiles(directory=SCENES_DIR), name="scenes")
 
 
+@app.get("/favicon.ico")
+async def favicon():
+    return Response(status_code=204)
+
+
 @app.get("/heroes/{filename}")
 async def serve_hero_image(filename: str):
     safe_name = os.path.basename(filename or "")
-    if not safe_name or safe_name != filename:
+    if not safe_name or safe_name != filename or not os.path.isdir(HEROES_DIR):
         return Response(status_code=404)
     stem, _ = os.path.splitext(safe_name)
-    candidates = [safe_name]
-    for fallback_ext in [".jpg", ".jpeg", ".png", ".webp"]:
-        cand = f"{stem}{fallback_ext}"
-        if cand not in candidates:
-            candidates.append(cand)
-    for cand in candidates:
-        full_path = os.path.abspath(os.path.join(HEROES_DIR, cand))
-        if full_path.startswith(os.path.abspath(HEROES_DIR)) and os.path.isfile(full_path):
-            media_type = (
-                "image/png"
-                if cand.lower().endswith(".png")
-                else ("image/webp" if cand.lower().endswith(".webp") else "image/jpeg")
-            )
-            return FileResponse(full_path, media_type=media_type)
+    target_stem = stem.lower()
+    allowed_exts = {".jpg", ".jpeg", ".png", ".webp"}
+    try:
+        for entry in os.listdir(HEROES_DIR):
+            e_stem, e_ext = os.path.splitext(entry)
+            if e_stem.lower() == target_stem and e_ext.lower() in allowed_exts:
+                full_path = os.path.abspath(os.path.join(HEROES_DIR, entry))
+                if full_path.startswith(os.path.abspath(HEROES_DIR)) and os.path.isfile(full_path):
+                    ext_l = e_ext.lower()
+                    media_type = (
+                        "image/png"
+                        if ext_l == ".png"
+                        else ("image/webp" if ext_l == ".webp" else "image/jpeg")
+                    )
+                    return FileResponse(
+                        full_path,
+                        media_type=media_type,
+                        headers={"Cache-Control": "public, max-age=86400"},
+                    )
+    except Exception:
+        pass
     return Response(status_code=404)
 
 
@@ -242,7 +258,7 @@ async def api_verify_admin(request: Request):
     data = await request.json()
     user_id = int(data.get("user_id", 0) or 0)
     is_f = _is_founder_id(user_id)
-    can_gv = database.can_access_gv_studio(user_id, FOUNDER_ID) if user_id else False
+    can_gv = await asyncio.to_thread(database.can_access_gv_studio, user_id, FOUNDER_ID) if user_id else False
     return {
         "authorized": bool(is_f or can_gv),
         "is_founder": bool(is_f),
@@ -295,7 +311,7 @@ async def api_ml_tts(request: Request):
 @app.get("/api/lobby")
 async def api_ml_get_lobby():
     async with _ml_state_lock:
-        state = database.get_ml_full_state()
+        state = await asyncio.to_thread(database.get_ml_full_state)
     return JSONResponse(state)
 
 
@@ -311,7 +327,7 @@ async def api_ml_lobby_join(request: Request):
         preferred_side = str(data.get("preferred_side", "Gündüz")).strip() or "Gündüz"
 
         async with _ml_state_lock:
-            state = database.join_ml_lobby(uid, name, handle, preferred_side)
+            state = await asyncio.to_thread(database.join_ml_lobby, uid, name, handle, preferred_side)
         return {"success": True, "state": state}
     except Exception as e:
         return {"success": False, "error": str(e)}
@@ -328,11 +344,12 @@ async def api_ml_lobby_ready(request: Request):
         explicit_ready = bool(data.get("ready")) if has_explicit_ready else None
 
         async with _ml_state_lock:
-            state = database.set_ml_lobby_ready(
+            state = await asyncio.to_thread(
+                database.set_ml_lobby_ready,
                 target_id,
-                ready=explicit_ready,
-                name=str(data.get("name", "")).strip(),
-                handle=str(data.get("handle", "")).strip(),
+                explicit_ready,
+                str(data.get("name", "")).strip(),
+                str(data.get("handle", "")).strip(),
             )
         return {"success": True, "state": state}
     except Exception as e:
@@ -345,7 +362,7 @@ async def api_ml_lobby_start(request: Request):
         data = await request.json()
         actor_id = int(data.get("user_id", 0) or 0)
         async with _ml_state_lock:
-            current = database.get_ml_full_state()
+            current = await asyncio.to_thread(database.get_ml_full_state)
             members = data.get("lobbyMembers") if isinstance(data.get("lobbyMembers"), list) else current.get("lobbyMembers", [])
             active = [m for m in members if m.get("status") != "left"]
             if not active or not all(bool(m.get("ready")) for m in active):
@@ -366,9 +383,9 @@ async def api_ml_lobby_start(request: Request):
                 "anonItem": data.get("anonItem", None),
                 "lobbyMembers": members,
             }
-            state = database.sync_ml_state(sync_payload)
+            state = await asyncio.to_thread(database.sync_ml_state, sync_payload)
 
-        database.log_action(0, "ML_LOBBY_START", actor_id, "GameStaff", f"Oyun başlatıldı ({len(active)} oyuncu).")
+        asyncio.create_task(asyncio.to_thread(database.log_action, 0, "ML_LOBBY_START", actor_id, "GameStaff", f"Oyun başlatıldı ({len(active)} oyuncu)."))
         return {"success": True, "state": state}
     except Exception as e:
         return {"success": False, "error": str(e)}
@@ -379,7 +396,7 @@ async def api_ml_lobby_sync(request: Request):
     try:
         data = await request.json()
         async with _ml_state_lock:
-            state = database.sync_ml_state(data)
+            state = await asyncio.to_thread(database.sync_ml_state, data)
         return JSONResponse({"success": True, "state": state})
     except Exception as e:
         return JSONResponse({"success": False, "error": str(e)}, status_code=500)
@@ -400,16 +417,17 @@ async def api_ml_progress(request: Request):
         xp_val = int(data["xp"]) if "xp" in data and data["xp"] is not None else None
 
         async with _ml_state_lock:
-            prof = database.update_ml_progress(
-                user_id=uid,
-                name=name,
-                handle=handle,
-                xp_gain=xp_gain,
-                won=won,
-                level=lvl_val,
-                xp=xp_val,
+            prof = await asyncio.to_thread(
+                database.update_ml_progress,
+                uid,
+                name,
+                handle,
+                xp_gain,
+                won,
+                lvl_val,
+                xp_val,
             )
-            all_profiles = database.get_all_ml_profiles()
+            all_profiles = await asyncio.to_thread(database.get_all_ml_profiles)
         return {"success": True, "profile": prof, "profiles": all_profiles}
     except Exception as e:
         return {"success": False, "error": str(e)}
@@ -432,7 +450,7 @@ async def proxy_image(url: str):
 @app.get("/api/logs")
 async def api_get_logs(filter: str = "all", limit: int = 100):
     try:
-        return database.get_recent_logs(limit=limit, log_filter=filter)
+        return await asyncio.to_thread(database.get_recent_logs, limit, filter)
     except Exception:
         return []
 
@@ -440,8 +458,9 @@ async def api_get_logs(filter: str = "all", limit: int = 100):
 # --- GOLDENVISION ---
 @app.get("/api/goldenvision/overview")
 async def api_gv_overview(season: Optional[int] = None, user_id: int = 0):
-    data = database.get_gv_overview(season=season, user_id=user_id)
-    data["can_gv_studio"] = database.can_access_gv_studio(user_id, FOUNDER_ID) if user_id else False
+    data = await asyncio.to_thread(database.get_gv_overview, season, user_id)
+    can_gv = await asyncio.to_thread(database.can_access_gv_studio, user_id, FOUNDER_ID) if user_id else False
+    data["can_gv_studio"] = can_gv
     data["is_founder"] = _is_founder_id(user_id) if user_id else False
     return data
 
@@ -449,7 +468,7 @@ async def api_gv_overview(season: Optional[int] = None, user_id: int = 0):
 @app.get("/api/goldenvision/audio/{filename}")
 async def api_gv_audio_stream(filename: str, request: Request):
     safe_name = _safe_audio_filename(filename)
-    full_path = _resolve_audio_file_path(safe_name)
+    full_path = await asyncio.to_thread(_resolve_audio_file_path, safe_name)
     if not full_path:
         return Response(status_code=404)
 
@@ -482,7 +501,7 @@ async def api_gv_audio_stream(filename: str, request: Request):
 async def api_gv_studio_media(request: Request):
     content_type = (request.headers.get("content-type") or "").lower()
     uid = 0
-    s = database.get_active_season_number()
+    s = await asyncio.to_thread(database.get_active_season_number)
     w = 1
     entry_id = 0
     pending_id = 0
@@ -498,7 +517,7 @@ async def api_gv_studio_media(request: Request):
             data = await request.json()
             uid = int(data.get("user_id", 0) or 0)
             s = int(data.get("season") or s)
-            overview = database.get_gv_overview(season=s, user_id=uid)
+            overview = await asyncio.to_thread(database.get_gv_overview, s, uid)
             w = int(data.get("week") or overview["current_week"])
             entry_id = int(data.get("entry_id", 0) or 0)
             pending_id = int(data.get("pending_id", 0) or 0)
@@ -510,8 +529,8 @@ async def api_gv_studio_media(request: Request):
             form = await request.form()
             uid = int(str(form.get("user_id", "0") or "0").strip() or 0)
             raw_season = str(form.get("season") or "").strip()
-            s = int(raw_season) if raw_season.isdigit() else database.get_active_season_number()
-            overview = database.get_gv_overview(season=s, user_id=uid)
+            s = int(raw_season) if raw_season.isdigit() else s
+            overview = await asyncio.to_thread(database.get_gv_overview, s, uid)
             raw_week = str(form.get("week") or "").strip()
             w = int(raw_week) if raw_week.isdigit() else int(overview["current_week"])
 
@@ -530,7 +549,8 @@ async def api_gv_studio_media(request: Request):
         logger.error(f"Medya isteği okunamadı: {e}")
         return {"success": False, "error": "Dosya/form verisi okunurken hata oluştu."}
 
-    if not database.can_access_gv_studio(uid, FOUNDER_ID):
+    can_access = await asyncio.to_thread(database.can_access_gv_studio, uid, FOUNDER_ID)
+    if not can_access:
         return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
 
     max_bytes = 15 * 1024 * 1024
@@ -557,20 +577,21 @@ async def api_gv_studio_media(request: Request):
             logger.error(f"MP3 diske yazılamadı: {e}")
             return {"success": False, "error": "MP3 dosyası sunucuya kaydedilemedi."}
 
-    media_doc = database.save_gv_song_media(
-        season=s,
-        week=w,
-        entry_id=entry_id,
-        pending_id=pending_id,
-        audio_url=audio_url,
-        audio_filename=stored_filename,
-        doc_name=final_doc_name,
-        clip_start_sec=start_sec,
-        clip_duration_sec=dur_sec,
-        audio_bytes=raw_bytes if raw_bytes else None,
+    media_doc = await asyncio.to_thread(
+        database.save_gv_song_media,
+        s,
+        w,
+        entry_id,
+        pending_id,
+        audio_url,
+        stored_filename,
+        final_doc_name,
+        start_sec,
+        dur_sec,
+        raw_bytes if raw_bytes else None,
     )
     resolved_audio_url = media_doc.get("audio_url") or audio_url
-    database.log_action(0, "GV_MEDIA_SAVE", uid, "GameStaff", f"Sezon {s} H{w} medya kaydı ({start_sec}sn / {dur_sec}sn).")
+    asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_MEDIA_SAVE", uid, "GameStaff", f"Sezon {s} H{w} medya kaydı ({start_sec}sn / {dur_sec}sn)."))
     return {"success": True, "media": media_doc, "audio_url": resolved_audio_url}
 
 
@@ -579,18 +600,19 @@ async def api_gv_studio_delete_song(request: Request):
     try:
         data = await request.json()
         user_id = int(data.get("user_id", 0) or 0)
-        if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+        can_access = await asyncio.to_thread(database.can_access_gv_studio, user_id, FOUNDER_ID)
+        if not can_access:
             return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
 
-        season = int(data.get("season") or database.get_active_season_number())
-        overview = database.get_gv_overview(season=season, user_id=user_id)
+        season = int(data.get("season") or await asyncio.to_thread(database.get_active_season_number))
+        overview = await asyncio.to_thread(database.get_gv_overview, season, user_id)
         week = int(data.get("week") or overview["current_week"])
         entry_id = int(data.get("entry_id", 0) or 0)
 
         if not entry_id:
             return {"success": False, "error": "Silinecek şarkı kimliği (entry_id) bulunamadı."}
 
-        res = database.delete_gv_approved_entry(season=season, week=week, entry_id=entry_id)
+        res = await asyncio.to_thread(database.delete_gv_approved_entry, season, week, entry_id)
         if not res.get("ok"):
             return {"success": False, "error": res.get("error") or "Şarkı silinemedi."}
 
@@ -619,7 +641,7 @@ async def api_gv_studio_delete_song(request: Request):
             "timestamp": datetime.now().strftime("%H:%M:%S"),
         }
 
-        database.log_action(0, "GV_DELETE_SONG", user_id, "GameStaff", f"Sezon {season} H{week} şarkı silindi: {report['song']}")
+        asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_DELETE_SONG", user_id, "GameStaff", f"Sezon {season} H{week} şarkı silindi: {report['song']}"))
         return {"success": True, "report": report}
     except Exception as e:
         logger.error(f"Şarkı silme hatası: {e}")
@@ -630,14 +652,15 @@ async def api_gv_studio_delete_song(request: Request):
 async def api_gv_studio_clear_week_songs(request: Request):
     data = await request.json()
     user_id = int(data.get("user_id", 0))
-    if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+    can_access = await asyncio.to_thread(database.can_access_gv_studio, user_id, FOUNDER_ID)
+    if not can_access:
         return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
 
-    season = int(data.get("season") or database.get_active_season_number())
-    overview = database.get_gv_overview(season=season, user_id=user_id)
+    season = int(data.get("season") or await asyncio.to_thread(database.get_active_season_number))
+    overview = await asyncio.to_thread(database.get_gv_overview, season, user_id)
     week = int(data.get("week") or overview["current_week"])
 
-    result = database.clear_gv_week_songs_and_audio(season, week)
+    result = await asyncio.to_thread(database.clear_gv_week_songs_and_audio, season, week)
     for fname in result.get("removed_files", []):
         if not fname:
             continue
@@ -650,7 +673,7 @@ async def api_gv_studio_clear_week_songs(request: Request):
                 except Exception:
                     pass
 
-    database.log_action(0, "GV_CLEAR_SONGS", user_id, "GameStaff", f"Sezon {season} H{week} şarkı ve MP3 kayıtları temizlendi.")
+    asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_CLEAR_SONGS", user_id, "GameStaff", f"Sezon {season} H{week} şarkı ve MP3 kayıtları temizlendi."))
     return {"success": True, "result": result}
 
 
@@ -660,8 +683,8 @@ async def api_gv_entry(request: Request):
     user_id = int(data.get("user_id", 0))
     if not user_id:
         return {"success": False, "error": "Kullanıcı kimliği bulunamadı."}
-    season = int(data.get("season") or database.get_active_season_number())
-    overview = database.get_gv_overview(season=season, user_id=user_id)
+    season = int(data.get("season") or await asyncio.to_thread(database.get_active_season_number))
+    overview = await asyncio.to_thread(database.get_gv_overview, season, user_id)
     week = int(data.get("week") or overview["current_week"])
 
     views_mil = database.normalize_views_to_millions(
@@ -669,24 +692,25 @@ async def api_gv_entry(request: Request):
         str(data.get("views_unit", "M")),
     )
 
-    res = database.submit_gv_entry(
-        season=season,
-        week=week,
-        user_id=user_id,
-        username=str(data.get("username", "")),
-        full_name=str(data.get("full_name", "")),
-        countries_list=data.get("countries", []),
-        country=str(data.get("country", "")),
-        flag=str(data.get("flag", "🏳️")),
-        artist=str(data.get("artist", "")),
-        song=str(data.get("song", "")),
-        song_url=str(data.get("song_url", "")),
-        views_m=views_mil,
-        pair_partner=str(data.get("pair_partner", "")),
+    res = await asyncio.to_thread(
+        database.submit_gv_entry,
+        season,
+        week,
+        user_id,
+        str(data.get("username", "")),
+        str(data.get("full_name", "")),
+        data.get("countries", []),
+        str(data.get("country", "")),
+        str(data.get("flag", "🏳️")),
+        str(data.get("artist", "")),
+        str(data.get("song", "")),
+        str(data.get("song_url", "")),
+        views_mil,
+        str(data.get("pair_partner", "")),
     )
     if not res.get("ok"):
         return {"success": False, "error": res.get("error")}
-    database.log_action(0, "GV_PENDING_ENTRY", user_id, str(data.get("username", "")), f"Sezon {season} H{week} başvuru.")
+    asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_PENDING_ENTRY", user_id, str(data.get("username", "")), f"Sezon {season} H{week} başvuru."))
     return {"success": True, "pending": res["pending"]}
 
 
@@ -694,21 +718,22 @@ async def api_gv_entry(request: Request):
 async def api_gv_studio_flag(request: Request):
     data = await request.json()
     user_id = int(data.get("user_id", 0))
-    if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+    can_access = await asyncio.to_thread(database.can_access_gv_studio, user_id, FOUNDER_ID)
+    if not can_access:
         return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
 
-    season = int(data.get("season") or database.get_active_season_number())
-    overview = database.get_gv_overview(season=season, user_id=user_id)
+    season = int(data.get("season") or await asyncio.to_thread(database.get_active_season_number))
+    overview = await asyncio.to_thread(database.get_gv_overview, season, user_id)
     week = int(data.get("week") or overview["current_week"])
     entry_id = int(data.get("entry_id", 0) or 0)
     pending_id = int(data.get("pending_id", 0) or 0)
     new_flag = str(data.get("flag", "🏳️")).strip() or "🏳️"
 
-    res = database.update_gv_entry_flag(season, week, entry_id=entry_id, pending_id=pending_id, new_flag=new_flag)
+    res = await asyncio.to_thread(database.update_gv_entry_flag, season, week, entry_id, pending_id, new_flag)
     if not res.get("ok"):
         return {"success": False, "error": res.get("error")}
 
-    database.log_action(0, "GV_FLAG_SET", user_id, "GameStaff", f"Bayrak güncellendi: {new_flag}")
+    asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_FLAG_SET", user_id, "GameStaff", f"Bayrak güncellendi: {new_flag}"))
     return {"success": True, "flag": res["flag"]}
 
 
@@ -716,11 +741,12 @@ async def api_gv_studio_flag(request: Request):
 async def api_gv_studio_review(request: Request):
     data = await request.json()
     user_id = int(data.get("user_id", 0))
-    if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+    can_access = await asyncio.to_thread(database.can_access_gv_studio, user_id, FOUNDER_ID)
+    if not can_access:
         return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
 
-    season = int(data.get("season") or database.get_active_season_number())
-    overview = database.get_gv_overview(season=season, user_id=user_id)
+    season = int(data.get("season") or await asyncio.to_thread(database.get_active_season_number))
+    overview = await asyncio.to_thread(database.get_gv_overview, season, user_id)
     week = int(data.get("week") or overview["current_week"])
     pending_id = int(data.get("pending_id", 0))
     approve = bool(data.get("approve", False))
@@ -736,17 +762,18 @@ async def api_gv_studio_review(request: Request):
     if not audio_u and audio_fname:
         audio_u = f"/api/goldenvision/audio/{_safe_audio_filename(audio_fname)}"
 
-    res = database.review_gv_pending_entry(
-        season=season,
-        week=week,
-        pending_id=pending_id,
-        approve=approve,
-        reject_reason=reject_reason,
-        audio_url=audio_u,
-        audio_filename=audio_fname,
-        doc_name=str(data.get("doc_name", "")),
-        clip_start_sec=start_sec,
-        clip_duration_sec=dur_sec,
+    res = await asyncio.to_thread(
+        database.review_gv_pending_entry,
+        season,
+        week,
+        pending_id,
+        approve,
+        reject_reason,
+        audio_u,
+        audio_fname,
+        str(data.get("doc_name", "")),
+        start_sec,
+        dur_sec,
     )
     if not res.get("ok"):
         return {"success": False, "error": res.get("error")}
@@ -760,7 +787,7 @@ async def api_gv_studio_review(request: Request):
         except Exception:
             pass
 
-    database.log_action(0, "GV_REVIEW", user_id, "GameStaff", f"Başvuru #{pending_id} -> {'ONAYLANDI' if approve else 'REDDEDİLDİ'}")
+    asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_REVIEW", user_id, "GameStaff", f"Başvuru #{pending_id} -> {'ONAYLANDI' if approve else 'REDDEDİLDİ'}"))
     return {"success": True, "approved": res.get("approved"), "entry": res.get("entry")}
 
 
@@ -768,15 +795,16 @@ async def api_gv_studio_review(request: Request):
 async def api_gv_studio_finale(request: Request):
     data = await request.json()
     user_id = int(data.get("user_id", 0))
-    if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+    can_access = await asyncio.to_thread(database.can_access_gv_studio, user_id, FOUNDER_ID)
+    if not can_access:
         return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
 
-    season = int(data.get("season") or database.get_active_season_number())
-    overview = database.get_gv_overview(season=season, user_id=user_id)
+    season = int(data.get("season") or await asyncio.to_thread(database.get_active_season_number))
+    overview = await asyncio.to_thread(database.get_gv_overview, season, user_id)
     week = int(data.get("week") or overview["current_week"])
 
-    database.trigger_grand_finale(season, week)
-    database.log_action(0, "GV_GRAND_FINALE", user_id, "GameStaff", f"Sezon {season} Hafta {week} final başlatıldı.")
+    await asyncio.to_thread(database.trigger_grand_finale, season, week)
+    asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_GRAND_FINALE", user_id, "GameStaff", f"Sezon {season} Hafta {week} final başlatıldı."))
     return {"success": True}
 
 
@@ -786,21 +814,22 @@ async def api_gv_ballot(request: Request):
     voter_id = int(data.get("user_id", 0))
     if not voter_id:
         return {"success": False, "error": "Kullanıcı kimliği bulunamadı."}
-    season = int(data.get("season") or database.get_active_season_number())
-    overview = database.get_gv_overview(season=season, user_id=voter_id)
+    season = int(data.get("season") or await asyncio.to_thread(database.get_active_season_number))
+    overview = await asyncio.to_thread(database.get_gv_overview, season, voter_id)
     week = int(data.get("week") or overview["current_week"])
 
-    res = database.submit_gv_ballot(
-        season=season,
-        week=week,
-        voter_id=voter_id,
-        voter_username=str(data.get("username", "")),
-        voter_flag=str(data.get("voter_flag", "🏳️")),
-        allocations=data.get("allocations", {}),
+    res = await asyncio.to_thread(
+        database.submit_gv_ballot,
+        season,
+        week,
+        voter_id,
+        str(data.get("username", "")),
+        str(data.get("voter_flag", "🏳️")),
+        data.get("allocations", {}),
     )
     if not res.get("ok"):
         return {"success": False, "error": res.get("error")}
-    database.log_action(0, "GV_VOTE", voter_id, str(data.get("username", "")), f"Sezon {season} H{week} oyları mühürlendi.")
+    asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_VOTE", voter_id, str(data.get("username", "")), f"Sezon {season} H{week} oyları mühürlendi."))
     return {"success": True, "ballot": res["ballot"]}
 
 
@@ -808,12 +837,12 @@ async def api_gv_ballot(request: Request):
 async def api_gv_comment(request: Request):
     data = await request.json()
     user_id = int(data.get("user_id", 0))
-    season = int(data.get("season") or database.get_active_season_number())
-    overview = database.get_gv_overview(season=season, user_id=user_id)
+    season = int(data.get("season") or await asyncio.to_thread(database.get_active_season_number))
+    overview = await asyncio.to_thread(database.get_gv_overview, season, user_id)
     week = int(data.get("week") or overview["current_week"])
     entry_id = int(data.get("entry_id", 0))
     text = str(data.get("text", ""))
-    res = database.add_gv_comment(season, week, user_id, str(data.get("username", "")), entry_id, text)
+    res = await asyncio.to_thread(database.add_gv_comment, season, week, user_id, str(data.get("username", "")), entry_id, text)
     if not res.get("ok"):
         return {"success": False, "error": res.get("error")}
     return {"success": True, "comment": res["comment"]}
@@ -823,31 +852,32 @@ async def api_gv_comment(request: Request):
 async def api_gv_studio_state(request: Request):
     data = await request.json()
     user_id = int(data.get("user_id", 0))
-    if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+    can_access = await asyncio.to_thread(database.can_access_gv_studio, user_id, FOUNDER_ID)
+    if not can_access:
         return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
 
-    season = int(data.get("season") or database.get_active_season_number())
+    season = int(data.get("season") or await asyncio.to_thread(database.get_active_season_number))
     action = str(data.get("action", "update"))
 
     if action == "restart_week":
         week = int(data.get("week") or 1)
-        database.restart_gv_week(season, week)
-        database.log_action(0, "GV_RESTART_WEEK", user_id, "GameStaff", f"Sezon {season} Hafta {week} baştan alındı.")
+        await asyncio.to_thread(database.restart_gv_week, season, week)
+        asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_RESTART_WEEK", user_id, "GameStaff", f"Sezon {season} Hafta {week} baştan alındı."))
         return {"success": True, "season": season}
 
     if action == "next_season":
         new_s = season + 1
-        database.set_active_season(new_s, reset_week_to_one=True)
-        database.log_action(0, "GV_NEW_SEASON", user_id, "GameStaff", f"Yeni sezon: Sezon {new_s}")
+        await asyncio.to_thread(database.set_active_season, new_s, True)
+        asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_NEW_SEASON", user_id, "GameStaff", f"Yeni sezon: Sezon {new_s}"))
         return {"success": True, "season": new_s}
 
     if action == "jump_season":
         target_s = max(1, int(data.get("target_season") or 1))
-        database.set_active_season(target_s, reset_week_to_one=False)
-        database.log_action(0, "GV_JUMP_SEASON", user_id, "GameStaff", f"Sezon {target_s} aktifleştirildi.")
+        await asyncio.to_thread(database.set_active_season, target_s, False)
+        asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_JUMP_SEASON", user_id, "GameStaff", f"Sezon {target_s} aktifleştirildi."))
         return {"success": True, "season": target_s}
 
-    database.update_gv_state(season, data.get("updates", {}))
+    await asyncio.to_thread(database.update_gv_state, season, data.get("updates", {}))
     return {"success": True, "season": season}
 
 
@@ -855,11 +885,12 @@ async def api_gv_studio_state(request: Request):
 async def api_gv_studio_week(request: Request):
     data = await request.json()
     user_id = int(data.get("user_id", 0))
-    if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+    can_access = await asyncio.to_thread(database.can_access_gv_studio, user_id, FOUNDER_ID)
+    if not can_access:
         return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
-    season = int(data.get("season") or database.get_active_season_number())
+    season = int(data.get("season") or await asyncio.to_thread(database.get_active_season_number))
     week = int(data.get("week", 1))
-    database.update_gv_week(season, week, data.get("updates", {}))
+    await asyncio.to_thread(database.update_gv_week, season, week, data.get("updates", {}))
     return {"success": True}
 
 
@@ -870,14 +901,18 @@ async def api_gv_studio_hosts(request: Request):
     sub = str(data.get("sub", "list"))
 
     if sub == "list":
-        if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+        can_access = await asyncio.to_thread(database.can_access_gv_studio, user_id, FOUNDER_ID)
+        if not can_access:
             return {"success": False, "error": "Yetkisiz!"}
-        return {"success": True, "hosts": database.list_gv_hosts(), "bans": database.list_gv_bans()}
+        hosts = await asyncio.to_thread(database.list_gv_hosts)
+        bans = await asyncio.to_thread(database.list_gv_bans)
+        return {"success": True, "hosts": hosts, "bans": bans}
 
     if not _is_founder_id(user_id):
         return {"success": False, "error": "Host yetki ataması ve ceza işlemleri sadece Kurucu (Founder) tarafından yapılabilir!"}
 
-    target_id = database.resolve_user_id_by_identifier(
+    target_id = await asyncio.to_thread(
+        database.resolve_user_id_by_identifier,
         data.get("target_user_id", 0),
         str(data.get("target_username", "") or ""),
     )
@@ -889,26 +924,31 @@ async def api_gv_studio_hosts(request: Request):
 
     if sub == "set":
         can_manage = bool(data.get("can_manage", True))
-        database.set_gv_host_access(target_id, can_manage, user_id)
-        return {"success": True, "can_manage": can_manage, "hosts": database.list_gv_hosts()}
+        await asyncio.to_thread(database.set_gv_host_access, target_id, can_manage, user_id)
+        hosts = await asyncio.to_thread(database.list_gv_hosts)
+        return {"success": True, "can_manage": can_manage, "hosts": hosts}
 
     if sub == "remove":
-        database.remove_gv_host_access(target_id)
-        return {"success": True, "hosts": database.list_gv_hosts()}
+        await asyncio.to_thread(database.remove_gv_host_access, target_id)
+        hosts = await asyncio.to_thread(database.list_gv_hosts)
+        return {"success": True, "hosts": hosts}
 
     if sub == "penalty":
         mode = str(data.get("mode", "leak_first"))
         reason = str(data.get("reason", ""))
-        database.apply_gv_penalty(target_id, mode, reason)
-        return {"success": True, "bans": database.list_gv_bans()}
+        await asyncio.to_thread(database.apply_gv_penalty, target_id, mode, reason)
+        bans = await asyncio.to_thread(database.list_gv_bans)
+        return {"success": True, "bans": bans}
 
-    return {"success": True, "hosts": database.list_gv_hosts(), "bans": database.list_gv_bans()}
+    hosts = await asyncio.to_thread(database.list_gv_hosts)
+    bans = await asyncio.to_thread(database.list_gv_bans)
+    return {"success": True, "hosts": hosts, "bans": bans}
 
 
 # --- ETKİNLİK KARTLARI ---
 @app.get("/api/events/list")
 async def api_list_events(only_active: bool = False):
-    return database.get_all_events(only_active=only_active)
+    return await asyncio.to_thread(database.get_all_events, only_active)
 
 
 @app.post("/api/events/save")
@@ -916,10 +956,11 @@ async def api_save_event(request: Request):
     try:
         data = await request.json()
         user_id = int(data.get("user_id", 0))
-        if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+        can_access = await asyncio.to_thread(database.can_access_gv_studio, user_id, FOUNDER_ID)
+        if not can_access:
             return {"success": False, "error": "Yetkisiz!"}
-        e_id = database.save_event_db(data)
-        database.log_action(0, "EVENT_SAVE", user_id, "GameStaff", f"Etkinlik kaydedildi: {data.get('title', '')}")
+        e_id = await asyncio.to_thread(database.save_event_db, data)
+        asyncio.create_task(asyncio.to_thread(database.log_action, 0, "EVENT_SAVE", user_id, "GameStaff", f"Etkinlik kaydedildi: {data.get('title', '')}"))
         return {"success": True, "event_id": e_id}
     except Exception as e:
         return {"success": False, "error": str(e)}
@@ -931,10 +972,11 @@ async def api_delete_event(request: Request):
         data = await request.json()
         user_id = int(data.get("user_id", 0))
         event_id = int(data.get("event_id", 0))
-        if not database.can_access_gv_studio(user_id, FOUNDER_ID):
+        can_access = await asyncio.to_thread(database.can_access_gv_studio, user_id, FOUNDER_ID)
+        if not can_access:
             return {"success": False, "error": "Yetkisiz!"}
-        database.delete_event_db(event_id)
-        database.log_action(0, "EVENT_DELETE", user_id, "GameStaff", f"Etkinlik silindi ID: {event_id}")
+        await asyncio.to_thread(database.delete_event_db, event_id)
+        asyncio.create_task(asyncio.to_thread(database.log_action, 0, "EVENT_DELETE", user_id, "GameStaff", f"Etkinlik silindi ID: {event_id}"))
         return {"success": True}
     except Exception as e:
         return {"success": False, "error": str(e)}
@@ -948,8 +990,8 @@ async def api_vote_event(request: Request):
         user_id = int(data.get("user_id", 0))
         username = str(data.get("username", "Üye")).strip()
         choice = str(data.get("choice", "Katıldı")).strip()
-        total_votes = database.vote_event_db(event_id, user_id, username, choice)
-        database.log_action(0, "EVENT_INTERACT", user_id, f"@{username}", f"Etkinlik #{event_id} aksiyon: {choice}")
+        total_votes = await asyncio.to_thread(database.vote_event_db, event_id, user_id, username, choice)
+        asyncio.create_task(asyncio.to_thread(database.log_action, 0, "EVENT_INTERACT", user_id, f"@{username}", f"Etkinlik #{event_id} aksiyon: {choice}"))
         return {"success": True, "votes_count": total_votes}
     except Exception as e:
         return {"success": False, "error": str(e)}
