@@ -379,7 +379,7 @@
         <div class="system-widget">
             <div class="widget-info">
                 <h3>GoldenVision &amp; Mini Legends YT</h3>
-                <p id="widgetStatusText">Yetki doğrulanıyor...</p>
+                <p id="widgetStatusText">Hazır</p>
             </div>
             <div class="widget-status-dot"></div>
         </div>
@@ -391,7 +391,7 @@
         <div class="home-dock" id="staffPagerDots"></div>
     </main>
 
-    <!-- 👑 TAM SAYFA GOLDENVISION YT MASASI (MÜSTAKİL, EKSİKSİZ 4 SEKME) -->
+    <!-- 👑 TAM SAYFA GOLDENVISION YT MASASI -->
     <div class="fullpage-port" id="gvStudioModal">
         <div class="fullpage-header">
             <div class="fullpage-title" id="gvStudioHeader">👑 GOLDENVISION YT MASASI</div>
@@ -519,7 +519,7 @@
                     <button class="gold-btn" style="background:var(--danger); color:#fff;" onclick="removeGvHostFromInput('ytQuickUserInput', this)">Admin Çıkar 🗑️</button>
                 </div>
                 <div id="permLastActionBanner" style="font-size:8px; color:var(--success); font-weight:800;">
-                    Durum: Hazır — Yetki listesi canlı veritabanından okunur.
+                    Durum: Hazır — Yetki listesi ilgili ekran açıldığında okunur.
                 </div>
             </div>
             <div style="font-size:8.5px; color:var(--gold-light); font-weight:900;">📋 GÜNCEL YETKİLİ ADMİN LİSTESİ</div>
@@ -548,6 +548,8 @@
         let studioDataCache = null;
         let currentStaffPage = 0;
         let knownUsersDirectory = {};
+        let isVerifyingAccess = false;
+        let directoryLoaded = false;
 
         function rememberUserInfo(uid, username, fullName = "") {
             const numId = Number(uid || 0);
@@ -604,7 +606,7 @@
             { id: 'ml_yt', icon: '⚔️', label: 'Mini Legends YT', boxClass: 'ml-yt-icon', action: () => openMiniLegendsYt() },
             { id: 'staff', icon: '⚜️', label: 'Yetkili Adminler', action: () => openPort('staffModal') },
             { id: 'logs', icon: '📜', label: 'Loglar', action: () => openPort('logsModal') },
-            { id: 'sync', icon: '🔄', label: 'Yenile', action: () => { verifyAccess(); showToast("🔄 Güncellendi"); } }
+            { id: 'sync', icon: '🔄', label: 'Yenile', action: () => { directoryLoaded = false; verifyAccess(true); showToast("🔄 Güncellendi"); } }
         ];
 
         function buildStaffPages() {
@@ -696,21 +698,19 @@
             if (tabKey === 'yetki') loadStudioHostsAndBans();
         }
 
-        async function hydrateUsersDirectory() {
+        async function hydrateUsersDirectory(force = false) {
+            if (directoryLoaded && !force) return;
             try {
-                const [ovRes, logRes] = await Promise.all([
-                    fetch(`/api/goldenvision/overview?user_id=${user.id}`),
-                    fetch('/api/logs?filter=all&limit=100')
-                ]);
-                if (ovRes.ok) {
-                    const ov = await ovRes.json();
-                    (ov.pending_entries || []).forEach(p => rememberUserInfo(p.user_id, p.username, p.full_name));
-                    (ov.entries || []).forEach(e => rememberUserInfo(e.user_id, e.username, e.full_name));
-                }
+                const logRes = await fetch('/api/logs?filter=all&limit=50');
                 if (logRes.ok) {
                     const logs = await logRes.json();
                     (logs || []).forEach(l => rememberUserInfo(l.user_id, l.username));
                 }
+                if (studioDataCache) {
+                    (studioDataCache.pending_entries || []).forEach(p => rememberUserInfo(p.user_id, p.username, p.full_name));
+                    (studioDataCache.entries || []).forEach(e => rememberUserInfo(e.user_id, e.username, e.full_name));
+                }
+                directoryLoaded = true;
             } catch (e) {}
         }
 
@@ -725,7 +725,7 @@
             const targetUname = clean.replace(/^@/, "").trim().toLowerCase();
             if (!targetUname) return null;
 
-            await hydrateUsersDirectory();
+            await hydrateUsersDirectory(false);
             const found = Object.values(knownUsersDirectory).find(
                 u => String(u.username || "").toLowerCase() === targetUname
             );
@@ -735,7 +735,9 @@
             return { user_id: 0, username: targetUname };
         }
 
-        async function verifyAccess() {
+        async function verifyAccess(updateStatusLabel = false) {
+            if (isVerifyingAccess) return;
+            isVerifyingAccess = true;
             try {
                 const res = await fetch('/api/verify-admin', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -745,12 +747,17 @@
                 isFounder = String(user.id) === "8245373459" || Boolean(data.is_founder);
                 canGvStudio = isFounder || Boolean(data.can_gv_studio);
                 document.getElementById('userRole').innerText = (user.first_name || 'Admin') + (isFounder ? " Kraljica 👑" : (canGvStudio ? " 🛡️" : " 🔒"));
-                document.getElementById('widgetStatusText').innerText = canGvStudio
-                    ? "GoldenVision & Mini Legends YT Masaları Aktif"
-                    : "Yetkisiz Hesap (YT Erişimi Kapalı)";
-                await hydrateUsersDirectory();
+                if (updateStatusLabel) {
+                    document.getElementById('widgetStatusText').innerText = canGvStudio
+                        ? "GoldenVision & Mini Legends YT Masaları Aktif"
+                        : "Yetkisiz Hesap (YT Erişimi Kapalı)";
+                }
             } catch (e) {
-                document.getElementById('widgetStatusText').innerText = isFounder ? "Kurucu Oturumu Aktif" : "Bağlantı kontrol ediliyor...";
+                if (updateStatusLabel) {
+                    document.getElementById('widgetStatusText').innerText = isFounder ? "Kurucu Oturumu Aktif" : "Bağlantı kontrol ediliyor...";
+                }
+            } finally {
+                isVerifyingAccess = false;
             }
         }
 
@@ -1154,7 +1161,7 @@
         }
 
         async function loadStudioHostsAndBans() {
-            await hydrateUsersDirectory();
+            await hydrateUsersDirectory(false);
             const res = await fetch('/api/goldenvision/studio/hosts', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ user_id: user.id, sub: 'list' })
@@ -1163,7 +1170,6 @@
             if (!d.success) return;
 
             (d.hosts || []).forEach(h => rememberUserInfo(h.user_id, h.username, h.full_name));
-
             const cardsHtml = renderHostCardsHTML(d.hosts || []);
             const stHostsEl = document.getElementById('stHostsList');
             const staffListEl = document.getElementById('staffListContainer');
@@ -1184,10 +1190,8 @@
             const inp = document.getElementById(inputId);
             const rawVal = inp ? inp.value.trim() : "";
             if (!rawVal) return alert("Telegram ID veya @kullaniciadi girin.");
-
             const resolved = await resolveIdentifierToUser(rawVal);
             if (!resolved) return alert("Geçerli bir ID veya @kullaniciadi girin.");
-
             await setGvHostDirect(resolved.user_id, resolved.username, can_manage, btn);
             if (inp) inp.value = "";
         }
@@ -1197,10 +1201,8 @@
             const inp = document.getElementById(inputId);
             const rawVal = inp ? inp.value.trim() : "";
             if (!rawVal) return alert("Çıkarılacak adminin Telegram ID veya @kullaniciadi bilgisini girin.");
-
             const resolved = await resolveIdentifierToUser(rawVal);
             if (!resolved) return alert("Geçerli bir ID veya @kullaniciadi girin.");
-
             await removeGvHostDirect(resolved.user_id, resolved.username, btn);
             if (inp) inp.value = "";
         }
@@ -1209,16 +1211,14 @@
             if (!isFounder) return alert("Sadece Kurucu admin yetkisi değiştirebilir!");
             if (btn) btn.disabled = true;
             try {
-                const payload = {
-                    user_id: user.id,
-                    sub: 'set',
-                    target_user_id: Number(target_user_id || 0),
-                    target_username: String(target_username || "").replace(/^@/, "").trim(),
-                    can_manage: Boolean(can_manage)
-                };
                 const res = await fetch('/api/goldenvision/studio/hosts', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify({
+                        user_id: user.id, sub: 'set',
+                        target_user_id: Number(target_user_id || 0),
+                        target_username: String(target_username || "").replace(/^@/, "").trim(),
+                        can_manage: Boolean(can_manage)
+                    })
                 });
                 const d = await res.json();
                 if (d.success) {
@@ -1230,7 +1230,7 @@
                     showToast(msg);
                     await loadStudioHostsAndBans();
                 } else {
-                    alert(d.error || "Kullanıcı bulunamadı. Kullanıcı daha önce bota /start verdiyse @kullaniciadi ile, vermediyse sayısal Telegram ID ile ekleyin.");
+                    alert(d.error || "Kullanıcı bulunamadı.");
                 }
             } finally { if (btn) btn.disabled = false; }
         }
@@ -1244,8 +1244,7 @@
                 const res = await fetch('/api/goldenvision/studio/hosts', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        user_id: user.id,
-                        sub: 'remove',
+                        user_id: user.id, sub: 'remove',
                         target_user_id: Number(target_user_id || 0),
                         target_username: String(target_username || "").replace(/^@/, "").trim()
                     })
@@ -1258,9 +1257,7 @@
                     if (banner) banner.innerText = msg;
                     showToast(msg);
                     await loadStudioHostsAndBans();
-                } else {
-                    alert(d.error || "Admin çıkarılamadı.");
-                }
+                } else alert(d.error || "Admin çıkarılamadı.");
             } finally { if (btn) btn.disabled = false; }
         }
 
@@ -1270,14 +1267,12 @@
             if (!rawVal) return alert("Telegram ID veya @kullaniciadi girin.");
             const resolved = await resolveIdentifierToUser(rawVal);
             if (!resolved) return alert("Geçerli bir ID veya @kullaniciadi girin.");
-
             if (btn) btn.disabled = true;
             try {
                 const res = await fetch('/api/goldenvision/studio/hosts', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        user_id: user.id,
-                        sub: 'penalty',
+                        user_id: user.id, sub: 'penalty',
                         target_user_id: Number(resolved.user_id || 0),
                         target_username: resolved.username || "",
                         mode
@@ -1297,13 +1292,14 @@
             const res = await fetch('/api/logs?filter=all&limit=50');
             const logs = await res.json();
             (logs || []).forEach(l => rememberUserInfo(l.user_id, l.username));
+            directoryLoaded = true;
             document.getElementById('globalLogsContainer').innerHTML = (logs || []).map(l =>
                 `<div class="log-item" style="cursor:default;"><b>[${l.action_type}]</b><span>@${l.username} • ${l.details || ''}</span></div>`
             ).join('') || '<div class="log-item" style="cursor:default;">Log yok.</div>';
         }
 
         buildStaffPages();
-        verifyAccess();
+        verifyAccess(true);
     </script>
 </body>
 </html>
