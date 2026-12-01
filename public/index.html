@@ -285,7 +285,14 @@
             flex-direction: column;
             gap: 8px;
         }
-        .staff-card-name { font-size: 9.5px; font-weight: 900; color: var(--gold-light); }
+        .staff-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .staff-card-name { font-size: 9.5px; font-weight: 900; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .staff-card-sub { font-size: 7.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .status-pill-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 7.5px; font-weight: 800; }
+        .status-chip { padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(212,175,55,0.4); background: rgba(24,17,5,0.9); }
+        .status-chip.on { color: var(--success); border-color: rgba(46,213,115,0.55); }
+        .status-chip.off { color: var(--danger); border-color: rgba(255,71,87,0.55); }
+
         .pending-card { background: rgba(34, 24, 8, 0.94); border: 1.5px solid var(--border-gold); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 8.5px; }
         .pending-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
         .flag-edit-row { display: flex; align-items: center; gap: 6px; }
@@ -363,7 +370,7 @@
         <div class="brand-title">GAMESTAFF YT</div>
         <div class="header-right">
             <button class="sound-btn" id="staffSoundBtn" onclick="toggleStaffSound()">🔊</button>
-            <div class="user-badge" id="userRole">Yönetim 👑</div>
+            <div class="user-badge" id="userRole">Kraljica 👑</div>
         </div>
     </header>
 
@@ -383,7 +390,7 @@
         <div class="home-dock" id="staffPagerDots"></div>
     </main>
 
-    <!-- 👑 TAM SAYFA GOLDENVISION YT MASASI -->
+    <!-- 👑 TAM SAYFA GOLDENVISION YT MASASI (MÜSTAKİL, EKSİKSİZ 4 SEKME) -->
     <div class="fullpage-port" id="gvStudioModal">
         <div class="fullpage-header">
             <div class="fullpage-title" id="gvStudioHeader">👑 GOLDENVISION YT MASASI</div>
@@ -394,7 +401,6 @@
                 <div class="modal-tab active" onclick="switchStudioTab('onay', event)">Onay &amp; MP3</div>
                 <div class="modal-tab" onclick="switchStudioTab('kontrol', event)">Kontrol &amp; Bitir</div>
                 <div class="modal-tab" onclick="switchStudioTab('haftalar', event)">25 Hafta Konsept</div>
-                <div class="modal-tab" onclick="switchStudioTab('ml', event)">Mini Legends</div>
                 <div class="modal-tab" onclick="switchStudioTab('yetki', event)">Host &amp; Ceza</div>
             </div>
 
@@ -472,32 +478,6 @@
                 <div id="stWeeksOverviewList" style="display:flex; flex-direction:column; gap:4px; max-height:170px; overflow-y:auto;"></div>
             </div>
 
-            <div id="studio-tab-ml" class="modal-tab-content">
-                <div class="staff-card-box">
-                    <div class="staff-card-name">Mini Legends • Lobi &amp; Tur Kontrolü</div>
-                    <div class="log-item" id="mlLobbySummary" style="cursor:default;">Yükleniyor...</div>
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-                        <select id="mlConceptSelect">
-                            <option value="3">3 Tur Kısa</option>
-                            <option value="5">5 Tur Uzun</option>
-                            <option value="7">7 Tur Şafak Seferi</option>
-                            <option value="9">9 Tur Kadim Efsane</option>
-                        </select>
-                        <select id="mlPhaseSelect">
-                            <option value="night">Başlangıç: Gece</option>
-                            <option value="day">Başlangıç: Şafak</option>
-                        </select>
-                    </div>
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-                        <button class="gold-btn" onclick="syncMlFromGameStaff(true, this)">Maçı Başlat ▶</button>
-                        <button class="gold-btn" style="background:var(--danger); color:#fff;" onclick="syncMlFromGameStaff(false, this)">Lobiyi Sıfırla 🔄</button>
-                    </div>
-                    <button class="gold-btn" style="background:#2980b9; color:#fff;" onclick="window.location.href='./yt_panel.html'">
-                        ⚔️ Mini Legends YT Paneline Geç
-                    </button>
-                </div>
-            </div>
-
             <div id="studio-tab-yetki" class="modal-tab-content">
                 <div style="font-size:8px; color:var(--gold-light); font-weight:900;">GOLDENVISION YT Masası Erişim Yetkisi</div>
                 <div style="display:flex; gap:6px;">
@@ -519,10 +499,32 @@
         </div>
     </div>
 
-    <!-- 📜 TAM SAYFA PORTAL LOGLARI -->
+    <!-- ⚜️ TAM SAYFA YT YETKİ MATRİSİ PORTU -->
+    <div class="fullpage-port" id="staffModal">
+        <div class="fullpage-header">
+            <div class="fullpage-title">⚜️ YT Erişim Yetkisi Yönetimi</div>
+            <button class="fullpage-exit-btn" onclick="closePort('staffModal')">ÇIKIŞ</button>
+        </div>
+        <div class="fullpage-body">
+            <div class="staff-card-box">
+                <div class="staff-card-name">Yeni YT Host / Yönetici Yetkilendir</div>
+                <input type="number" id="ytQuickUserId" placeholder="Yetkili Telegram ID">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+                    <button class="gold-btn" onclick="quickSetGvHost(true, this)">YT Yetkisi Aç ✅</button>
+                    <button class="gold-btn" style="background:var(--danger); color:#fff;" onclick="quickSetGvHost(false, this)">YT Yetkisi Kapat ❌</button>
+                </div>
+                <div id="permLastActionBanner" style="font-size:8px; color:var(--success); font-weight:800;">
+                    Durum: Hazır — Yetki değişikliği doğrudan veritabanına işlenir.
+                </div>
+            </div>
+            <div id="staffListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+    </div>
+
+    <!-- 📜 TAM SAYFA LOGLAR PORTU -->
     <div class="fullpage-port" id="logsModal">
         <div class="fullpage-header">
-            <div class="fullpage-title">📜 Portal İşlem Logları</div>
+            <div class="fullpage-title">📜 Canlı Portal Logları</div>
             <button class="fullpage-exit-btn" onclick="closePort('logsModal')">ÇIKIŞ</button>
         </div>
         <div class="fullpage-body" id="globalLogsContainer"></div>
@@ -532,7 +534,9 @@
         const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
         try { if (tg) { tg.ready(); tg.expand(); } } catch(e) {}
 
-        let user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : { id: 8245373459, first_name: "Breskavica", username: "breskavica" };
+        let user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user)
+            ? tg.initDataUnsafe.user
+            : { id: 8245373459, first_name: "Breskavica", username: "breskavica" };
         let isFounder = String(user.id) === "8245373459";
         let canGvStudio = isFounder;
         let studioDataCache = null;
@@ -574,10 +578,11 @@
         }
 
         const STAFF_APPS = [
-            { id: 'gv', icon: '👑', label: 'GOLDENVISION YT', boxClass: 'gv-studio-icon', action: () => openGvStudio() },
+            { id: 'gv', icon: '👑', label: 'GOLDENVISION', special: true, boxClass: 'gv-studio-icon', action: () => openGvStudio() },
             { id: 'ml_yt', icon: '⚔️', label: 'Mini Legends YT', boxClass: 'ml-yt-icon', action: () => openMiniLegendsYt() },
-            { id: 'logs', icon: '📜', label: 'Portal Loglar', boxClass: '', action: () => openPort('logsModal') },
-            { id: 'sync', icon: '🔄', label: 'Yenile', boxClass: '', action: () => { verifyAccess(); showToast("🔄 Güncellendi"); } }
+            { id: 'staff', icon: '⚜️', label: 'YT Yetkisi', action: () => openPort('staffModal') },
+            { id: 'logs', icon: '📜', label: 'Loglar', action: () => openPort('logsModal') },
+            { id: 'sync', icon: '🔄', label: 'Yenile', action: () => { verifyAccess(); showToast("🔄 Güncellendi"); } }
         ];
 
         function buildStaffPages() {
@@ -591,7 +596,7 @@
                 const slice = STAFF_APPS.slice(p * perPage, (p + 1) * perPage);
                 let cellsHtml = slice.map((app, idx) => `
                     <div class="app-icon-card" onclick="runStaffApp(${p * perPage + idx})">
-                        <div class="app-icon-box ${app.boxClass || ''}">${app.icon}</div>
+                        <div class="app-icon-box ${app.boxClass || (app.special ? 'gv-studio-icon' : '')}">${app.icon}</div>
                         <div class="app-label">${app.label}</div>
                     </div>
                 `).join('');
@@ -650,6 +655,7 @@
         function openPort(id) {
             playStaffSfx('tap');
             document.getElementById(id).classList.add('open');
+            if (id === 'staffModal') loadYtStaffHosts();
             if (id === 'logsModal') loadGlobalLogs();
         }
         function closePort(id) {
@@ -659,14 +665,13 @@
 
         function switchStudioTab(tabKey, evt) {
             playStaffSfx('tap');
-            ['onay', 'kontrol', 'haftalar', 'ml', 'yetki'].forEach(k => {
+            ['onay', 'kontrol', 'haftalar', 'yetki'].forEach(k => {
                 document.getElementById('studio-tab-' + k).classList.remove('active');
             });
             document.querySelectorAll('#gvStudioModal .modal-tab').forEach(el => el.classList.remove('active'));
             document.getElementById('studio-tab-' + tabKey).classList.add('active');
             if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
             if (tabKey === 'yetki') loadStudioHostsAndBans();
-            if (tabKey === 'ml') loadMlLobbySummary();
         }
 
         async function verifyAccess() {
@@ -678,9 +683,9 @@
                 const data = await res.json();
                 isFounder = String(user.id) === "8245373459" || Boolean(data.is_founder);
                 canGvStudio = isFounder || Boolean(data.can_gv_studio);
-                document.getElementById('userRole').innerText = (user.first_name || 'Admin') + (isFounder ? " Kraljica 👑" : (canGvStudio ? " YT 🛡️" : " 🔒"));
+                document.getElementById('userRole').innerText = (user.first_name || 'Admin') + (isFounder ? " Kraljica 👑" : (canGvStudio ? " 🛡️" : " 🔒"));
                 document.getElementById('widgetStatusText').innerText = canGvStudio
-                    ? "GoldenVision YT & Mini Legends YT Erişimi Açık"
+                    ? "GoldenVision & Mini Legends YT Masaları Aktif"
                     : "Yetkisiz Hesap (YT Erişimi Kapalı)";
             } catch (e) {
                 document.getElementById('widgetStatusText').innerText = isFounder ? "Kurucu Oturumu Aktif" : "Bağlantı kontrol ediliyor...";
@@ -694,53 +699,12 @@
             }
             document.getElementById('gvStudioModal').classList.add('open');
             await refreshGvStudio();
-            await loadMlLobbySummary();
-        }
-
-        async function loadMlLobbySummary() {
-            try {
-                const res = await fetch('/api/lobby', { cache: 'no-store' });
-                const d = await res.json();
-                const members = Array.isArray(d.lobbyMembers) ? d.lobbyMembers : [];
-                document.getElementById('mlLobbySummary').innerText =
-                    `Durum: ${d.gameStarted ? 'Oyun Aktif' : 'Lobide Bekliyor'} • Katılımcı: ${members.length} • Konsept: ${d.maxTurns || 3} Tur • Şafak ${d.dawnCount || 1}`;
-                if (d.maxTurns) document.getElementById('mlConceptSelect').value = String(d.maxTurns);
-                if (d.startPhase) document.getElementById('mlPhaseSelect').value = String(d.startPhase);
-            } catch (e) {}
-        }
-
-        async function syncMlFromGameStaff(startGame, btn) {
-            if (btn) btn.disabled = true;
-            try {
-                const maxTurns = Number(document.getElementById('mlConceptSelect').value || 3);
-                const startPhase = document.getElementById('mlPhaseSelect').value || 'night';
-                const res = await fetch('/api/lobby/sync', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        gameStarted: Boolean(startGame),
-                        maxTurns,
-                        startPhase,
-                        isNight: startPhase === 'night',
-                        dawnCount: 1,
-                        turn: 1
-                    })
-                });
-                const d = await res.json();
-                if (d.success) {
-                    playStaffSfx('ok');
-                    showToast(startGame ? "✔ Mini Legends Başlatıldı!" : "✔ Mini Legends Lobisi Sıfırlandı!");
-                    await loadMlLobbySummary();
-                }
-            } finally {
-                if (btn) btn.disabled = false;
-            }
         }
 
         async function refreshGvStudio() {
             const res = await fetch(`/api/goldenvision/overview?user_id=${user.id}`);
             studioDataCache = await res.json();
-            canGvStudio = Boolean(studioDataCache.can_gv_studio);
+            canGvStudio = isFounder || Boolean(studioDataCache.can_gv_studio);
             if (!canGvStudio) {
                 closePort('gvStudioModal');
                 return alert("⛔ Yetkiniz bulunmuyor.");
@@ -777,7 +741,7 @@
                     <div>Üye: @${p.username || p.user_id} (ID: ${p.user_id}) • İzlenme: <b>${p.views_m} Milyon</b></div>
                     <div>Şarkı Linki: ${p.song_url ? `<a href="${p.song_url}" target="_blank" style="color:#ffd166;">${p.song_url}</a>` : 'Yok'}</div>
                     <div class="media-box">
-                        <div style="font-size:7.5px; color:var(--gold-light); font-weight:800;">🎵 Opsiyonel MP3 / Doküman & Final Kesit Süresi (Max 15 MB)</div>
+                        <div style="font-size:7.5px; color:var(--gold-light); font-weight:800;">🎵 Opsiyonel MP3 / Doküman &amp; Final Kesit Süresi (Max 15 MB)</div>
                         <div style="display:flex; align-items:center; gap:6px;">
                             <button type="button" class="gold-btn" style="width:auto; padding:7px 10px; font-size:7.5px; touch-action:auto;" onclick="triggerMp3Picker('pendingMp3_${p.pending_id}')">
                                 📁 MP3 Seç
@@ -833,7 +797,7 @@
                                 <option value="min">Dakika</option>
                             </select>
                         </div>
-                        <button class="gold-btn" style="padding:7px 10px; font-size:7.5px;" onclick="saveApprovedMedia(${e.entry_id}, this)">MP3 & Kesit Süresini Kaydet 🎵</button>
+                        <button class="gold-btn" style="padding:7px 10px; font-size:7.5px;" onclick="saveApprovedMedia(${e.entry_id}, this)">MP3 &amp; Kesit Süresini Kaydet 🎵</button>
                     </div>
                 </div>
             `).join('') || `<div class="log-item" style="cursor:default;">Henüz onaylanmış şarkı yok.</div>`;
@@ -1242,6 +1206,7 @@
                     playStaffSfx('ok');
                     showToast(`✔ DB Kaydedildi: YT Yetkisi ${can_manage ? 'AÇIK ✅' : 'KAPALI ❌'}`);
                     await loadStudioHostsAndBans();
+                    await loadYtStaffHosts();
                 } else alert(d.error);
             } finally {
                 if (btn) btn.disabled = false;
@@ -1264,6 +1229,73 @@
                     showToast("✔ DB Kaydedildi: Ceza Güncellendi");
                     await loadStudioHostsAndBans();
                 } else alert(d.error);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
+        async function loadYtStaffHosts() {
+            try {
+                const res = await fetch('/api/goldenvision/studio/hosts', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, sub: 'list' })
+                });
+                const d = await res.json();
+                const container = document.getElementById('staffListContainer');
+                if (!d.success || !d.hosts || !d.hosts.length) {
+                    container.innerHTML = `<div class="log-item" style="cursor:default;">Henüz eklenmiş ek YT Host yok (Kurucu her zaman yetkili).</div>`;
+                    return;
+                }
+                container.innerHTML = d.hosts.map(h => {
+                    const ytOn = Boolean(h.can_manage);
+                    return `
+                        <div class="staff-card-box">
+                            <div class="staff-card-top">
+                                <div style="min-width:0; flex:1;">
+                                    <div class="staff-card-name">YT Host ID: ${h.user_id}</div>
+                                    <div class="staff-card-sub">GoldenVision &amp; Mini Legends YT Erişimi</div>
+                                </div>
+                            </div>
+                            <div class="status-pill-row">
+                                <span class="status-chip ${ytOn ? 'on' : 'off'}">GV &amp; ML YT: ${ytOn ? 'AÇIK ✅' : 'KAPALI ❌'}</span>
+                            </div>
+                            ${isFounder ? `
+                                <button class="gold-btn" style="background:rgba(110,12,30,0.92); color:#fff1b8; border:1px solid #ffd166;" onclick="toggleQuickHostRow(${h.user_id}, ${!ytOn}, this)">
+                                    YT Erişimi: ${ytOn ? 'KAPAT ❌' : 'AÇ ✅'}
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {}
+        }
+
+        async function quickSetGvHost(can_manage, btn) {
+            if (!isFounder) return alert("Sadece Kurucu YT yetkisi değiştirebilir!");
+            const target_user_id = Number(document.getElementById('ytQuickUserId').value || 0);
+            if (!target_user_id) return alert("Geçerli bir Telegram ID girin.");
+            await toggleQuickHostRow(target_user_id, can_manage, btn);
+            document.getElementById('ytQuickUserId').value = '';
+        }
+
+        async function toggleQuickHostRow(target_user_id, can_manage, btn) {
+            if (!isFounder) return alert("Sadece Kurucu YT yetkisi değiştirebilir!");
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/goldenvision/studio/hosts', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, sub: 'set', target_user_id, can_manage })
+                });
+                const d = await res.json();
+                if (d.success) {
+                    playStaffSfx('ok');
+                    const msg = `✔ DB İşlendi: ID ${target_user_id} için YT yetkisi ${can_manage ? 'AÇIK ✅' : 'KAPALI ❌'}.`;
+                    document.getElementById('permLastActionBanner').innerText = msg;
+                    showToast(msg);
+                    await loadYtStaffHosts();
+                } else {
+                    alert(d.error || "Yetki güncellenemedi!");
+                }
             } finally {
                 if (btn) btn.disabled = false;
             }
