@@ -2,13 +2,24 @@ import datetime
 import os
 from typing import Optional
 
+import certifi
 from bson.binary import Binary
 from pymongo import MongoClient
 
-MONGO_URI = os.environ.get("MONGO_URI", "mongodb://localhost:27017/")
-DB_NAME = os.environ.get("MONGO_DB_NAME", "golden_portal_db")
+MONGO_URI = os.environ.get("MONGO_URI", "mongodb://localhost:27017/").strip()
+DB_NAME = os.environ.get("MONGO_DB_NAME", "golden_portal_db").strip()
 
-client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=5000)
+_is_remote_mongo = MONGO_URI.startswith("mongodb+srv://") or "mongodb.net" in MONGO_URI
+_client_kwargs = {
+    "serverSelectionTimeoutMS": 15000,
+    "connectTimeoutMS": 20000,
+    "socketTimeoutMS": 20000,
+}
+if _is_remote_mongo:
+    _client_kwargs["tls"] = True
+    _client_kwargs["tlsCAFile"] = certifi.where()
+
+client = MongoClient(MONGO_URI, **_client_kwargs)
 db = client[DB_NAME]
 
 users_col = db["users"]
@@ -1053,17 +1064,43 @@ def add_gv_comment(season: int, week: int, user_id: int, username: str, entry_id
     return {"ok": True, "comment": doc}
 
 
+def resolve_user_id_by_identifier(raw_id=0, raw_username: str = "") -> int:
+    try:
+        uid = int(raw_id or 0)
+        if uid > 0:
+            return uid
+    except (TypeError, ValueError):
+        pass
+    uname = str(raw_username or "").lstrip("@").strip().lower()
+    if uname:
+        udoc = users_col.find_one({"username": uname})
+        if udoc and udoc.get("user_id"):
+            return int(udoc["user_id"])
+        pdoc = ml_profiles_col.find_one({"handle": {"$in": [f"@{uname}", uname]}})
+        if pdoc and pdoc.get("user_id"):
+            return int(pdoc["user_id"])
+    return 0
+
+
 def set_gv_host_access(target_user_id: int, can_manage: bool, granted_by: int):
+    uid = int(target_user_id)
+    udoc = users_col.find_one({"user_id": uid}) or {}
+    uname = str(udoc.get("username", "") or "")
     gv_hosts_col.update_one(
-        {"user_id": int(target_user_id)},
+        {"user_id": uid},
         {"$set": {
-            "user_id": int(target_user_id),
+            "user_id": uid,
+            "username": uname,
             "can_manage": bool(can_manage),
             "granted_by": int(granted_by),
             "updated_at": _now_str()
         }},
         upsert=True
     )
+
+
+def remove_gv_host_access(target_user_id: int):
+    gv_hosts_col.delete_one({"user_id": int(target_user_id)})
 
 
 def can_access_gv_studio(user_id: int, founder_id: str) -> bool:
@@ -1074,7 +1111,14 @@ def can_access_gv_studio(user_id: int, founder_id: str) -> bool:
 
 
 def list_gv_hosts():
-    return list(gv_hosts_col.find({}, {"_id": 0}))
+    hosts = list(gv_hosts_col.find({}, {"_id": 0}))
+    for h in hosts:
+        uid = int(h.get("user_id", 0) or 0)
+        if not h.get("username") and uid:
+            udoc = users_col.find_one({"user_id": uid})
+            if udoc and udoc.get("username"):
+                h["username"] = str(udoc["username"])
+    return hosts
 
 
 def apply_gv_penalty(target_user_id: int, mode: str, reason: str = ""):
@@ -1106,7 +1150,14 @@ def apply_gv_penalty(target_user_id: int, mode: str, reason: str = ""):
 
 
 def list_gv_bans():
-    return list(gv_bans_col.find({"banned": True}, {"_id": 0}))
+    bans = list(gv_bans_col.find({"banned": True}, {"_id": 0}))
+    for b in bans:
+        uid = int(b.get("user_id", 0) or 0)
+        if not b.get("username") and uid:
+            udoc = users_col.find_one({"user_id": uid})
+            if udoc and udoc.get("username"):
+                b["username"] = str(udoc["username"])
+    return bans
 
 
 def init_db():
