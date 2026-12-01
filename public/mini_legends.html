@@ -1654,7 +1654,7 @@
     }
 
     async function pullStateFromBackend() {
-      if (Date.now() - lastRemoteSyncAt < 1800) return;
+      if (Date.now() - lastRemoteSyncAt < 3000) return;
       try {
         const res = await fetch('/api/lobby', { cache: 'no-store' });
         if (!res.ok) return;
@@ -2157,7 +2157,7 @@
       showSubtitleAndSpeak(turnHero.name, appState.lastActionSummary, 'magic', turnHero.gender);
     }
 
-    setInterval(() => pullStateFromBackend(), 4500);
+    setInterval(() => pullStateFromBackend(), 12000);
 
     function renderCatalogSpotlight(charObj) {
       const unlocked = isUltiUnlocked();
@@ -2364,7 +2364,7 @@
     }
 
     updateAllUI();
-    pullStateFromBackend();
+    setTimeout(() => pullStateFromBackend(), 750);
   </script>
 </body>
 </html>
