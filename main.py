@@ -107,6 +107,7 @@ def _resolve_audio_file_path(filename: str) -> Optional[str]:
 
 async def global_error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
     if isinstance(context.error, Conflict):
+        logger.warning("Telegram getUpdates çakışması algılandı (başka bir örnek aktif olabilir).")
         return
     logger.error(f"Telegram Bot Hatası: {context.error}")
 
@@ -170,6 +171,7 @@ async def lifespan(app: FastAPI):
             ApplicationBuilder()
             .token(BOT_TOKEN)
             .request(HTTPXRequest(connect_timeout=20.0, read_timeout=20.0))
+            .get_updates_request(HTTPXRequest(connect_timeout=20.0, read_timeout=20.0))
             .build()
         )
         tg_application.add_error_handler(global_error_handler)
@@ -180,8 +182,16 @@ async def lifespan(app: FastAPI):
         tg_application.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, master_message_router))
 
         await tg_application.initialize()
+        try:
+            await tg_application.bot.delete_webhook(drop_pending_updates=True)
+        except Exception:
+            pass
         await tg_application.start()
-        await tg_application.updater.start_polling(drop_pending_updates=True)
+        await tg_application.updater.start_polling(
+            poll_interval=1.0,
+            timeout=10,
+            drop_pending_updates=True,
+        )
         log_event("SYS", "Portal Bot ve FastAPI aktif!")
 
     yield
