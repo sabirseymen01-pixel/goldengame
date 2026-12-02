@@ -41,6 +41,10 @@ gv_audio_col = db["goldenvision_audio"]
 ml_state_col = db["mini_legends_state"]
 ml_profiles_col = db["mini_legends_profiles"]
 
+gw_profiles_col = db["goldenwords_profiles"]
+gw_music_col = db["goldenwords_music"]
+gw_lobbies_col = db["goldenwords_lobbies"]
+
 DEFAULT_ML_GAME_STATE = {
     "gameStarted": False,
     "mode": "anon_equal",
@@ -57,9 +61,258 @@ DEFAULT_ML_GAME_STATE = {
     "lobbyMembers": [],
 }
 
+DEFAULT_GW_LOBBY = {
+    "room_code": "#GW-777",
+    "mode": "solo",
+    "concept_id": 1,
+    "started": False,
+    "players": [
+        {"name": "Sen (Kaptan)", "team": "Kırmızı", "score": 2500, "ready": True},
+        {"name": "AslanBey", "team": "Zümrüt", "score": 2150, "ready": True},
+        {"name": "GeceKraliçesi", "team": "Kırmızı", "score": 1980, "ready": True},
+        {"name": "RünAvcısı", "team": "Zümrüt", "score": 1840, "ready": True},
+        {"name": "AltınKurt", "team": "Kırmızı", "score": 1720, "ready": True},
+    ],
+}
+
 
 def _now_str() -> str:
     return datetime.datetime.now().strftime("%d.%m.%Y %H:%M:%S")
+
+
+# --- GOLDENWORDS HOT (20 KONSEPT + SONSUZ LEVEL + KASA + YT MP3) ---
+def ensure_gw_initialized():
+    try:
+        gw_profiles_col.create_index("user_id", unique=True)
+        gw_music_col.create_index("track_id", unique=True)
+        if not gw_lobbies_col.find_one({"_id": "main_lobby"}):
+            gw_lobbies_col.insert_one({
+                "_id": "main_lobby",
+                **DEFAULT_GW_LOBBY,
+                "updated_at": _now_str(),
+            })
+    except Exception:
+        pass
+
+
+def get_gw_player_state(user_id: str, concept_id: int = 1) -> dict:
+    ensure_gw_initialized()
+    uid = str(user_id or "guest_1").strip() or "guest_1"
+    cid = max(1, min(20, int(concept_id or 1)))
+    try:
+        doc = gw_profiles_col.find_one({"user_id": uid}, {"_id": 0})
+        if not doc:
+            levels_map = {str(i): 1 for i in range(1, 21)}
+            doc = {
+                "user_id": uid,
+                "balance": 2500,
+                "total_won": 0,
+                "solved_count": 0,
+                "best_streak": 0,
+                "current_streak": 0,
+                "concept_id": cid,
+                "levels": levels_map,
+                "updated_at": _now_str(),
+            }
+            gw_profiles_col.update_one({"user_id": uid}, {"$set": doc}, upsert=True)
+        levels_map = doc.get("levels") if isinstance(doc.get("levels"), dict) else {}
+        for i in range(1, 21):
+            levels_map[str(i)] = max(1, int(levels_map.get(str(i), 1) or 1))
+        return {
+            "user_id": uid,
+            "balance": max(0, int(doc.get("balance", 2500) or 0)),
+            "total_won": max(0, int(doc.get("total_won", 0) or 0)),
+            "solved_count": max(0, int(doc.get("solved_count", 0) or 0)),
+            "best_streak": max(0, int(doc.get("best_streak", 0) or 0)),
+            "current_streak": max(0, int(doc.get("current_streak", 0) or 0)),
+            "concept_id": cid,
+            "levels": levels_map,
+        }
+    except Exception:
+        return {
+            "user_id": uid,
+            "balance": 2500,
+            "total_won": 0,
+            "solved_count": 0,
+            "best_streak": 0,
+            "current_streak": 0,
+            "concept_id": cid,
+            "levels": {str(i): 1 for i in range(1, 21)},
+        }
+
+
+def save_gw_round_result(user_id: str, payload: dict) -> dict:
+    uid = str(user_id).strip()
+    cid = max(1, min(20, int(payload.get("concept_id", 1) or 1)))
+    st = get_gw_player_state(uid, cid)
+    levels_map = st["levels"]
+
+    req_level = payload.get("level")
+    if req_level is not None and int(req_level) >= 1:
+        levels_map[str(cid)] = max(1, int(req_level))
+    elif payload.get("won"):
+        levels_map[str(cid)] = int(levels_map.get(str(cid), 1)) + 1
+
+    new_balance = max(0, int(payload.get("balance", st["balance"]) or 0))
+    gain = max(0, int(payload.get("gain", 0) or 0))
+    won = bool(payload.get("won", False))
+
+    cur_streak = (st["current_streak"] + 1) if won else 0
+    best_streak = max(st["best_streak"], cur_streak)
+    solved_count = st["solved_count"] + (1 if won else 0)
+    total_won = st["total_won"] + gain
+
+    updated = {
+        "user_id": uid,
+        "balance": new_balance,
+        "total_won": total_won,
+        "solved_count": solved_count,
+        "best_streak": best_streak,
+        "current_streak": cur_streak,
+        "concept_id": cid,
+        "levels": levels_map,
+        "updated_at": _now_str(),
+    }
+    try:
+        gw_profiles_col.update_one({"user_id": uid}, {"$set": updated}, upsert=True)
+    except Exception:
+        pass
+    return {"success": True, "state": updated}
+
+
+def cashout_gw_pot(user_id: str, payload: dict) -> dict:
+    uid = str(user_id).strip()
+    cid = max(1, min(20, int(payload.get("concept_id", 1) or 1)))
+    st = get_gw_player_state(uid, cid)
+    cash_amount = max(0, int(payload.get("amount", 0) or 0))
+    new_balance = st["balance"] + cash_amount
+    new_total_won = st["total_won"] + cash_amount
+
+    try:
+        gw_profiles_col.update_one(
+            {"user_id": uid},
+            {"$set": {
+                "balance": new_balance,
+                "total_won": new_total_won,
+                "concept_id": cid,
+                "updated_at": _now_str(),
+            }},
+            upsert=True,
+        )
+    except Exception:
+        pass
+    return {
+        "success": True,
+        "balance": new_balance,
+        "total_won": new_total_won,
+        "cashed_out": cash_amount,
+    }
+
+
+def get_gw_leaderboard(limit: int = 15) -> list:
+    try:
+        lim = max(1, min(50, int(limit or 15)))
+        rows = list(gw_profiles_col.find({}, {"_id": 0, "levels": 0}).sort("balance", -1).limit(lim))
+        return rows
+    except Exception:
+        return []
+
+
+def sync_gw_lobby(payload: dict) -> dict:
+    ensure_gw_initialized()
+    allowed = {"room_code", "mode", "concept_id", "started", "players"}
+    clean = {k: v for k, v in (payload or {}).items() if k in allowed}
+    if "players" in clean and not isinstance(clean["players"], list):
+        clean.pop("players")
+    clean["updated_at"] = _now_str()
+    try:
+        gw_lobbies_col.update_one({"_id": "main_lobby"}, {"$set": clean}, upsert=True)
+        doc = gw_lobbies_col.find_one({"_id": "main_lobby"}, {"_id": 0}) or {}
+        return {**DEFAULT_GW_LOBBY, **doc}
+    except Exception:
+        return {**DEFAULT_GW_LOBBY, **clean}
+
+
+def get_gw_music_playlist() -> dict:
+    try:
+        tracks = list(gw_music_col.find({}, {"_id": 0, "audio_bytes": 0}).sort("_id", -1))
+        active = next((t for t in tracks if bool(t.get("active"))), tracks[0] if tracks else None)
+        return {
+            "tracks": tracks,
+            "active_track": active,
+            "active_url": (active or {}).get("audio_url", ""),
+            "active_title": (active or {}).get("title", ""),
+        }
+    except Exception:
+        return {"tracks": [], "active_track": None, "active_url": "", "active_title": ""}
+
+
+def manage_gw_music(
+    action: str = "upload",
+    track_id: str = "",
+    title: str = "",
+    audio_url: str = "",
+    stored_filename: str = "",
+    audio_bytes: Optional[bytes] = None,
+    actor_id: int = 0,
+) -> dict:
+    ensure_gw_initialized()
+    act = (action or "upload").strip().lower()
+    try:
+        if act == "upload" and audio_url and stored_filename:
+            tid = track_id or f"gw_trk_{int(datetime.datetime.now().timestamp() * 1000)}"
+            gw_music_col.update_many({}, {"$set": {"active": False}})
+            doc = {
+                "track_id": tid,
+                "title": (title or stored_filename).strip()[:100],
+                "audio_url": audio_url.strip(),
+                "audio_filename": stored_filename.strip(),
+                "active": True,
+                "uploaded_by": int(actor_id or 0),
+                "updated_at": _now_str(),
+            }
+            db_doc = {**doc}
+            if audio_bytes:
+                db_doc["audio_bytes"] = Binary(audio_bytes)
+            gw_music_col.update_one({"track_id": tid}, {"$set": db_doc}, upsert=True)
+            playlist = get_gw_music_playlist()
+            return {"success": True, "track": doc, **playlist}
+
+        if act == "select" and track_id:
+            target = gw_music_col.find_one({"track_id": track_id})
+            if not target:
+                return {"success": False, "error": "Parça bulunamadı."}
+            gw_music_col.update_many({}, {"$set": {"active": False}})
+            gw_music_col.update_one({"track_id": track_id}, {"$set": {"active": True, "updated_at": _now_str()}})
+            playlist = get_gw_music_playlist()
+            return {"success": True, **playlist}
+
+        if act == "delete" and track_id:
+            target = gw_music_col.find_one({"track_id": track_id})
+            removed_fname = (target or {}).get("audio_filename", "")
+            was_active = bool((target or {}).get("active"))
+            gw_music_col.delete_one({"track_id": track_id})
+            if was_active:
+                first_left = gw_music_col.find_one({})
+                if first_left:
+                    gw_music_col.update_one({"_id": first_left["_id"]}, {"$set": {"active": True}})
+            playlist = get_gw_music_playlist()
+            return {"success": True, "removed_filename": removed_fname, **playlist}
+
+        playlist = get_gw_music_playlist()
+        return {"success": True, **playlist}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+def get_gw_audio_record(filename: str) -> Optional[dict]:
+    clean_file = (filename or "").strip()
+    if not clean_file:
+        return None
+    try:
+        return gw_music_col.find_one({"audio_filename": clean_file, "audio_bytes": {"$exists": True}})
+    except Exception:
+        return None
 
 
 def ensure_ml_initialized():
@@ -1174,6 +1427,7 @@ def init_db():
         gv_audio_col.create_index([("season", 1), ("week", 1), ("entry_id", 1)])
         ml_profiles_col.create_index("user_id", unique=True)
         ensure_ml_initialized()
+        ensure_gw_initialized()
         ensure_season_initialized(get_active_season_number())
         seed_default_events()
     except Exception:
