@@ -148,6 +148,7 @@
         .app-icon-box.gv-studio-icon { background: linear-gradient(145deg, #69091c, #29030a); border-color: #ffd166; box-shadow: 0 0 14px rgba(255, 209, 102, 0.28); }
         .app-icon-box.ml-yt-icon { background: linear-gradient(145deg, #2a1047, #120621); border-color: #c084fc; box-shadow: 0 0 14px rgba(192, 132, 252, 0.25); }
         .app-icon-box.gw-yt-icon { background: linear-gradient(145deg, #064e3b, #4c0519); border-color: #ff6b2b; box-shadow: 0 0 14px rgba(255, 107, 43, 0.32); }
+        .app-icon-box.gw-hot-play-icon { background: linear-gradient(145deg, #7c1406, #063b2a); border-color: #ff9f1c; box-shadow: 0 0 16px rgba(255, 115, 29, 0.48); }
 
         .empty-plus-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; pointer-events: none; }
         .empty-plus-box {
@@ -625,6 +626,10 @@
             if (staffSoundOn) playStaffSfx('tap');
         }
 
+        function openGoldenWordsHot() {
+            window.location.href = './goldenwords_hot.html';
+        }
+
         function openMiniLegendsYt() {
             if (!isFounder && !canGvStudio) {
                 alert("⛔ Mini Legends YT Paneline erişim yetkiniz yok!");
@@ -643,6 +648,7 @@
         }
 
         const STAFF_APPS = [
+            { id: 'gw_hot', icon: '🎰', label: 'GOLDENWORDS HOT', special: true, boxClass: 'gw-hot-play-icon', action: () => openGoldenWordsHot() },
             { id: 'gv', icon: '👑', label: 'GOLDENVISION', special: true, boxClass: 'gv-studio-icon', action: () => openGvStudio() },
             { id: 'ml_yt', icon: '⚔️', label: 'Mini Legends YT', boxClass: 'ml-yt-icon', action: () => openMiniLegendsYt() },
             { id: 'gw_yt', icon: '🔥', label: 'GoldenWords YT', boxClass: 'gw-yt-icon', action: () => openGoldenWordsYt() },
