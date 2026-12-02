@@ -49,9 +49,11 @@ PUBLIC_DIR = os.path.join(BASE_DIR, "public")
 HEROES_DIR = os.path.join(PUBLIC_DIR, "heroes")
 SCENES_DIR = os.path.join(PUBLIC_DIR, "scenes")
 GV_AUDIO_DIR = (os.environ.get("GV_AUDIO_DIR") or "/tmp/gv_audio").strip()
+GW_AUDIO_DIR = (os.environ.get("GW_AUDIO_DIR") or "/tmp/gw_audio").strip()
 
 tg_application = None
 _ml_state_lock = asyncio.Lock()
+_gw_state_lock = asyncio.Lock()
 
 
 def log_event(level: str, message: str):
@@ -79,15 +81,32 @@ def _resolve_audio_file_path(filename: str) -> Optional[str]:
     safe_name = _safe_audio_filename(filename)
     candidate_dirs = [
         GV_AUDIO_DIR,
+        GW_AUDIO_DIR,
         os.path.join(BASE_DIR, "public", "gv_audio"),
+        os.path.join(BASE_DIR, "public", "gw_audio"),
         os.path.join("public", "gv_audio"),
         "/tmp/gv_audio",
+        "/tmp/gw_audio",
     ]
     for d in candidate_dirs:
         base_abs = os.path.abspath(d)
         full_path = os.path.abspath(os.path.join(base_abs, safe_name))
         if full_path.startswith(base_abs) and os.path.isfile(full_path):
             return full_path
+
+    if hasattr(database, "get_gw_audio_record"):
+        try:
+            gw_rec = database.get_gw_audio_record(safe_name)
+            raw_gw = gw_rec.get("audio_bytes") if gw_rec else None
+            if raw_gw:
+                os.makedirs(GW_AUDIO_DIR, exist_ok=True)
+                restore_path = os.path.abspath(os.path.join(os.path.abspath(GW_AUDIO_DIR), safe_name))
+                if restore_path.startswith(os.path.abspath(GW_AUDIO_DIR)):
+                    with open(restore_path, "wb") as rf:
+                        rf.write(bytes(raw_gw))
+                    return restore_path
+        except Exception as e:
+            logger.error(f"GoldenWords MP3 MongoDB geri yükleme hatası ({safe_name}): {e}")
 
     if hasattr(database, "get_gv_audio_record"):
         try:
@@ -162,9 +181,13 @@ async def lifespan(app: FastAPI):
     if not EDGE_TTS_AVAILABLE:
         logger.warning("edge_tts yüklü değil; /api/ml/tts aktif olmayacak.")
     os.makedirs(GV_AUDIO_DIR, exist_ok=True)
+    os.makedirs(GW_AUDIO_DIR, exist_ok=True)
     await asyncio.to_thread(database.init_db)
     async with _ml_state_lock:
         await asyncio.to_thread(database.ensure_ml_initialized)
+    if hasattr(database, "ensure_gw_initialized"):
+        async with _gw_state_lock:
+            await asyncio.to_thread(database.ensure_gw_initialized)
 
     if BOT_TOKEN:
         tg_application = (
@@ -274,6 +297,208 @@ async def api_verify_admin(request: Request):
         "is_founder": bool(is_f),
         "can_gv_studio": bool(is_f or can_gv),
     }
+
+
+# --- GOLDENWORDS HOT (CASINO WORD + INFINITE LEVELS + YT PANEL MP3) ---
+@app.get("/api/wordcasino/music")
+async def api_gw_get_music():
+    try:
+        if hasattr(database, "get_gw_music_playlist"):
+            payload = await asyncio.to_thread(database.get_gw_music_playlist)
+            return JSONResponse({"success": True, **payload})
+        return JSONResponse({"success": True, "tracks": [], "active_url": "", "active_title": ""})
+    except Exception as e:
+        logger.error(f"GoldenWords müzik listesi hatası: {e}")
+        return JSONResponse({"success": False, "error": str(e)}, status_code=500)
+
+
+@app.post("/api/wordcasino/studio/music")
+async def api_gw_studio_music(request: Request):
+    content_type = (request.headers.get("content-type") or "").lower()
+    uid = 0
+    action = "upload"
+    title = ""
+    track_id = ""
+    raw_bytes = b""
+    upload_filename = ""
+
+    try:
+        if "application/json" in content_type:
+            data = await request.json()
+            uid = int(data.get("user_id", 0) or 0)
+            action = str(data.get("action", "select") or "select").strip().lower()
+            title = str(data.get("title", "") or "").strip()
+            track_id = str(data.get("track_id", "") or "").strip()
+        else:
+            form = await request.form()
+            uid = int(str(form.get("user_id", "0") or "0").strip() or 0)
+            action = str(form.get("action", "upload") or "upload").strip().lower()
+            title = str(form.get("title", "") or "").strip()
+            track_id = str(form.get("track_id", "") or "").strip()
+            mp3_item = form.get("mp3_file")
+            if mp3_item is not None and getattr(mp3_item, "filename", ""):
+                upload_filename = mp3_item.filename
+                raw_bytes = await mp3_item.read()
+    except Exception as e:
+        logger.error(f"GoldenWords müzik isteği okunamadı: {e}")
+        return {"success": False, "error": "Müzik verisi okunurken hata oluştu."}
+
+    can_access = await asyncio.to_thread(database.can_access_gv_studio, uid, FOUNDER_ID)
+    if not can_access:
+        return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
+
+    max_bytes = 20 * 1024 * 1024
+    if raw_bytes and len(raw_bytes) > max_bytes:
+        return {"success": False, "error": "MP3 dosyası 20 MB sınırını aşıyor."}
+
+    audio_url = ""
+    stored_filename = ""
+
+    if raw_bytes and upload_filename:
+        try:
+            os.makedirs(GW_AUDIO_DIR, exist_ok=True)
+            ts_prefix = int(datetime.now().timestamp() * 1000)
+            clean_orig = _safe_audio_filename(upload_filename)
+            stored_filename = f"gw_{ts_prefix}_{clean_orig}"
+            save_path = os.path.join(GW_AUDIO_DIR, stored_filename)
+            with open(save_path, "wb") as out_f:
+                out_f.write(raw_bytes)
+            audio_url = f"/api/wordcasino/audio/{stored_filename}"
+            if not title:
+                title = os.path.splitext(upload_filename)[0]
+        except Exception as e:
+            logger.error(f"GoldenWords MP3 diske yazılamadı: {e}")
+            return {"success": False, "error": "MP3 dosyası sunucuya kaydedilemedi."}
+
+    if not hasattr(database, "manage_gw_music"):
+        return {"success": False, "error": "Veritabanı müzik fonksiyonu hazır değil."}
+
+    async with _gw_state_lock:
+        res = await asyncio.to_thread(
+            database.manage_gw_music,
+            action=action,
+            track_id=track_id,
+            title=title,
+            audio_url=audio_url,
+            stored_filename=stored_filename,
+            audio_bytes=raw_bytes if raw_bytes else None,
+            actor_id=uid,
+        )
+
+    if action == "delete" and res.get("removed_filename"):
+        safe_n = _safe_audio_filename(res["removed_filename"])
+        for d in [GW_AUDIO_DIR, os.path.join(BASE_DIR, "public", "gw_audio"), "/tmp/gw_audio"]:
+            cand = os.path.abspath(os.path.join(os.path.abspath(d), safe_n))
+            if cand.startswith(os.path.abspath(d)) and os.path.isfile(cand):
+                try:
+                    os.remove(cand)
+                except Exception:
+                    pass
+
+    asyncio.create_task(
+        asyncio.to_thread(database.log_action, 0, "GW_MUSIC", uid, "GameStaff", f"GoldenWords müzik aksiyonu: {action} ({title or track_id})")
+    )
+    return res
+
+
+@app.get("/api/wordcasino/audio/{filename}")
+async def api_gw_audio_stream(filename: str, request: Request):
+    safe_name = _safe_audio_filename(filename)
+    full_path = await asyncio.to_thread(_resolve_audio_file_path, safe_name)
+    if not full_path:
+        return Response(status_code=404)
+
+    file_size = os.path.getsize(full_path)
+    range_header = request.headers.get("range")
+    headers = {"Accept-Ranges": "bytes", "Cache-Control": "no-cache"}
+
+    if range_header and range_header.startswith("bytes="):
+        try:
+            range_spec = range_header.replace("bytes=", "", 1).split(",")[0].strip()
+            start_str, end_str = range_spec.split("-", 1)
+            start = int(start_str) if start_str else 0
+            end = int(end_str) if end_str else file_size - 1
+            start = max(0, min(start, file_size - 1))
+            end = max(start, min(end, file_size - 1))
+            length = end - start + 1
+            with open(full_path, "rb") as f:
+                f.seek(start)
+                chunk = f.read(length)
+            headers["Content-Range"] = f"bytes {start}-{end}/{file_size}"
+            headers["Content-Length"] = str(len(chunk))
+            return Response(content=chunk, status_code=206, media_type="audio/mpeg", headers=headers)
+        except Exception:
+            pass
+
+    return FileResponse(full_path, media_type="audio/mpeg", filename=safe_name, headers=headers)
+
+
+@app.get("/api/wordcasino/state")
+async def api_gw_get_state(user_id: str = "guest_1", concept_id: int = 1):
+    try:
+        if hasattr(database, "get_gw_player_state"):
+            async with _gw_state_lock:
+                state = await asyncio.to_thread(database.get_gw_player_state, str(user_id), int(concept_id))
+            return JSONResponse({"success": True, "state": state})
+        return JSONResponse({"success": True, "state": {}})
+    except Exception as e:
+        return JSONResponse({"success": False, "error": str(e)}, status_code=500)
+
+
+@app.post("/api/wordcasino/round")
+async def api_gw_save_round(request: Request):
+    try:
+        data = await request.json()
+        uid = str(data.get("user_id", "") or "").strip()
+        if not uid:
+            return {"success": False, "error": "Kullanıcı kimliği eksik."}
+        if hasattr(database, "save_gw_round_result"):
+            async with _gw_state_lock:
+                res = await asyncio.to_thread(database.save_gw_round_result, uid, data)
+            return res
+        return {"success": True}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@app.post("/api/wordcasino/cashout")
+async def api_gw_cashout(request: Request):
+    try:
+        data = await request.json()
+        uid = str(data.get("user_id", "") or "").strip()
+        if not uid:
+            return {"success": False, "error": "Kullanıcı kimliği eksik."}
+        if hasattr(database, "cashout_gw_pot"):
+            async with _gw_state_lock:
+                res = await asyncio.to_thread(database.cashout_gw_pot, uid, data)
+            return res
+        return {"success": True}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+
+
+@app.get("/api/wordcasino/leaderboard")
+async def api_gw_leaderboard(limit: int = 15):
+    try:
+        if hasattr(database, "get_gw_leaderboard"):
+            rows = await asyncio.to_thread(database.get_gw_leaderboard, int(limit))
+            return JSONResponse({"success": True, "leaderboard": rows})
+        return JSONResponse({"success": True, "leaderboard": []})
+    except Exception as e:
+        return JSONResponse({"success": False, "error": str(e)}, status_code=500)
+
+
+@app.post("/api/wordcasino/lobby/sync")
+async def api_gw_lobby_sync(request: Request):
+    try:
+        data = await request.json()
+        if hasattr(database, "sync_gw_lobby"):
+            async with _gw_state_lock:
+                state = await asyncio.to_thread(database.sync_gw_lobby, data)
+            return JSONResponse({"success": True, "lobby": state})
+        return JSONResponse({"success": True})
+    except Exception as e:
+        return JSONResponse({"success": False, "error": str(e)}, status_code=500)
 
 
 # --- MINI LEGENDS EDGE-TTS ---
@@ -1041,6 +1266,11 @@ async def handle_mini_legends_html():
 @app.api_route("/yt_panel.html", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def handle_yt_panel_html():
     return _serve_html("yt_panel.html")
+
+
+@app.api_route("/goldenwords_hot.html", methods=["GET", "HEAD"], response_class=HTMLResponse)
+async def handle_goldenwords_hot_html():
+    return _serve_html("goldenwords_hot.html")
 
 
 if __name__ == "__main__":
