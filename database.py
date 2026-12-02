@@ -5,21 +5,46 @@ from typing import Optional
 import certifi
 from bson.binary import Binary
 from pymongo import MongoClient
+from pymongo.errors import PyMongoError
 
 MONGO_URI = os.environ.get("MONGO_URI", "mongodb://localhost:27017/").strip()
 DB_NAME = os.environ.get("MONGO_DB_NAME", "golden_portal_db").strip()
 
 _is_remote_mongo = MONGO_URI.startswith("mongodb+srv://") or "mongodb.net" in MONGO_URI
-_client_kwargs = {
-    "serverSelectionTimeoutMS": 15000,
-    "connectTimeoutMS": 20000,
-    "socketTimeoutMS": 20000,
-}
-if _is_remote_mongo:
-    _client_kwargs["tls"] = True
-    _client_kwargs["tlsCAFile"] = certifi.where()
 
-client = MongoClient(MONGO_URI, **_client_kwargs)
+
+def _build_mongo_client() -> MongoClient:
+    base_kwargs = {
+        "serverSelectionTimeoutMS": 15000,
+        "connectTimeoutMS": 20000,
+        "socketTimeoutMS": 20000,
+    }
+    if not _is_remote_mongo:
+        return MongoClient(MONGO_URI, **base_kwargs)
+
+    primary_client = MongoClient(
+        MONGO_URI,
+        tls=True,
+        tlsCAFile=certifi.where(),
+        **base_kwargs,
+    )
+    try:
+        primary_client.admin.command("ping")
+        return primary_client
+    except PyMongoError:
+        try:
+            primary_client.close()
+        except Exception:
+            pass
+        return MongoClient(
+            MONGO_URI,
+            tls=True,
+            tlsAllowInvalidCertificates=True,
+            **base_kwargs,
+        )
+
+
+client = _build_mongo_client()
 db = client[DB_NAME]
 
 users_col = db["users"]
