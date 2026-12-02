@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GAMESTAFF YT | GoldenVision & Mini Legends Yönetimi</title>
+    <title>GAMESTAFF YT | GoldenVision &amp; Mini Legends Yönetimi</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
@@ -289,7 +289,7 @@
         .staff-card-name { font-size: 9.5px; font-weight: 900; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .staff-card-sub { font-size: 7.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .status-pill-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 7.5px; font-weight: 800; }
-        .status-chip { padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(212,175,55,0.4); background: rgba(24,17,5,0.9); }
+        .status-chip { padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(212,175,55,0.4); background: rgba(24,17,5,0.9); font-size: 7.5px; font-weight: 800; }
         .status-chip.on { color: var(--success); border-color: rgba(46,213,115,0.55); }
         .status-chip.off { color: var(--danger); border-color: rgba(255,71,87,0.55); }
         .host-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -1161,27 +1161,41 @@
         }
 
         async function loadStudioHostsAndBans() {
-            await hydrateUsersDirectory(false);
-            const res = await fetch('/api/goldenvision/studio/hosts', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user_id: user.id, sub: 'list' })
-            });
-            const d = await res.json();
-            if (!d.success) return;
-
-            (d.hosts || []).forEach(h => rememberUserInfo(h.user_id, h.username, h.full_name));
-            const cardsHtml = renderHostCardsHTML(d.hosts || []);
             const stHostsEl = document.getElementById('stHostsList');
             const staffListEl = document.getElementById('staffListContainer');
-            if (stHostsEl) stHostsEl.innerHTML = cardsHtml;
-            if (staffListEl) staffListEl.innerHTML = cardsHtml;
+            if (stHostsEl) stHostsEl.innerHTML = `<div class="log-item" style="cursor:default;">⏳ Yetkili listesi yükleniyor...</div>`;
+            if (staffListEl) staffListEl.innerHTML = `<div class="log-item" style="cursor:default;">⏳ Yetkili listesi yükleniyor...</div>`;
 
-            const stBansEl = document.getElementById('stBansList');
-            if (stBansEl) {
-                stBansEl.innerHTML = (d.bans || []).map(b => {
-                    const info = formatHostDisplay(b);
-                    return `<div>⛔ ${info.title} (ID: ${info.uid}): ${b.reason}</div>`;
-                }).join('') || '<div>Aktif ceza yok.</div>';
+            await hydrateUsersDirectory(false);
+            try {
+                const res = await fetch('/api/goldenvision/studio/hosts', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, sub: 'list' })
+                });
+                const d = await res.json();
+                if (!d.success) {
+                    const errHtml = `<div class="log-item" style="cursor:default; color:#ff4757;">⚠️ ${d.error || 'Yetkili listesi alınamadı (FOUNDER_ID kontrol edin).'}</div>`;
+                    if (stHostsEl) stHostsEl.innerHTML = errHtml;
+                    if (staffListEl) staffListEl.innerHTML = errHtml;
+                    return;
+                }
+
+                (d.hosts || []).forEach(h => rememberUserInfo(h.user_id, h.username, h.full_name));
+                const cardsHtml = renderHostCardsHTML(d.hosts || []);
+                if (stHostsEl) stHostsEl.innerHTML = cardsHtml;
+                if (staffListEl) staffListEl.innerHTML = cardsHtml;
+
+                const stBansEl = document.getElementById('stBansList');
+                if (stBansEl) {
+                    stBansEl.innerHTML = (d.bans || []).map(b => {
+                        const info = formatHostDisplay(b);
+                        return `<div>⛔ ${info.title} (ID: ${info.uid}): ${b.reason}</div>`;
+                    }).join('') || '<div>Aktif ceza yok.</div>';
+                }
+            } catch (err) {
+                const netErr = `<div class="log-item" style="cursor:default; color:#ff4757;">⚠️ Bağlantı hatası: Liste yüklenemedi.</div>`;
+                if (stHostsEl) stHostsEl.innerHTML = netErr;
+                if (staffListEl) staffListEl.innerHTML = netErr;
             }
         }
 
