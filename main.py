@@ -40,6 +40,7 @@ logger = logging.getLogger(__name__)
 
 BOT_TOKEN = (os.environ.get("BOT_TOKEN") or (config and getattr(config, "BOT_TOKEN", None)) or "").strip()
 FOUNDER_ID = (os.environ.get("FOUNDER_ID") or (config and getattr(config, "FOUNDER_ID", None)) or "8245373459").strip()
+WEBHOOK_PATH = "/telegram/webhook"
 
 VOICE_FEMALE = "tr-TR-EmelNeural"
 VOICE_MALE = "tr-TR-AhmetNeural"
@@ -54,6 +55,14 @@ GW_AUDIO_DIR = (os.environ.get("GW_AUDIO_DIR") or "/tmp/gw_audio").strip()
 tg_application = None
 _ml_state_lock = asyncio.Lock()
 _gw_state_lock = asyncio.Lock()
+
+
+def _get_base_url() -> str:
+    base_url = (os.environ.get("WEBAPP_URL") or (config and getattr(config, "WEBAPP_URL", "")) or "").rstrip("/")
+    if not base_url:
+        host_env = (os.environ.get("RENDER_EXTERNAL_HOSTNAME") or "").strip()
+        base_url = f"https://{host_env}" if host_env else "https://goldengame.onrender.com"
+    return base_url
 
 
 def log_event(level: str, message: str):
@@ -126,7 +135,7 @@ def _resolve_audio_file_path(filename: str) -> Optional[str]:
 
 async def global_error_handler(update: object, context: ContextTypes.DEFAULT_TYPE) -> None:
     if isinstance(context.error, Conflict):
-        logger.warning("Telegram getUpdates çakışması algılandı (başka bir örnek aktif olabilir).")
+        logger.warning("Telegram çakışması algılandı.")
         return
     logger.error(f"Telegram Bot Hatası: {context.error}")
 
@@ -146,10 +155,7 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "• Üye Girişi: Üye ekranı, GoldenVision ve Mini Legends\n"
         "• YT Girişi: GameStaff yönetim masası ve yayın kontrolü"
     )
-    base_url = (os.environ.get("WEBAPP_URL") or (config and getattr(config, "WEBAPP_URL", "")) or "").rstrip("/")
-    if not base_url:
-        host_env = (os.environ.get("RENDER_EXTERNAL_HOSTNAME") or "").strip()
-        base_url = f"https://{host_env}" if host_env else "https://goldengame.onrender.com"
+    base_url = _get_base_url()
 
     keyboard = [
         [InlineKeyboardButton(text="🎟️ Üye Girişi", web_app=WebAppInfo(url=f"{base_url}/member"))],
@@ -203,7 +209,6 @@ async def lifespan(app: FastAPI):
             ApplicationBuilder()
             .token(BOT_TOKEN)
             .request(HTTPXRequest(connect_timeout=20.0, read_timeout=20.0))
-            .get_updates_request(HTTPXRequest(connect_timeout=20.0, read_timeout=20.0))
             .build()
         )
         tg_application.add_error_handler(global_error_handler)
@@ -214,26 +219,18 @@ async def lifespan(app: FastAPI):
         tg_application.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, master_message_router))
 
         await tg_application.initialize()
+        webhook_url = f"{_get_base_url()}{WEBHOOK_PATH}"
         try:
-            await tg_application.bot.delete_webhook(drop_pending_updates=True)
-        except Exception:
-            pass
+            await tg_application.bot.set_webhook(url=webhook_url, drop_pending_updates=True)
+            log_event("SYS", f"Telegram Webhook ayarlandı: {webhook_url}")
+        except Exception as e:
+            logger.error(f"Telegram set_webhook hatası: {e}")
         await tg_application.start()
-        await tg_application.updater.start_polling(
-            poll_interval=1.0,
-            timeout=10,
-            drop_pending_updates=True,
-        )
-        log_event("SYS", "Portal Bot ve FastAPI aktif!")
+        log_event("SYS", "Portal Bot (Webhook) ve FastAPI aktif!")
 
     yield
 
     if tg_application:
-        try:
-            if tg_application.updater and tg_application.updater.running:
-                await tg_application.updater.stop()
-        except Exception:
-            pass
         try:
             if tg_application.running:
                 await tg_application.stop()
@@ -253,6 +250,21 @@ if os.path.isdir(PUBLIC_DIR):
 
 if os.path.isdir(SCENES_DIR):
     app.mount("/scenes", StaticFiles(directory=SCENES_DIR), name="scenes")
+
+
+@app.post(WEBHOOK_PATH)
+async def telegram_webhook(request: Request):
+    if not tg_application:
+        return Response(status_code=503)
+    try:
+        payload = await request.json()
+        update = Update.de_json(payload, tg_application.bot)
+        if update is not None:
+            await tg_application.process_update(update)
+        return Response(status_code=200)
+    except Exception as e:
+        logger.error(f"Webhook işleme hatası: {e}")
+        return Response(status_code=200)
 
 
 @app.get("/favicon.ico")
