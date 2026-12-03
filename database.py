@@ -1,19 +1,22 @@
 import datetime
 import os
+import threading
 from typing import Optional
 
 import certifi
 from bson.binary import Binary
 from pymongo import MongoClient
-from pymongo.errors import PyMongoError
 
 MONGO_URI = os.environ.get("MONGO_URI", "mongodb://localhost:27017/").strip()
 DB_NAME = os.environ.get("MONGO_DB_NAME", "golden_portal_db").strip()
 
 _is_remote_mongo = MONGO_URI.startswith("mongodb+srv://") or "mongodb.net" in MONGO_URI
 
+_client_lock = threading.Lock()
+_cached_client: Optional[MongoClient] = None
 
-def _build_mongo_client() -> MongoClient:
+
+def _create_mongo_client() -> MongoClient:
     base_kwargs = {
         "serverSelectionTimeoutMS": 15000,
         "connectTimeoutMS": 20000,
@@ -22,53 +25,72 @@ def _build_mongo_client() -> MongoClient:
     if not _is_remote_mongo:
         return MongoClient(MONGO_URI, **base_kwargs)
 
-    primary_client = MongoClient(
+    return MongoClient(
         MONGO_URI,
         tls=True,
         tlsCAFile=certifi.where(),
         **base_kwargs,
     )
-    try:
-        primary_client.admin.command("ping")
-        return primary_client
-    except PyMongoError:
-        try:
-            primary_client.close()
-        except Exception:
-            pass
-        return MongoClient(
-            MONGO_URI,
-            tls=True,
-            tlsAllowInvalidCertificates=True,
-            **base_kwargs,
-        )
 
 
-client = _build_mongo_client()
-db = client[DB_NAME]
+def get_mongo_client(force_reconnect: bool = False) -> MongoClient:
+    global _cached_client
+    with _client_lock:
+        if force_reconnect and _cached_client is not None:
+            try:
+                _cached_client.close()
+            except Exception:
+                pass
+            _cached_client = None
+        if _cached_client is None:
+            _cached_client = _create_mongo_client()
+        return _cached_client
 
-users_col = db["users"]
-logs_col = db["logs"]
-events_col = db["events"]
-event_votes_col = db["event_votes"]
 
-gv_state_col = db["goldenvision_state"]
-gv_weeks_col = db["goldenvision_weeks"]
-gv_entries_col = db["goldenvision_entries"]
-gv_pending_col = db["goldenvision_pending_entries"]
-gv_notifications_col = db["goldenvision_notifications"]
-gv_ballots_col = db["goldenvision_ballots"]
-gv_comments_col = db["goldenvision_comments"]
-gv_bans_col = db["goldenvision_bans"]
-gv_hosts_col = db["goldenvision_hosts"]
-gv_audio_col = db["goldenvision_audio"]
+class _DatabaseProxy:
+    def __getitem__(self, name: str):
+        return get_mongo_client()[DB_NAME][name]
 
-ml_state_col = db["mini_legends_state"]
-ml_profiles_col = db["mini_legends_profiles"]
+    def __getattr__(self, name: str):
+        return getattr(get_mongo_client()[DB_NAME], name)
 
-gw_profiles_col = db["goldenwords_profiles"]
-gw_music_col = db["goldenwords_music"]
-gw_lobbies_col = db["goldenwords_lobbies"]
+
+class _CollectionProxy:
+    def __init__(self, col_name: str):
+        self._col_name = col_name
+
+    def _col(self):
+        return get_mongo_client()[DB_NAME][self._col_name]
+
+    def __getattr__(self, name: str):
+        return getattr(self._col(), name)
+
+
+client = get_mongo_client()
+db = _DatabaseProxy()
+
+users_col = _CollectionProxy("users")
+logs_col = _CollectionProxy("logs")
+events_col = _CollectionProxy("events")
+event_votes_col = _CollectionProxy("event_votes")
+
+gv_state_col = _CollectionProxy("goldenvision_state")
+gv_weeks_col = _CollectionProxy("goldenvision_weeks")
+gv_entries_col = _CollectionProxy("goldenvision_entries")
+gv_pending_col = _CollectionProxy("goldenvision_pending_entries")
+gv_notifications_col = _CollectionProxy("goldenvision_notifications")
+gv_ballots_col = _CollectionProxy("goldenvision_ballots")
+gv_comments_col = _CollectionProxy("goldenvision_comments")
+gv_bans_col = _CollectionProxy("goldenvision_bans")
+gv_hosts_col = _CollectionProxy("goldenvision_hosts")
+gv_audio_col = _CollectionProxy("goldenvision_audio")
+
+ml_state_col = _CollectionProxy("mini_legends_state")
+ml_profiles_col = _CollectionProxy("mini_legends_profiles")
+
+gw_profiles_col = _CollectionProxy("goldenwords_profiles")
+gw_music_col = _CollectionProxy("goldenwords_music")
+gw_lobbies_col = _CollectionProxy("goldenwords_lobbies")
 
 DEFAULT_ML_GAME_STATE = {
     "gameStarted": False,
