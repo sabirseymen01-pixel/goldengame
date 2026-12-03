@@ -209,6 +209,7 @@ async def lifespan(app: FastAPI):
             ApplicationBuilder()
             .token(BOT_TOKEN)
             .request(HTTPXRequest(connect_timeout=20.0, read_timeout=20.0))
+            .updater(None)
             .build()
         )
         tg_application.add_error_handler(global_error_handler)
