@@ -8,7 +8,7 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --purple-deep: #18072b;
@@ -19,10 +19,9 @@
             --gold-bright: #fff4c2;
             --gold-deep: #c99322;
             --crimson-velvet: #2c030e;
-            --gv-glass: rgba(34, 3, 11, 0.84);
-            --gv-glass-border: rgba(255, 209, 102, 0.36);
-            --font-display: "Cinzel", Georgia, serif;
-            --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+            --gv-glass: rgba(30, 3, 10, 0.86);
+            --gv-glass-border: rgba(255, 209, 102, 0.34);
+            --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
             --safe-bottom: env(safe-area-inset-bottom, 0px);
             --safe-top: env(safe-area-inset-top, 0px);
             --spring-tactile: cubic-bezier(0.22, 1.35, 0.36, 1);
@@ -33,7 +32,7 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: var(--font-body);
+            font-family: var(--font-sans);
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }
@@ -42,6 +41,7 @@
             height: 100vh;
             width: 100vw;
             overflow: hidden;
+            overscroll-behavior: none;
             background-color: var(--purple-deep);
             color: var(--text-pearl);
             user-select: none;
@@ -67,8 +67,8 @@
             border-radius: 50%;
             pointer-events: none;
             transform: translate(-50%, -50%) scale(0);
-            background: radial-gradient(circle, rgba(255, 246, 204, 0.55) 0%, rgba(255, 209, 102, 0.22) 45%, transparent 72%);
-            animation: goldRippleExpand 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            background: radial-gradient(circle, rgba(255, 246, 204, 0.48) 0%, rgba(255, 209, 102, 0.18) 45%, transparent 72%);
+            animation: goldRippleExpand 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             z-index: 5;
         }
         @keyframes goldRippleExpand {
@@ -121,10 +121,9 @@
             gap: 8px;
         }
         .club-brand {
-            font-family: var(--font-display);
-            font-size: 12px;
-            font-weight: 900;
-            letter-spacing: 2px;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
             background: linear-gradient(90deg, #fff3b0, #f5cb5c, #ffffff);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -136,19 +135,19 @@
             border: 1px solid var(--border-gold);
             border-radius: 10px;
             padding: 6px 10px;
-            font-size: 9px;
-            font-weight: 800;
+            font-size: 10px;
+            font-weight: 700;
             cursor: pointer;
             transition: transform 0.12s var(--spring-tactile);
         }
-        .sound-toggle-btn:active { transform: scale(0.9); }
+        .sound-toggle-btn:active { transform: scale(0.92); }
         .vip-member-pill {
             background: linear-gradient(135deg, rgba(245, 203, 92, 0.3), rgba(157, 78, 221, 0.45));
             color: #fff3b0;
             padding: 6px 11px;
             border-radius: 10px;
-            font-size: 9px;
-            font-weight: 800;
+            font-size: 10px;
+            font-weight: 700;
             border: 1px solid var(--border-gold);
         }
 
@@ -177,14 +176,11 @@
             flex-shrink: 0;
         }
         .spotlight-text h3 {
-            font-family: var(--font-display);
-            font-size: 11.5px;
+            font-size: 13px;
             font-weight: 800;
             color: #fff3b0;
-            letter-spacing: 0.7px;
-            text-transform: uppercase;
         }
-        .spotlight-text p { font-size: 9px; color: var(--text-lavender); margin-top: 3px; }
+        .spotlight-text p { font-size: 10.5px; color: var(--text-lavender); margin-top: 2px; }
 
         .member-pager-viewport {
             width: 100%;
@@ -200,7 +196,7 @@
             display: flex;
             width: 100%;
             height: 100%;
-            transition: transform 0.28s var(--spring-smooth);
+            transition: transform 0.32s var(--spring-smooth);
             will-change: transform;
         }
         .member-spring-page {
@@ -224,7 +220,7 @@
             width: 100%;
             transition: transform 0.14s var(--spring-tactile);
         }
-        .member-app-card:active { transform: scale(0.86); }
+        .member-app-card:active { transform: scale(0.88); }
         .member-app-icon {
             width: 62px;
             height: 62px;
@@ -274,14 +270,14 @@
             right: -6px;
             background: linear-gradient(135deg, #fff3b0, #f5cb5c);
             color: #240742;
-            font-size: 6.5px;
-            font-weight: 900;
+            font-size: 7px;
+            font-weight: 800;
             padding: 2px 6px;
             border-radius: 8px;
             text-transform: uppercase;
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
         }
-        .member-app-title { font-size: 9px; font-weight: 800; color: #fff; text-align: center; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .member-app-title { font-size: 10px; font-weight: 700; color: #fff; text-align: center; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         .velvet-dock {
             width: 100%;
@@ -304,12 +300,12 @@
             background: rgba(245, 203, 92, 0.35);
             border-radius: 50%;
             cursor: pointer;
-            transition: all 0.18s ease;
+            transition: all 0.2s ease;
         }
         .glitter-dot.active { width: 18px; border-radius: 6px; background: #fff3b0; }
 
         /* =====================================================================
-           GOLDENVISION ROYAL GALA 3D NATIVE APP SHELL
+           GOLDENVISION NATIVE APP SHELL
            ===================================================================== */
         .gv-fullscreen-stage {
             position: fixed;
@@ -318,42 +314,30 @@
             height: 100vh;
             perspective: 1150px;
             background:
-                radial-gradient(circle at 50% -10%, rgba(255, 209, 102, 0.36) 0%, transparent 48%),
-                radial-gradient(circle at 12% 35%, rgba(215, 24, 66, 0.32) 0%, transparent 52%),
-                radial-gradient(circle at 88% 74%, rgba(212, 175, 55, 0.24) 0%, transparent 52%),
-                linear-gradient(175deg, #2c030e 0%, #150106 54%, #090002 100%);
+                radial-gradient(circle at 50% -10%, rgba(255, 209, 102, 0.32) 0%, transparent 48%),
+                radial-gradient(circle at 12% 35%, rgba(215, 24, 66, 0.28) 0%, transparent 52%),
+                radial-gradient(circle at 88% 74%, rgba(212, 175, 55, 0.2) 0%, transparent 52%),
+                linear-gradient(175deg, #27030c 0%, #130105 54%, #080002 100%);
             z-index: 300;
             display: none;
             flex-direction: column;
             overflow: hidden;
+            overscroll-behavior: none;
             opacity: 0;
-            transform: translateY(18px) scale(0.985);
-            transition: opacity 0.28s var(--spring-smooth), transform 0.28s var(--spring-smooth);
+            transform: translateY(16px) scale(0.988);
+            transition: opacity 0.32s var(--spring-smooth), transform 0.32s var(--spring-smooth);
         }
         .gv-fullscreen-stage.open {
             display: flex;
             opacity: 1;
             transform: translateY(0) scale(1);
         }
-        .gv-fullscreen-stage::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            background-image:
-                radial-gradient(2px 2px at 14% 16%, rgba(255, 209, 102, 0.72), transparent),
-                radial-gradient(1.5px 1.5px at 38% 24%, rgba(255, 77, 109, 0.75), transparent),
-                radial-gradient(2px 2px at 72% 14%, rgba(255, 241, 184, 0.68), transparent),
-                radial-gradient(1.5px 1.5px at 86% 36%, rgba(255, 209, 102, 0.62), transparent);
-            animation: crimsonGlitter 3.2s infinite alternate ease-in-out;
-        }
-        @keyframes crimsonGlitter { 0% { opacity: 0.45; } 100% { opacity: 0.95; } }
         .gv-fullscreen-stage.stage-frosted > :not(.festival-reveal-overlay) {
             filter: blur(14px) brightness(0.4);
             pointer-events: none;
         }
 
-        /* MULTI-LAYER REALISTIC VELVET CURTAIN ENTRANCE */
+        /* SLOW REALISTIC VELVET CURTAIN ENTRANCE (1.85s SMOOTH GATHER & PART) */
         .gv-curtain-stage {
             position: fixed;
             inset: 0;
@@ -366,12 +350,12 @@
         .gv-curtain-beam {
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at 50% 42%, rgba(255, 236, 179, 0.55) 0%, rgba(255, 209, 102, 0.16) 35%, transparent 68%);
-            animation: stageBeamFade 1.15s ease-out forwards;
+            background: radial-gradient(circle at 50% 42%, rgba(255, 236, 179, 0.5) 0%, rgba(255, 209, 102, 0.14) 38%, transparent 70%);
+            animation: stageBeamSlow 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
-        @keyframes stageBeamFade {
-            0% { opacity: 0.95; transform: scale(0.7); }
-            55% { opacity: 0.85; transform: scale(1.1); }
+        @keyframes stageBeamSlow {
+            0% { opacity: 0.95; transform: scale(0.65); }
+            65% { opacity: 0.85; transform: scale(1.08); }
             100% { opacity: 0; transform: scale(1.25); }
         }
         .gv-curtain-pelmet {
@@ -379,17 +363,17 @@
             top: 0;
             left: -4%;
             right: -4%;
-            height: 46px;
-            background: radial-gradient(circle at 50% 100%, transparent 14px, #590517 15px, #2b020a 100%);
-            background-size: 36px 46px;
+            height: 52px;
+            background: radial-gradient(circle at 50% 100%, transparent 15px, #590517 16px, #29020a 100%);
+            background-size: 38px 52px;
             border-bottom: 2px solid #ffd166;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
             z-index: 3;
-            animation: pelmetLift 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: pelmetLiftSlow 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
-        @keyframes pelmetLift {
-            0%, 60% { transform: translateY(0); opacity: 1; }
-            100% { transform: translateY(-110%); opacity: 0; }
+        @keyframes pelmetLiftSlow {
+            0%, 62% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-112%); opacity: 0; }
         }
         .gv-curtain-left, .gv-curtain-right {
             position: absolute;
@@ -399,62 +383,64 @@
             background:
                 repeating-linear-gradient(
                     90deg,
-                    rgba(12, 1, 4, 0.65) 0px,
-                    rgba(138, 12, 38, 0.25) 14px,
-                    rgba(225, 29, 72, 0.18) 24px,
-                    rgba(18, 1, 5, 0.72) 38px
+                    rgba(10, 1, 3, 0.72) 0px,
+                    rgba(142, 12, 39, 0.26) 15px,
+                    rgba(225, 29, 72, 0.18) 26px,
+                    rgba(16, 1, 5, 0.76) 40px
                 ),
-                linear-gradient(180deg, #7a0820 0%, #450311 52%, #1c0107 100%);
-            box-shadow: inset 0 0 55px rgba(0, 0, 0, 0.85), 0 0 36px rgba(0, 0, 0, 0.85);
+                linear-gradient(180deg, #7d0821 0%, #440311 52%, #190106 100%);
+            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.88), 0 0 40px rgba(0, 0, 0, 0.9);
             z-index: 2;
+            will-change: transform, opacity;
         }
         .gv-curtain-left {
             left: 0;
             border-right: 3px solid #ffd166;
             transform-origin: top left;
-            animation: velvetSweepLeft 1.12s cubic-bezier(0.25, 0.9, 0.3, 1) forwards;
+            animation: velvetSweepLeftSlow 1.85s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
         }
         .gv-curtain-right {
             right: 0;
             border-left: 3px solid #ffd166;
             transform-origin: top right;
-            animation: velvetSweepRight 1.12s cubic-bezier(0.25, 0.9, 0.3, 1) forwards;
+            animation: velvetSweepRightSlow 1.85s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
         }
         .gv-curtain-tassel {
             position: absolute;
             top: 46%;
             width: 16px;
-            height: 54px;
+            height: 58px;
             border-radius: 999px;
             background: linear-gradient(180deg, #fff4c2, #ffd166, #b7791f);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.7);
         }
-        .gv-curtain-left .gv-curtain-tassel { right: 8px; }
-        .gv-curtain-right .gv-curtain-tassel { left: 8px; }
-        @keyframes velvetSweepLeft {
+        .gv-curtain-left .gv-curtain-tassel { right: 10px; }
+        .gv-curtain-right .gv-curtain-tassel { left: 10px; }
+        @keyframes velvetSweepLeftSlow {
             0% { transform: translateX(0) skewX(0deg) scaleX(1); opacity: 1; }
-            25% { transform: translateX(-8%) skewX(-3deg) scaleX(0.95); opacity: 1; }
-            82% { opacity: 1; }
-            100% { transform: translateX(-106%) skewX(-6deg) scaleX(0.78); opacity: 0; }
+            22% { transform: translateX(-5%) skewX(-2deg) scaleX(0.96); opacity: 1; }
+            55% { transform: translateX(-42%) skewX(-4deg) scaleX(0.88); opacity: 1; }
+            84% { opacity: 1; }
+            100% { transform: translateX(-106%) skewX(-6deg) scaleX(0.76); opacity: 0; }
         }
-        @keyframes velvetSweepRight {
+        @keyframes velvetSweepRightSlow {
             0% { transform: translateX(0) skewX(0deg) scaleX(1); opacity: 1; }
-            25% { transform: translateX(8%) skewX(3deg) scaleX(0.95); opacity: 1; }
-            82% { opacity: 1; }
-            100% { transform: translateX(106%) skewX(6deg) scaleX(0.78); opacity: 0; }
+            22% { transform: translateX(5%) skewX(2deg) scaleX(0.96); opacity: 1; }
+            55% { transform: translateX(42%) skewX(4deg) scaleX(0.88); opacity: 1; }
+            84% { opacity: 1; }
+            100% { transform: translateX(106%) skewX(6deg) scaleX(0.76); opacity: 0; }
         }
 
-        /* TOP GALA HEADER */
+        /* TOP APP HEADER */
         .gv-app-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: calc(10px + var(--safe-top)) 14px 10px;
-            background: linear-gradient(180deg, rgba(32, 3, 10, 0.95), rgba(20, 2, 7, 0.88));
+            background: rgba(24, 2, 8, 0.9);
             backdrop-filter: blur(22px) saturate(145%);
             -webkit-backdrop-filter: blur(22px) saturate(145%);
-            border-bottom: 1px solid rgba(255, 209, 102, 0.34);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            border-bottom: 1px solid rgba(255, 209, 102, 0.28);
             z-index: 20;
             flex-shrink: 0;
             gap: 10px;
@@ -466,26 +452,23 @@
             min-width: 0;
         }
         .gv-app-emblem {
-            width: 40px;
-            height: 40px;
-            border-radius: 14px;
+            width: 38px;
+            height: 38px;
+            border-radius: 13px;
             background: linear-gradient(145deg, #e11d48 0%, #7f0921 65%, #3d0310 100%);
             border: 1.5px solid #ffd166;
             display: flex;
             align-items: center;
             justify-content: center;
             color: #fff6cc;
-            box-shadow: 0 8px 18px rgba(217, 22, 58, 0.5), inset 0 1px 1px rgba(255, 246, 204, 0.55);
+            box-shadow: 0 6px 16px rgba(217, 22, 58, 0.45);
             flex-shrink: 0;
         }
         .gv-logo-text {
-            font-family: var(--font-display);
-            font-size: 13.5px;
+            font-size: 15px;
             font-weight: 800;
-            letter-spacing: 0.6px;
-            background: linear-gradient(90deg, #fff8d6 0%, #ffd166 55%, #e5a93b 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.2px;
+            color: #fff8d6;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -494,7 +477,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            margin-top: 2px;
+            margin-top: 1px;
         }
         .gv-live-dot {
             width: 6px;
@@ -509,9 +492,9 @@
             50% { transform: scale(1.35); opacity: 0.65; }
         }
         .gv-week-sub {
-            font-size: 10px;
+            font-size: 11px;
             color: #ffd6de;
-            font-weight: 600;
+            font-weight: 500;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -521,8 +504,8 @@
             width: 35px;
             height: 35px;
             border-radius: 12px;
-            background: linear-gradient(145deg, rgba(255, 209, 102, 0.2), rgba(120, 12, 34, 0.35));
-            border: 1px solid rgba(255, 209, 102, 0.45);
+            background: rgba(255, 209, 102, 0.14);
+            border: 1px solid rgba(255, 209, 102, 0.4);
             color: #fff1b8;
             display: flex;
             align-items: center;
@@ -530,26 +513,25 @@
             cursor: pointer;
             transition: transform 0.14s var(--spring-tactile), background 0.15s ease;
         }
-        .gv-icon-circle-btn:active { transform: translateY(1px) scale(0.86); background: rgba(255, 209, 102, 0.32); }
+        .gv-icon-circle-btn:active { transform: scale(0.88); background: rgba(255, 209, 102, 0.28); }
         .gv-exit-btn {
             background: linear-gradient(180deg, #fff5c4 0%, #ffd166 55%, #d99b26 100%);
             color: #2b0209;
             border: none;
             border-radius: 12px;
-            padding: 8px 12px;
-            font-size: 9.5px;
+            padding: 8px 13px;
+            font-size: 11px;
             font-weight: 800;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
             cursor: pointer;
             transition: transform 0.14s var(--spring-tactile);
         }
-        .gv-exit-btn:active { transform: translateY(2px) scale(0.9); }
+        .gv-exit-btn:active { transform: scale(0.92); }
 
         /* MAIN APP VIEWPORT */
         .gv-scroll-body {
             flex: 1;
             overflow-y: auto;
+            overscroll-behavior: contain;
             padding: 14px 14px 100px;
             display: flex;
             flex-direction: column;
@@ -565,60 +547,41 @@
             display: none;
             flex-direction: column;
             gap: 12px;
-            transform-style: preserve-3d;
-            animation: panel3dEnter 0.28s var(--spring-smooth);
+            animation: panelSlideSmooth 0.28s var(--spring-smooth);
         }
         .gv-panel.active { display: flex; }
-        @keyframes panel3dEnter {
-            from { opacity: 0; transform: perspective(900px) rotateX(4deg) translateY(12px) scale(0.985); }
-            to { opacity: 1; transform: perspective(900px) rotateX(0deg) translateY(0) scale(1); }
+        @keyframes panelSlideSmooth {
+            from { opacity: 0; transform: translateY(10px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* 3D GALA STAGE PASS HERO CARD */
+        /* STAGE HERO CARD */
         .gv-stage-hero {
             position: relative;
-            border-radius: 24px;
+            border-radius: 22px;
             padding: 18px 16px;
             background:
-                radial-gradient(circle at 86% 16%, rgba(255, 224, 130, 0.38), transparent 46%),
+                radial-gradient(circle at 86% 16%, rgba(255, 224, 130, 0.34), transparent 46%),
                 linear-gradient(150deg, rgba(146, 12, 41, 0.94) 0%, rgba(62, 4, 17, 0.97) 60%, rgba(24, 2, 7, 0.99) 100%);
-            border: 1.5px solid rgba(255, 209, 102, 0.72);
-            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 246, 204, 0.38);
+            border: 1.5px solid rgba(255, 209, 102, 0.65);
+            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5);
             transform-style: preserve-3d;
             transition: transform 0.16s ease-out;
             overflow: hidden;
-        }
-        .gv-stage-hero::after {
-            content: "";
-            position: absolute;
-            width: 240px;
-            height: 240px;
-            top: -95px;
-            right: -75px;
-            border-radius: 50%;
-            background: conic-gradient(from 0deg, transparent, rgba(255, 244, 194, 0.22), transparent 65%);
-            pointer-events: none;
-            animation: spotSweep 8s linear infinite;
-        }
-        @keyframes spotSweep {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
         }
         .gv-hero-chips {
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
             margin-bottom: 10px;
-            position: relative;
-            z-index: 1;
         }
         .gv-hero-chip {
             padding: 4px 10px;
             border-radius: 999px;
-            font-size: 9.5px;
+            font-size: 10.5px;
             font-weight: 700;
             background: rgba(255, 209, 102, 0.16);
-            border: 1px solid rgba(255, 209, 102, 0.52);
+            border: 1px solid rgba(255, 209, 102, 0.48);
             color: #fff3b0;
         }
         .gv-hero-chip.hot {
@@ -628,24 +591,21 @@
             font-weight: 800;
         }
         .gv-hero-title {
-            font-family: var(--font-display);
-            font-size: 16px;
+            font-size: 17px;
             font-weight: 800;
+            letter-spacing: -0.2px;
             color: #ffffff;
             line-height: 1.3;
             margin-bottom: 6px;
-            position: relative;
-            z-index: 1;
         }
         .gv-hero-desc {
-            font-size: 11px;
+            font-size: 12px;
             color: #f8d4dc;
             line-height: 1.5;
-            position: relative;
-            z-index: 1;
+            font-weight: 400;
         }
 
-        /* 3D NATIVE ACTION TILES */
+        /* ACTION TILES */
         .gv-quick-tiles {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -660,12 +620,12 @@
             justify-content: space-between;
             min-height: 104px;
             cursor: pointer;
-            border: 1.5px solid rgba(255, 209, 102, 0.52);
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.42), inset 0 1px 1px rgba(255, 246, 204, 0.22);
+            border: 1.5px solid rgba(255, 209, 102, 0.5);
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
             transition: transform 0.15s var(--spring-tactile);
             overflow: hidden;
         }
-        .gv-action-tile:active { transform: scale(0.94); }
+        .gv-action-tile:active { transform: scale(0.95); }
         .gv-action-tile.primary-tile {
             background: linear-gradient(155deg, #bf1234 0%, #5c0617 100%);
             border-color: #ffd166;
@@ -681,21 +641,19 @@
             padding: 4px 9px;
             border-radius: 8px;
             background: rgba(255, 209, 102, 0.18);
-            border: 1px solid rgba(255, 209, 102, 0.45);
-            font-size: 9.5px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 209, 102, 0.42);
+            font-size: 10px;
+            font-weight: 700;
             color: #fff4c2;
             margin-bottom: 10px;
         }
         .gv-tile-title {
-            font-family: var(--font-display);
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 800;
             color: #fff8d6;
         }
         .gv-tile-sub {
-            font-size: 10.5px;
+            font-size: 11px;
             color: #f3c6cf;
             margin-top: 2px;
         }
@@ -708,7 +666,7 @@
             border: 1px solid var(--gv-glass-border);
             border-radius: 20px;
             padding: 14px;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 244, 194, 0.14);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
         }
         .palace-card-header {
             display: flex;
@@ -718,13 +676,12 @@
             margin-bottom: 8px;
         }
         .palace-card-title {
-            font-family: var(--font-display);
-            font-size: 12.5px;
+            font-size: 14px;
             font-weight: 800;
             color: #fff1b8;
-            letter-spacing: 0.2px;
+            letter-spacing: -0.1px;
         }
-        .palace-muted { font-size: 11px; color: #f3c6cf; line-height: 1.5; }
+        .palace-muted { font-size: 11.5px; color: #f3c6cf; line-height: 1.5; }
 
         .gv-lock-status-card {
             display: flex;
@@ -732,20 +689,19 @@
             justify-content: space-between;
             gap: 12px;
             background: linear-gradient(145deg, rgba(84, 8, 25, 0.9), rgba(28, 3, 9, 0.96));
-            border: 1.5px solid rgba(255, 209, 102, 0.54);
+            border: 1.5px solid rgba(255, 209, 102, 0.52);
             border-radius: 20px;
             padding: 14px;
             cursor: pointer;
-            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 244, 194, 0.2);
             transition: transform 0.15s var(--spring-tactile);
         }
-        .gv-lock-status-card:active { transform: scale(0.965); }
+        .gv-lock-status-card:active { transform: scale(0.97); }
         .gv-lock-badge-icon {
             width: 46px;
             height: 46px;
             border-radius: 15px;
             background: linear-gradient(145deg, rgba(255, 209, 102, 0.22), rgba(92, 8, 24, 0.5));
-            border: 1px solid rgba(255, 209, 102, 0.52);
+            border: 1px solid rgba(255, 209, 102, 0.5);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -781,18 +737,17 @@
             border-radius: 14px;
             padding: 11px 14px;
             color: #fff6cc;
-            font-size: 12.5px;
-            font-weight: 600;
+            font-size: 13px;
+            font-weight: 500;
             outline: none;
             margin-bottom: 10px;
-            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
         .gv-input:focus, .gv-select:focus {
             border-color: #ffd166;
-            box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.2), inset 0 2px 6px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.2);
         }
-        .gv-input::placeholder { color: rgba(255, 214, 222, 0.52); font-weight: 500; }
+        .gv-input::placeholder { color: rgba(255, 214, 222, 0.52); }
         .gv-select option { background: #2b040c; color: #fff1b8; }
 
         .country-row-grid {
@@ -822,94 +777,140 @@
             border-radius: 14px;
             background: linear-gradient(180deg, #fff6cc 0%, #ffd166 52%, #d4961e 100%);
             color: #240208;
-            font-family: var(--font-display);
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 800;
-            letter-spacing: 0.3px;
             cursor: pointer;
             white-space: nowrap;
-            box-shadow: 0 8px 20px rgba(255, 209, 102, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 20px rgba(255, 209, 102, 0.28);
             transition: transform 0.14s var(--spring-tactile), opacity 0.15s ease;
         }
-        .palace-gold-btn:active { transform: scale(0.95); }
+        .palace-gold-btn:active { transform: scale(0.96); }
         .palace-gold-btn:disabled { opacity: 0.55; }
 
-        /* SPOTIFY STAGE HERO + LEFT-TO-RIGHT GLASS DRAWER + RIGHT-TO-LEFT FULL VIEW */
-        .sp-stage-banner {
+        /* =====================================================================
+           SPOTIFY STAGE HERO + REALISTIC TRANSLUCENT GLASS PLAYLIST DRAWER
+           ===================================================================== */
+        .sp-editorial-hero {
             position: relative;
             border-radius: 24px;
-            padding: 18px 16px;
+            overflow: hidden;
+            min-height: 215px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 16px;
+            border: 1.5px solid rgba(255, 209, 102, 0.55);
             background:
-                radial-gradient(circle at 82% 20%, rgba(255, 209, 102, 0.32), transparent 52%),
-                linear-gradient(155deg, rgba(118, 10, 34, 0.94) 0%, rgba(42, 4, 14, 0.97) 60%, rgba(18, 2, 6, 0.99) 100%);
-            border: 1.5px solid rgba(255, 209, 102, 0.58);
-            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 246, 204, 0.25);
+                radial-gradient(circle at 75% 22%, rgba(255, 209, 102, 0.35), transparent 55%),
+                linear-gradient(160deg, #7f0921 0%, #380310 55%, #160105 100%);
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.52);
             cursor: pointer;
-            transition: transform 0.15s var(--spring-tactile);
+            transition: transform 0.18s var(--spring-tactile);
         }
-        .sp-stage-banner:active { transform: scale(0.975); }
-        .sp-banner-top {
+        .sp-editorial-hero:active { transform: scale(0.98); }
+        .sp-editorial-bg-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.42;
+            filter: saturate(1.15) contrast(1.05);
+            pointer-events: none;
+        }
+        .sp-editorial-gradient {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(20, 2, 7, 0.18) 0%, rgba(20, 2, 7, 0.72) 56%, rgba(14, 1, 5, 0.96) 100%);
+            pointer-events: none;
+        }
+        .sp-editorial-content {
+            position: relative;
+            z-index: 2;
+        }
+        .sp-gesture-hint-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 12px;
+            gap: 8px;
+            margin-bottom: auto;
+            position: relative;
+            z-index: 2;
         }
         .sp-gesture-pill {
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            padding: 4px 10px;
+            padding: 5px 10px;
             border-radius: 999px;
-            font-size: 9.5px;
+            font-size: 10px;
             font-weight: 700;
-            background: rgba(255, 209, 102, 0.16);
-            border: 1px solid rgba(255, 209, 102, 0.45);
+            background: rgba(16, 2, 6, 0.62);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 209, 102, 0.42);
             color: #fff4c2;
         }
-        .sp-banner-main {
+        .sp-editorial-title {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            color: #ffffff;
+            line-height: 1.2;
+            margin-top: 18px;
+        }
+        .sp-editorial-sub {
+            font-size: 12px;
+            color: #f6d5dc;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        .sp-editorial-bar {
             display: flex;
             align-items: center;
-            gap: 14px;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 14px;
+            position: relative;
+            z-index: 2;
         }
-        .sp-banner-art {
-            width: 64px;
-            height: 64px;
-            border-radius: 18px;
-            background: linear-gradient(145deg, rgba(255, 209, 102, 0.2), rgba(74, 6, 22, 0.7));
-            border: 1.5px solid rgba(255, 209, 102, 0.65);
+        .sp-editorial-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sp-pill-btn {
+            min-height: 36px;
+            padding: 7px 13px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 209, 102, 0.5);
+            background: rgba(255, 209, 102, 0.16);
+            backdrop-filter: blur(10px);
+            color: #fff6cc;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.14s var(--spring-tactile);
+        }
+        .sp-pill-btn:active { transform: scale(0.93); }
+        .sp-green-play-fab {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(180deg, #fff6cc 0%, #ffd166 55%, #d4961e 100%);
+            color: #240208;
+            font-size: 17px;
+            font-weight: 900;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 32px;
-            flex-shrink: 0;
-            overflow: hidden;
-            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5);
-        }
-        .sp-banner-art img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        .sp-banner-actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 14px;
-        }
-        .sp-ghost-btn {
-            min-height: 38px;
-            padding: 8px 10px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 209, 102, 0.48);
-            background: rgba(255, 209, 102, 0.14);
-            color: #fff6cc;
-            font-size: 10.5px;
-            font-weight: 700;
             cursor: pointer;
-            transition: transform 0.12s var(--spring-tactile);
+            box-shadow: 0 10px 24px rgba(255, 209, 102, 0.42);
+            transition: transform 0.14s var(--spring-tactile);
+            flex-shrink: 0;
         }
-        .sp-ghost-btn:active { transform: scale(0.94); }
+        .sp-green-play-fab:active { transform: scale(0.9); }
 
         /* TRACK CARDS (APP MUSIC LIST) */
         .track-list-row {
@@ -917,35 +918,32 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding: 12px 14px;
-            border-radius: 18px;
-            background: linear-gradient(155deg, rgba(46, 5, 15, 0.9), rgba(24, 2, 7, 0.95));
+            padding: 11px 13px;
+            border-radius: 16px;
+            background: rgba(36, 4, 12, 0.84);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 209, 102, 0.34);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 244, 194, 0.14);
+            border: 1px solid rgba(255, 209, 102, 0.28);
             cursor: pointer;
-            transition: transform 0.15s var(--spring-tactile), border-color 0.15s ease, box-shadow 0.18s ease;
+            transition: transform 0.15s var(--spring-tactile), border-color 0.15s ease, background 0.15s ease;
         }
-        .track-list-row:active { transform: scale(0.965); }
+        .track-list-row:active { transform: scale(0.97); }
         .track-list-row.is-playing {
-            background: linear-gradient(145deg, rgba(154, 14, 42, 0.95), rgba(45, 4, 12, 0.97));
-            border: 1.5px solid #fff1b8;
-            box-shadow: 0 12px 28px rgba(255, 209, 102, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            background: linear-gradient(135deg, rgba(142, 12, 39, 0.92), rgba(45, 4, 12, 0.96));
+            border: 1.5px solid #ffd166;
         }
         .track-left-info { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
         .track-flag-badge {
             width: 48px;
             height: 48px;
-            border-radius: 15px;
-            background: linear-gradient(145deg, rgba(255, 209, 102, 0.16), rgba(68, 6, 20, 0.5));
-            border: 1px solid rgba(255, 209, 102, 0.42);
+            border-radius: 12px;
+            background: rgba(255, 209, 102, 0.14);
+            border: 1px solid rgba(255, 209, 102, 0.38);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 25px;
+            font-size: 24px;
             flex-shrink: 0;
             overflow: hidden;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
         }
         .track-flag-badge img {
             width: 100%;
@@ -953,8 +951,9 @@
             object-fit: cover;
         }
         .track-meta-col { min-width: 0; flex: 1; }
-        .track-main-title { font-size: 13px; font-weight: 800; color: #fff6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .track-sub-line { font-size: 10.5px; color: #f3c6cf; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-main-title { font-size: 13.5px; font-weight: 700; color: #fff6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-list-row.is-playing .track-main-title { color: #ffd166; }
+        .track-sub-line { font-size: 11px; color: #f3c6cf; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .track-owner-pill {
             display: inline-flex;
             align-items: center;
@@ -962,38 +961,39 @@
             margin-top: 4px;
             padding: 2px 8px;
             border-radius: 7px;
-            font-size: 9px;
+            font-size: 9.5px;
             font-weight: 700;
             background: rgba(255, 209, 102, 0.16);
-            border: 1px solid rgba(255, 209, 102, 0.45);
+            border: 1px solid rgba(255, 209, 102, 0.42);
             color: #ffd166;
         }
         .track-play-pill {
             padding: 7px 11px;
-            border-radius: 12px;
-            font-size: 9.5px;
-            font-weight: 800;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 700;
             background: rgba(255, 209, 102, 0.14);
             color: #ffd166;
-            border: 1px solid rgba(255, 209, 102, 0.45);
+            border: 1px solid rgba(255, 209, 102, 0.42);
             flex-shrink: 0;
         }
         .track-list-row.is-playing .track-play-pill {
             background: linear-gradient(135deg, #fff1b8, #ffd166);
             color: #240208;
+            font-weight: 800;
         }
 
-        /* LEFT-TO-RIGHT TRANSPARENT GLASS PLAYLIST DRAWER WITH SLIP-DRAG REORDER */
+        /* REALISTIC TRANSLUCENT GLASS PLAYLIST DRAWER (SLOW SMOOTH OPEN + SLIP DRAG) */
         .gv-glass-drawer-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(10, 1, 4, 0.56);
-            backdrop-filter: blur(14px) saturate(135%);
-            -webkit-backdrop-filter: blur(14px) saturate(135%);
+            background: rgba(8, 1, 3, 0.38);
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
             z-index: 370;
             display: none;
             opacity: 0;
-            transition: opacity 0.25s ease;
+            transition: opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .gv-glass-drawer-backdrop.open {
             display: flex;
@@ -1003,19 +1003,23 @@
             width: 88vw;
             max-width: 410px;
             height: 100%;
-            background: linear-gradient(165deg, rgba(52, 5, 17, 0.78) 0%, rgba(18, 2, 7, 0.88) 100%);
-            backdrop-filter: blur(26px) saturate(150%);
-            -webkit-backdrop-filter: blur(26px) saturate(150%);
-            border-right: 1.5px solid rgba(255, 209, 102, 0.52);
-            box-shadow: 18px 0 48px rgba(0, 0, 0, 0.72);
+            background: linear-gradient(165deg, rgba(44, 5, 16, 0.62) 0%, rgba(16, 2, 7, 0.72) 100%);
+            backdrop-filter: blur(32px) saturate(165%);
+            -webkit-backdrop-filter: blur(32px) saturate(165%);
+            border-right: 1px solid rgba(255, 244, 194, 0.36);
+            box-shadow:
+                24px 0 60px rgba(0, 0, 0, 0.65),
+                inset -1px 0 0 rgba(255, 209, 102, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.22);
             padding: calc(14px + var(--safe-top)) 14px calc(20px + var(--safe-bottom));
             display: flex;
             flex-direction: column;
             gap: 12px;
-            transform: translateX(-100%);
-            transition: transform 0.3s var(--spring-smooth);
+            transform: translateX(-104%);
+            transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
         }
-        .gv-glass-drawer-backdrop.open .gv-glass-drawer-panel {
+        .gv-glass-drawer-backdrop.visible .gv-glass-drawer-panel {
             transform: translateX(0);
         }
         .gv-drawer-header {
@@ -1024,11 +1028,12 @@
             justify-content: space-between;
             gap: 8px;
             padding-bottom: 10px;
-            border-bottom: 1px solid rgba(255, 209, 102, 0.25);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
         }
         .gv-drawer-list {
             flex: 1;
             overflow-y: auto;
+            overscroll-behavior: contain;
             display: flex;
             flex-direction: column;
             gap: 9px;
@@ -1040,30 +1045,31 @@
             justify-content: space-between;
             gap: 10px;
             padding: 11px 12px;
-            border-radius: 17px;
-            background: rgba(34, 3, 11, 0.72);
-            border: 1px solid rgba(255, 209, 102, 0.34);
-            transition: transform 0.16s var(--spring-smooth), background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 244, 194, 0.2);
+            transition: transform 0.22s var(--spring-smooth), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
             position: relative;
         }
         .gv-slip-item.is-playing {
-            border-color: #ffd166;
-            background: rgba(124, 11, 34, 0.82);
+            border-color: rgba(255, 209, 102, 0.8);
+            background: rgba(158, 11, 43, 0.36);
         }
         .gv-slip-item.is-dragging {
-            z-index: 20;
-            background: linear-gradient(145deg, rgba(164, 14, 43, 0.96), rgba(56, 5, 17, 0.98));
+            z-index: 25;
+            background: rgba(164, 14, 43, 0.78);
             border: 1.5px solid #fff4c2;
-            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.75), 0 0 20px rgba(255, 209, 102, 0.35);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.68), 0 0 22px rgba(255, 209, 102, 0.32);
             transition: none;
         }
         .gv-drag-grip {
-            width: 34px;
-            height: 38px;
+            width: 36px;
+            height: 40px;
             border-radius: 11px;
-            background: rgba(255, 209, 102, 0.12);
-            border: 1px solid rgba(255, 209, 102, 0.32);
-            color: #ffd166;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 244, 194, 0.26);
+            color: #fff4c2;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1071,27 +1077,30 @@
             touch-action: none;
             flex-shrink: 0;
         }
-        .gv-drag-grip:active { cursor: grabbing; background: rgba(255, 209, 102, 0.26); }
+        .gv-drag-grip:active { cursor: grabbing; background: rgba(255, 209, 102, 0.25); }
 
-        /* RIGHT-TO-LEFT FULL-VIEW NOW PLAYING STAGE */
+        /* RIGHT-TO-LEFT FULL-VIEW NOW PLAYING STAGE (SPOTIFY MOBILE PLAYER STYLE) */
         .gv-full-player-overlay {
             position: fixed;
             inset: 0;
             z-index: 380;
             background:
-                radial-gradient(circle at 50% 18%, rgba(255, 209, 102, 0.28) 0%, transparent 52%),
+                radial-gradient(circle at 50% 18%, rgba(255, 209, 102, 0.26) 0%, transparent 55%),
                 linear-gradient(175deg, #320410 0%, #140105 58%, #080002 100%);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
+            backdrop-filter: blur(26px);
+            -webkit-backdrop-filter: blur(26px);
             display: none;
             flex-direction: column;
             justify-content: space-between;
-            padding: calc(14px + var(--safe-top)) 18px calc(22px + var(--safe-bottom));
-            transform: translateX(100%);
-            transition: transform 0.3s var(--spring-smooth);
+            padding: calc(14px + var(--safe-top)) 20px calc(22px + var(--safe-bottom));
+            transform: translateX(104%);
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
         }
         .gv-full-player-overlay.open {
             display: flex;
+        }
+        .gv-full-player-overlay.visible {
             transform: translateX(0);
         }
         .gv-fp-topbar {
@@ -1101,15 +1110,15 @@
             gap: 10px;
         }
         .gv-fp-artwork-wrap {
-            width: min(74vw, 280px);
-            height: min(74vw, 280px);
+            width: min(76vw, 290px);
+            height: min(76vw, 290px);
             margin: 6px auto;
-            border-radius: 30px;
+            border-radius: 26px;
             background:
-                radial-gradient(circle at 30% 25%, rgba(255, 244, 194, 0.26), transparent 55%),
+                radial-gradient(circle at 30% 25%, rgba(255, 244, 194, 0.24), transparent 55%),
                 linear-gradient(145deg, #9e0b2b 0%, #3b0310 68%, #180106 100%);
-            border: 2px solid rgba(255, 209, 102, 0.72);
-            box-shadow: 0 24px 54px rgba(0, 0, 0, 0.75), 0 0 36px rgba(255, 209, 102, 0.22);
+            border: 1.5px solid rgba(255, 209, 102, 0.65);
+            box-shadow: 0 24px 54px rgba(0, 0, 0, 0.72);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -1125,7 +1134,6 @@
         .gv-fp-flag-hero {
             font-size: 94px;
             line-height: 1;
-            filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.65));
         }
         .gv-fp-clip-tag {
             position: absolute;
@@ -1134,43 +1142,44 @@
             transform: translateX(-50%);
             padding: 5px 12px;
             border-radius: 999px;
-            background: rgba(16, 2, 6, 0.84);
-            border: 1px solid rgba(255, 209, 102, 0.55);
+            background: rgba(16, 2, 6, 0.82);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 209, 102, 0.5);
             color: #fff4c2;
-            font-size: 10px;
+            font-size: 10.5px;
             font-weight: 700;
             white-space: nowrap;
         }
         .gv-fp-meta {
-            text-align: center;
-            padding: 0 8px;
+            text-align: left;
+            padding: 0 4px;
         }
         .gv-fp-song {
-            font-family: var(--font-display);
-            font-size: 20px;
+            font-size: 21px;
             font-weight: 800;
+            letter-spacing: -0.3px;
             color: #fff8d6;
             line-height: 1.25;
         }
         .gv-fp-artist {
-            font-size: 13px;
+            font-size: 13.5px;
             color: #ffd6de;
-            font-weight: 600;
-            margin-top: 4px;
+            font-weight: 500;
+            margin-top: 3px;
         }
         .gv-fp-controls {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 18px;
-            margin: 10px 0;
+            gap: 22px;
+            margin: 12px 0;
         }
         .gv-fp-btn {
             width: 48px;
             height: 48px;
             border-radius: 50%;
-            background: rgba(255, 209, 102, 0.16);
-            border: 1px solid rgba(255, 209, 102, 0.5);
+            background: rgba(255, 209, 102, 0.14);
+            border: 1px solid rgba(255, 209, 102, 0.45);
             color: #fff6cc;
             font-size: 16px;
             display: flex;
@@ -1187,7 +1196,7 @@
             color: #240208;
             font-size: 22px;
             font-weight: 900;
-            box-shadow: 0 12px 28px rgba(255, 209, 102, 0.4);
+            box-shadow: 0 12px 28px rgba(255, 209, 102, 0.38);
         }
         .gv-fp-quick-row {
             display: grid;
@@ -1219,33 +1228,33 @@
             left: 12px;
             right: 12px;
             bottom: calc(76px + var(--safe-bottom));
-            background: linear-gradient(155deg, rgba(48, 5, 15, 0.97), rgba(16, 2, 5, 0.99));
+            background: rgba(36, 4, 12, 0.94);
             backdrop-filter: blur(22px);
             -webkit-backdrop-filter: blur(22px);
-            border: 1.5px solid rgba(255, 209, 102, 0.68);
-            border-radius: 20px;
+            border: 1.5px solid rgba(255, 209, 102, 0.62);
+            border-radius: 18px;
             padding: 10px 14px;
             display: none;
             flex-direction: column;
             gap: 7px;
             z-index: 315;
-            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 244, 194, 0.25);
-            animation: panel3dEnter 0.22s ease;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.68);
+            animation: panelSlideSmooth 0.24s ease;
         }
         .spotify-dock-player.open { display: flex; }
         .spotify-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .spotify-now-title { font-size: 11.5px; font-weight: 800; color: #fff6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .spotify-now-sub { font-size: 9.5px; color: #ffd6de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .spotify-now-title { font-size: 12.5px; font-weight: 700; color: #fff6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .spotify-now-sub { font-size: 10.5px; color: #ffd6de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .spotify-ctrl-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
         .sp-ctrl-btn {
             width: 33px;
             height: 33px;
             background: rgba(255, 209, 102, 0.16);
             color: #fff1b8;
-            border: 1px solid rgba(255, 209, 102, 0.48);
+            border: 1px solid rgba(255, 209, 102, 0.45);
             border-radius: 11px;
             font-size: 11px;
-            font-weight: 900;
+            font-weight: 800;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1257,10 +1266,10 @@
             background: linear-gradient(135deg, #fff1b8, #ffd166);
             color: #240208;
         }
-        .sp-progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 9px; color: #ffd166; font-weight: 700; }
+        .sp-progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 10px; color: #ffd166; font-weight: 600; }
         .sp-progress-bar {
             flex: 1;
-            height: 7px;
+            height: 6px;
             border-radius: 999px;
             background: rgba(255, 209, 102, 0.2);
             overflow: hidden;
@@ -1276,10 +1285,9 @@
         /* LIVE POINT VAULT & TACTILE VOTING CARDS */
         .vote-vault-card {
             background: linear-gradient(150deg, rgba(116, 11, 31, 0.92), rgba(34, 3, 10, 0.96));
-            border: 1.5px solid rgba(255, 209, 102, 0.6);
+            border: 1.5px solid rgba(255, 209, 102, 0.58);
             border-radius: 20px;
             padding: 13px 14px;
-            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 244, 194, 0.25);
         }
         .vote-vault-top {
             display: flex;
@@ -1296,8 +1304,8 @@
         .vault-pt-pill {
             padding: 3px 8px;
             border-radius: 8px;
-            font-size: 9.5px;
-            font-weight: 800;
+            font-size: 10px;
+            font-weight: 700;
             background: rgba(20, 2, 6, 0.85);
             border: 1px solid rgba(255, 209, 102, 0.45);
             color: #ffd166;
@@ -1311,15 +1319,14 @@
         }
 
         .vote-entry-card {
-            background: linear-gradient(155deg, rgba(44, 4, 14, 0.9), rgba(22, 2, 7, 0.96));
+            background: rgba(36, 4, 12, 0.88);
             backdrop-filter: blur(12px);
-            border: 1.5px solid rgba(255, 209, 102, 0.36);
+            border: 1.5px solid rgba(255, 209, 102, 0.34);
             border-radius: 19px;
             padding: 13px;
             display: flex;
             flex-direction: column;
             gap: 10px;
-            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 244, 194, 0.12);
             transition: border-color 0.18s ease, transform 0.16s ease;
         }
         .vote-entry-card.has-points {
@@ -1327,12 +1334,12 @@
             background: linear-gradient(145deg, rgba(104, 10, 29, 0.92), rgba(34, 3, 9, 0.96));
         }
         .vote-entry-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .vote-song-title { font-size: 12.5px; font-weight: 800; color: #fff6cc; }
-        .vote-artist-sub { font-size: 10.5px; color: #f3c6cf; margin-top: 2px; }
+        .vote-song-title { font-size: 13.5px; font-weight: 700; color: #fff6cc; }
+        .vote-artist-sub { font-size: 11px; color: #f3c6cf; margin-top: 2px; }
         .vote-assigned-badge {
             padding: 5px 10px;
             border-radius: 10px;
-            font-size: 9.5px;
+            font-size: 10px;
             font-weight: 800;
             background: rgba(255, 209, 102, 0.14);
             color: #ffd166;
@@ -1347,9 +1354,9 @@
         .pts-chip {
             min-height: 41px;
             border-radius: 12px;
-            font-size: 12px;
-            font-weight: 800;
-            background: linear-gradient(180deg, rgba(38, 4, 12, 0.96), rgba(18, 2, 6, 0.98));
+            font-size: 12.5px;
+            font-weight: 700;
+            background: rgba(22, 2, 7, 0.95);
             color: #ffd166;
             border: 1px solid rgba(255, 209, 102, 0.42);
             cursor: pointer;
@@ -1359,21 +1366,21 @@
         .pts-chip.selected {
             background: linear-gradient(180deg, #fff6cc 0%, #ffd166 55%, #d99b26 100%);
             color: #240208;
-            font-weight: 900;
+            font-weight: 800;
             border-color: #fff8d6;
         }
 
-        /* MATRIX & 3D RANKING PODIUM */
+        /* MATRIX & RANKING */
         .matrix-scroll { width: 100%; overflow-x: auto; border-radius: 14px; border: 1px solid rgba(255, 209, 102, 0.4); }
-        .score-matrix-table { width: 100%; border-collapse: collapse; font-size: 10px; background: rgba(24, 3, 8, 0.95); }
+        .score-matrix-table { width: 100%; border-collapse: collapse; font-size: 10.5px; background: rgba(24, 3, 8, 0.95); }
         .score-matrix-table th, .score-matrix-table td { border: 1px solid rgba(255, 209, 102, 0.22); padding: 8px 7px; text-align: center; white-space: nowrap; }
-        .score-matrix-table th { background: rgba(110, 10, 29, 0.9); color: #fff1b8; font-weight: 800; }
-        .cell-twelve { background: linear-gradient(135deg, #ffd166, #d4af37); color: #240208; font-weight: 900; }
-        .cell-pts { color: #ffd6de; font-weight: 700; }
+        .score-matrix-table th { background: rgba(110, 10, 29, 0.9); color: #fff1b8; font-weight: 700; }
+        .cell-twelve { background: linear-gradient(135deg, #ffd166, #d4af37); color: #240208; font-weight: 800; }
+        .cell-pts { color: #ffd6de; font-weight: 600; }
 
         .rank-card-block {
-            background: linear-gradient(155deg, rgba(64, 6, 18, 0.9), rgba(24, 2, 7, 0.96));
-            border: 1px solid rgba(255, 209, 102, 0.44);
+            background: rgba(44, 4, 14, 0.9);
+            border: 1px solid rgba(255, 209, 102, 0.42);
             border-radius: 19px;
             padding: 13px 14px;
             display: flex;
@@ -1384,7 +1391,7 @@
             border: 1.5px solid #ffd166;
             background: linear-gradient(150deg, rgba(136, 14, 38, 0.94), rgba(36, 3, 10, 0.97));
         }
-        .rank-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; gap: 8px; }
+        .rank-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; gap: 8px; }
         .rank-pos {
             display: inline-flex;
             align-items: center;
@@ -1405,10 +1412,10 @@
             padding: 5px 10px;
             border-radius: 10px;
             flex-shrink: 0;
-            font-size: 10.5px;
+            font-size: 11px;
         }
         .rank-notes-box {
-            font-size: 10px;
+            font-size: 11px;
             color: #f6d5dc;
             background: rgba(18, 2, 6, 0.76);
             border-left: 2.5px solid #ffd166;
@@ -1423,7 +1430,7 @@
             margin-top: 5px;
             padding: 3px 9px;
             border-radius: 8px;
-            font-size: 9.5px;
+            font-size: 10px;
             font-weight: 700;
             background: linear-gradient(135deg, rgba(255, 241, 184, 0.22), rgba(255, 209, 102, 0.14));
             border: 1px solid rgba(255, 209, 102, 0.55);
@@ -1433,7 +1440,7 @@
         /* 25 WEEKS TIMELINE CARDS */
         .weeks-25-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .week-mini-box {
-            background: linear-gradient(155deg, rgba(48, 5, 15, 0.9), rgba(22, 2, 7, 0.95));
+            background: rgba(44, 5, 14, 0.9);
             border: 1px solid rgba(255, 209, 102, 0.34);
             border-radius: 16px;
             padding: 11px 8px;
@@ -1446,12 +1453,11 @@
             background: linear-gradient(145deg, rgba(164, 14, 43, 0.95), rgba(66, 6, 18, 0.97));
         }
         .week-mini-num {
-            font-family: var(--font-display);
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 800;
             color: #fff6cc;
         }
-        .week-mini-type { font-size: 8.5px; color: #f3c6cf; margin-top: 3px; font-weight: 600; }
+        .week-mini-type { font-size: 9.5px; color: #f3c6cf; margin-top: 3px; font-weight: 500; }
 
         /* CUSTOM GOLD VECTOR SVG BOTTOM NAVIGATION BAR */
         .gv-bottom-nav {
@@ -1460,10 +1466,10 @@
             right: 0;
             bottom: 0;
             padding: 8px 10px calc(10px + var(--safe-bottom));
-            background: linear-gradient(180deg, rgba(24, 2, 8, 0.94), rgba(12, 1, 4, 0.99));
+            background: rgba(18, 2, 6, 0.96);
             backdrop-filter: blur(24px) saturate(150%);
             -webkit-backdrop-filter: blur(24px) saturate(150%);
-            border-top: 1px solid rgba(255, 209, 102, 0.38);
+            border-top: 1px solid rgba(255, 209, 102, 0.34);
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 5px;
@@ -1477,7 +1483,7 @@
             justify-content: center;
             gap: 4px;
             padding: 7px 2px;
-            border-radius: 15px;
+            border-radius: 14px;
             border: 1px solid transparent;
             background: transparent;
             color: rgba(255, 214, 222, 0.56);
@@ -1493,10 +1499,10 @@
             stroke-width: 1.85;
             stroke-linecap: round;
             stroke-linejoin: round;
-            transition: transform 0.2s var(--spring-tactile), filter 0.2s ease;
+            transition: transform 0.2s var(--spring-tactile);
         }
         .gv-tab-label {
-            font-size: 9.5px;
+            font-size: 10px;
             font-weight: 700;
             white-space: nowrap;
         }
@@ -1507,22 +1513,22 @@
         }
         .gv-tab-item.active .gv-tab-svg {
             stroke: #ffd166;
-            transform: translateY(-1px) scale(1.12);
+            transform: translateY(-1px) scale(1.1);
         }
 
-        /* BOTTOM SHEET MODAL (NATIVE DRAWER) */
+        /* VAUL-STYLE BOTTOM SHEET MODAL */
         .gv-sheet-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(8, 1, 3, 0.74);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            background: rgba(8, 1, 3, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             z-index: 360;
             display: none;
             align-items: flex-end;
             justify-content: center;
             opacity: 0;
-            transition: opacity 0.22s ease;
+            transition: opacity 0.28s ease;
         }
         .gv-sheet-backdrop.open {
             display: flex;
@@ -1543,7 +1549,7 @@
             gap: 10px;
             overflow-y: auto;
             transform: translateY(100%);
-            transition: transform 0.28s var(--spring-smooth);
+            transition: transform 0.34s var(--spring-smooth);
             box-shadow: 0 -18px 46px rgba(0, 0, 0, 0.78);
         }
         .gv-sheet-backdrop.open .gv-bottom-sheet {
@@ -1564,8 +1570,7 @@
             margin-bottom: 4px;
         }
         .gv-sheet-title {
-            font-family: var(--font-display);
-            font-size: 15px;
+            font-size: 16px;
             font-weight: 800;
             color: #fff6cc;
         }
@@ -1577,7 +1582,7 @@
             background: rgba(255, 209, 102, 0.14);
             color: #fff1b8;
             font-size: 13px;
-            font-weight: 900;
+            font-weight: 800;
             cursor: pointer;
         }
 
@@ -1623,7 +1628,6 @@
             border-radius: 20px;
             background: linear-gradient(135deg, rgba(138, 12, 36, 0.92), rgba(46, 4, 12, 0.96));
             border: 2px solid #ffd166;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
         }
 
         .reveal-spotlight-card {
@@ -1632,7 +1636,7 @@
             border-radius: 26px;
             padding: 24px 16px;
             text-align: center;
-            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.7), 0 0 36px rgba(255, 209, 102, 0.28);
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.7);
             animation: stageCardPop 0.35s var(--spring-smooth);
         }
         .reveal-spotlight-card.champion-mode {
@@ -1645,8 +1649,8 @@
         }
 
         .reveal-media-box {
-            width: 104px;
-            height: 104px;
+            width: 108px;
+            height: 108px;
             margin: 0 auto 10px;
             border-radius: 24px;
             border: 2px solid #ffd166;
@@ -1655,7 +1659,6 @@
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65);
         }
         .reveal-media-box img {
             width: 100%;
@@ -1666,7 +1669,6 @@
             font-size: 76px;
             line-height: 1;
             display: inline-block;
-            transform-origin: left center;
             animation: royalFlagWave 1.7s ease-in-out infinite;
         }
         @keyframes royalFlagWave {
@@ -1679,7 +1681,7 @@
             background: rgba(255, 209, 102, 0.18);
             border: 1px solid #ffd166;
             color: #fff1b8;
-            font-size: 10px;
+            font-size: 10.5px;
             font-weight: 800;
             padding: 4px 12px;
             border-radius: 999px;
@@ -1687,29 +1689,27 @@
         }
 
         .reveal-user-profile {
-            font-family: var(--font-display);
-            font-size: 19px;
+            font-size: 20px;
             font-weight: 800;
             color: #fff1b8;
             margin-top: 4px;
         }
-        .reveal-user-handle { font-size: 11px; font-weight: 600; color: #ffd6de; margin-top: 2px; }
-        .reveal-country-line { font-size: 12px; font-weight: 700; color: #ffd166; margin-top: 8px; }
+        .reveal-user-handle { font-size: 12px; font-weight: 600; color: #ffd6de; margin-top: 2px; }
+        .reveal-country-line { font-size: 13px; font-weight: 700; color: #ffd166; margin-top: 8px; }
         .reveal-clip-badge {
             display: inline-block;
             margin-top: 8px;
             padding: 4px 10px;
             border-radius: 999px;
-            font-size: 9.5px;
+            font-size: 10px;
             font-weight: 700;
             background: rgba(255, 209, 102, 0.16);
             color: #fff1b8;
             border: 1px solid rgba(255, 209, 102, 0.45);
         }
         .reveal-pts-big {
-            font-family: var(--font-display);
-            font-size: 28px;
-            font-weight: 900;
+            font-size: 30px;
+            font-weight: 800;
             color: #ffffff;
             margin-top: 10px;
         }
@@ -1720,16 +1720,13 @@
             border-radius: 26px;
             padding: 26px 18px;
             text-align: center;
-            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.75);
         }
         .finale-credit-text {
             margin-top: 16px;
             padding-top: 12px;
             border-top: 1px solid rgba(255, 209, 102, 0.35);
-            font-family: var(--font-display);
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 800;
-            letter-spacing: 0.8px;
             color: #ffd166;
         }
 
@@ -1743,7 +1740,7 @@
             color: #240208;
             padding: 10px 18px;
             border-radius: 999px;
-            font-size: 10.5px;
+            font-size: 11px;
             font-weight: 800;
             z-index: 1000;
             opacity: 0;
@@ -1758,7 +1755,7 @@
 </head>
 <body>
 
-    <div class="glitter-toast" id="glitterToast">GOLDEN LOUNGE AKTİF</div>
+    <div class="glitter-toast" id="glitterToast">Golden Lounge Aktif</div>
 
     <header class="velvet-header">
         <div class="club-brand">GOLDEN LOUNGE</div>
@@ -1788,7 +1785,7 @@
 
     <!-- GOLDENVISION NATIVE APP -->
     <div class="gv-fullscreen-stage" id="gvStageModal">
-        <!-- MULTI-LAYER REALISTIC VELVET CURTAIN -->
+        <!-- SLOW REALISTIC VELVET CURTAIN -->
         <div class="gv-curtain-stage" id="gvCurtainStage">
             <div class="gv-curtain-beam"></div>
             <div class="gv-curtain-pelmet"></div>
@@ -1796,7 +1793,7 @@
             <div class="gv-curtain-right"><div class="gv-curtain-tassel"></div></div>
         </div>
 
-        <!-- TOP GALA BAR -->
+        <!-- TOP APP BAR -->
         <div class="gv-app-header">
             <div class="gv-app-identity">
                 <div class="gv-app-emblem">
@@ -1819,7 +1816,7 @@
                 <button class="gv-icon-circle-btn tactile-surface" onclick="refreshGoldenVision(true)" title="Yenile">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                 </button>
-                <button class="gv-exit-btn tactile-surface" onclick="closeGoldenVision()">ÇIKIŞ</button>
+                <button class="gv-exit-btn tactile-surface" onclick="closeGoldenVision()">Çıkış</button>
             </div>
         </div>
 
@@ -1829,11 +1826,11 @@
             <div class="gv-panel active" id="panel-sahne">
                 <div class="gv-stage-hero tactile-surface" id="gvHero3dCard">
                     <div class="gv-hero-chips">
-                        <span class="gv-hero-chip hot num-tab" id="gvHeroWeekBadge">HAFTA 1</span>
+                        <span class="gv-hero-chip hot num-tab" id="gvHeroWeekBadge">Hafta 1</span>
                         <span class="gv-hero-chip num-tab" id="gvHeroLimitBadge">75M / 50M</span>
-                        <span class="gv-hero-chip num-tab" id="gvHeroDurBadge">120 SN</span>
+                        <span class="gv-hero-chip num-tab" id="gvHeroDurBadge">120 sn</span>
                     </div>
-                    <div class="gv-hero-title" id="gvConceptTitle">Saray Gala Sahnesi Hazırlanıyor</div>
+                    <div class="gv-hero-title" id="gvConceptTitle">Gala Sahnesi Hazırlanıyor</div>
                     <div class="gv-hero-desc" id="gvRuleNote">Bu haftanın sahne kuralları yükleniyor...</div>
                 </div>
 
@@ -1843,25 +1840,25 @@
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     </div>
                     <div style="flex:1; min-width:0;">
-                        <div style="font-family:var(--font-display); font-size:13px; font-weight:800; color:#fff6cc;">Haftalık Sahne Seçimin</div>
+                        <div style="font-size:14px; font-weight:800; color:#fff6cc;">Haftalık Sahne Seçimin</div>
                         <div class="palace-muted" id="gvMyEntrySummary" style="margin-top:2px;">Sahnedeki yerin hazır — ülkene şarkını seç.</div>
                     </div>
                     <div style="font-size:18px; color:#ffd166; font-weight:800;">›</div>
                 </div>
 
-                <!-- 3D GALA AKSİYON KARTLARI -->
+                <!-- AKSİYON KARTLARI -->
                 <div class="gv-quick-tiles">
                     <div class="gv-action-tile primary-tile tactile-surface" onclick="openGvEntrySheet()">
-                        <div class="gv-tile-kicker">KATILIM</div>
+                        <div class="gv-tile-kicker">Katılım</div>
                         <div>
                             <div class="gv-tile-title">Sahneye Başvur</div>
                             <div class="gv-tile-sub">Ülke, şarkı ve görsel seç</div>
                         </div>
                     </div>
                     <div class="gv-action-tile secondary-tile tactile-surface" onclick="switchGvTab('sarkilar')">
-                        <div class="gv-tile-kicker">SPOTIFY SAHNE</div>
+                        <div class="gv-tile-kicker">Müzik</div>
                         <div>
-                            <div class="gv-tile-title">Sahne Listesi</div>
+                            <div class="gv-tile-title">Şarkı Listesi</div>
                             <div class="gv-tile-sub num-tab" id="gvTileTrackCount">Performansları dinle</div>
                         </div>
                     </div>
@@ -1878,7 +1875,7 @@
                 <div class="palace-card">
                     <div class="palace-card-header">
                         <div class="palace-card-title">Gala Yorumları</div>
-                        <span style="font-size:10px; font-weight:700; color:#ffd166;" id="gvCommentsLockNote">Durum kontrol ediliyor</span>
+                        <span style="font-size:10.5px; font-weight:700; color:#ffd166;" id="gvCommentsLockNote">Durum kontrol ediliyor</span>
                     </div>
                     <div id="gvCommentsList" style="display:flex; flex-direction:column; gap:6px; max-height:160px; overflow-y:auto; margin-bottom:10px;"></div>
                     <div class="gv-comment-composer">
@@ -1891,23 +1888,24 @@
                 </div>
             </div>
 
-            <!-- TAB 2: ŞARKILAR (SPOTIFY STAGE + GLASS DRAWER + FULL VIEW) -->
+            <!-- TAB 2: ŞARKILAR (SPOTIFY STAGE + GLASS PLAYLIST DRAWER + FULL VIEW) -->
             <div class="gv-panel" id="panel-sarkilar">
-                <div class="sp-stage-banner tactile-surface" id="spTopEmptyStage" onclick="openGlassPlaylistDrawer()">
-                    <div class="sp-banner-top">
-                        <span class="sp-gesture-pill">Dokun / Sağa Kaydır: Liste</span>
+                <div class="sp-editorial-hero tactile-surface" id="spTopEmptyStage" onclick="openGlassPlaylistDrawer()">
+                    <div class="sp-editorial-gradient"></div>
+                    <div class="sp-gesture-hint-row">
+                        <span class="sp-gesture-pill">Dokun / Sağa Kaydır: Şarkı Listesi</span>
                         <span class="sp-gesture-pill">Sola Kaydır: Tam Ekran</span>
                     </div>
-                    <div class="sp-banner-main">
-                        <div class="sp-banner-art" id="spStageArtBox">🎵</div>
-                        <div style="min-width:0; flex:1;">
-                            <div style="font-family:var(--font-display); font-size:15px; font-weight:800; color:#fff8d6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="spStageHeroTitle">GoldenVision Sahne Listesi</div>
-                            <div class="palace-muted" id="spStageHeroSub" style="margin-top:3px;">Üst sahneye dokunarak şeffaf listeyi aç veya parçaya dokun.</div>
+                    <div class="sp-editorial-content">
+                        <div class="sp-editorial-title" id="spStageHeroTitle">GoldenVision Şarkı Listesi</div>
+                        <div class="sp-editorial-sub" id="spStageHeroSub">Üst alana dokunarak şarkı listesini aç veya parçaya bas.</div>
+                        <div class="sp-editorial-bar">
+                            <div class="sp-editorial-actions">
+                                <button class="sp-pill-btn tactile-surface" onclick="event.stopPropagation(); openGlassPlaylistDrawer()">Şarkı Listesi</button>
+                                <button class="sp-pill-btn tactile-surface" onclick="event.stopPropagation(); openFullSongView(activeTrackIndex >= 0 ? activeTrackIndex : 0)">Tam Ekran</button>
+                            </div>
+                            <button class="sp-green-play-fab tactile-surface" onclick="event.stopPropagation(); playSongByIndex(activeTrackIndex >= 0 ? activeTrackIndex : 0)" title="Oynat">▶</button>
                         </div>
-                    </div>
-                    <div class="sp-banner-actions">
-                        <button class="sp-ghost-btn tactile-surface" onclick="event.stopPropagation(); openGlassPlaylistDrawer()">Şeffaf Listeyi Aç</button>
-                        <button class="sp-ghost-btn tactile-surface" onclick="event.stopPropagation(); openFullSongView(activeTrackIndex >= 0 ? activeTrackIndex : 0)">Tam Görünüm</button>
                     </div>
                 </div>
 
@@ -1920,9 +1918,9 @@
                     <div class="vote-vault-top">
                         <div>
                             <div class="palace-card-title" style="margin-bottom:2px;">Eurovision Puan Kasası</div>
-                            <div style="font-size:10px; color:#ffd6de;" id="gvVotingSubNote">Her puan yalnızca tek bir ülkeye verilir.</div>
+                            <div style="font-size:10.5px; color:#ffd6de;" id="gvVotingSubNote">Her puan yalnızca tek bir ülkeye verilir.</div>
                         </div>
-                        <div class="num-tab" style="font-size:11px; font-weight:800; color:#240208; background:linear-gradient(135deg,#fff4c2,#ffd166); padding:5px 10px; border-radius:10px;" id="gvVoteCounterBadge">0 / 0</div>
+                        <div class="num-tab" style="font-size:11.5px; font-weight:800; color:#240208; background:linear-gradient(135deg,#fff4c2,#ffd166); padding:5px 10px; border-radius:10px;" id="gvVoteCounterBadge">0 / 0</div>
                     </div>
                     <div class="vote-vault-chips num-tab" id="gvVaultRemainingChips"></div>
                 </div>
@@ -1935,14 +1933,14 @@
                 <div class="palace-card">
                     <div class="palace-card-header">
                         <div class="palace-card-title" style="margin-bottom:0;">Final Şöleni &amp; Puan Matrisi</div>
-                        <button class="palace-gold-btn tactile-surface" style="width:auto; min-height:36px; padding:6px 14px; font-size:10px;" onclick="startFestivalSequence()">Şöleni Başlat</button>
+                        <button class="palace-gold-btn tactile-surface" style="width:auto; min-height:36px; padding:6px 14px; font-size:11px;" onclick="startFestivalSequence()">Şöleni Başlat</button>
                     </div>
                     <div class="matrix-scroll" id="gvMatrixContainer"></div>
                 </div>
                 <div class="palace-card">
                     <div class="palace-card-header">
                         <div class="palace-card-title" style="margin-bottom:0;">Gala Sıralaması</div>
-                        <span style="font-size:9.5px; font-weight:700; color:#ffd166;" id="gvIdentityRevealStatus">Final sonrası yarışmacılar açılır</span>
+                        <span style="font-size:10px; font-weight:700; color:#ffd166;" id="gvIdentityRevealStatus">Final sonrası yarışmacılar açılır</span>
                     </div>
                     <div id="gvRankingContainer" style="display:flex; flex-direction:column; gap:9px;"></div>
                 </div>
@@ -1981,13 +1979,13 @@
             </div>
         </div>
 
-        <!-- LEFT-TO-RIGHT GLASS PLAYLIST DRAWER (SLIP-DRAG REORDERABLE) -->
+        <!-- LEFT-TO-RIGHT REALISTIC TRANSLUCENT GLASS PLAYLIST DRAWER (DRAG TO REORDER) -->
         <div class="gv-glass-drawer-backdrop" id="gvGlassDrawerBackdrop" onclick="if(event.target===this) closeGlassPlaylistDrawer()">
             <div class="gv-glass-drawer-panel" id="gvGlassDrawerPanel">
                 <div class="gv-drawer-header">
                     <div>
-                        <div style="font-family:var(--font-display); font-size:15px; font-weight:800; color:#fff8d6;">Sahne Şarkı Sırası</div>
-                        <div style="font-size:10px; color:#ffd6de; margin-top:2px;">Tutamacı sürükleyerek sırayı kaygan değiştir</div>
+                        <div style="font-size:16px; font-weight:800; color:#fff8d6;">Şarkı Listesi</div>
+                        <div style="font-size:11px; color:#ffd6de; margin-top:2px;">Şarkıyı tutup yukarı veya aşağı kaydırarak sırayı ayarla</div>
                     </div>
                     <button class="gv-sheet-close tactile-surface" onclick="closeGlassPlaylistDrawer()">✕</button>
                 </div>
@@ -2001,10 +1999,10 @@
             <div class="gv-fp-topbar">
                 <button class="gv-icon-circle-btn tactile-surface" onclick="closeFullSongView()" title="Geri">‹</button>
                 <div style="text-align:center;">
-                    <div style="font-size:9.5px; font-weight:700; color:#ffd166; letter-spacing:0.6px;">GOLDENVISION SAHNE ÇALAR</div>
-                    <div style="font-size:11px; font-weight:700; color:#fff6cc;" id="fpCountryHeader">Ülke Performansı</div>
+                    <div style="font-size:10px; font-weight:700; color:#ffd166;">Şimdi Çalıyor</div>
+                    <div style="font-size:12px; font-weight:700; color:#fff6cc;" id="fpCountryHeader">Ülke Performansı</div>
                 </div>
-                <button class="gv-icon-circle-btn tactile-surface" onclick="closeFullSongView(); openGlassPlaylistDrawer();" title="Liste">☰</button>
+                <button class="gv-icon-circle-btn tactile-surface" onclick="closeFullSongView(); openGlassPlaylistDrawer();" title="Şarkı Listesi">☰</button>
             </div>
 
             <div class="gv-fp-artwork-wrap" id="fpArtworkBox">
@@ -2035,8 +2033,8 @@
             </div>
 
             <div class="gv-fp-quick-row">
-                <button class="sp-ghost-btn tactile-surface" onclick="playActiveClipOnly()">Kesiti Dinle</button>
-                <button class="sp-ghost-btn tactile-surface" onclick="closeFullSongView(); switchGvTab('oylama');">Puan Vermeye Geç</button>
+                <button class="sp-pill-btn tactile-surface" style="min-height:42px; font-size:11.5px;" onclick="playActiveClipOnly()">Kesiti Dinle</button>
+                <button class="sp-pill-btn tactile-surface" style="min-height:42px; font-size:11.5px;" onclick="closeFullSongView(); switchGvTab('oylama');">Puan Vermeye Geç</button>
             </div>
         </div>
 
@@ -2086,7 +2084,7 @@
             </button>
         </nav>
 
-        <!-- BOTTOM SHEET: BAŞVURU FORMU -->
+        <!-- VAUL-STYLE BOTTOM SHEET: BAŞVURU FORMU -->
         <div class="gv-sheet-backdrop" id="gvEntrySheet" onclick="if(event.target===this) closeGvEntrySheet()">
             <div class="gv-bottom-sheet" id="gvEntrySheetCard">
                 <div class="gv-sheet-handle"></div>
@@ -2122,13 +2120,13 @@
             <canvas class="firework-canvas" id="fireworkCanvas"></canvas>
             <div class="festival-content-layer">
                 <div class="firework-banner">
-                    <div style="font-family:var(--font-display); font-size:14px; font-weight:800; color:#fff1b8;">GoldenVision Final Şöleni</div>
-                    <div style="font-size:10px; color:#ffd6de; margin-top:3px;">Sıralama, görseller ve yarışmacılar sahnede açıklanıyor</div>
+                    <div style="font-size:15px; font-weight:800; color:#fff1b8;">GoldenVision Final Şöleni</div>
+                    <div style="font-size:11px; color:#ffd6de; margin-top:3px;">Sıralama, görseller ve yarışmacılar sahnede açıklanıyor</div>
                 </div>
 
                 <div id="festivalSpotlightView">
                     <div class="reveal-spotlight-card" id="revealCardBox">
-                        <div class="reveal-rank-pill num-tab" id="revRankBadge">SIRALAMA #1</div>
+                        <div class="reveal-rank-pill num-tab" id="revRankBadge">Sıralama #1</div>
                         <div class="reveal-media-box" id="revMediaBox">
                             <div class="reveal-flag-wave" id="revFlag">🏳️</div>
                         </div>
@@ -2137,7 +2135,7 @@
                         <div class="reveal-country-line" id="revCountryLine">Ülke • "Şarkı"</div>
                         <div class="reveal-clip-badge num-tab" id="revClipBadge">Sahne Kesiti</div>
                         <div class="reveal-pts-big num-tab" id="revScore">0 PUAN</div>
-                        <div class="num-tab" style="font-size:10px; color:#ffd166; margin-top:6px;" id="revCounter">1 / 1</div>
+                        <div class="num-tab" style="font-size:10.5px; color:#ffd166; margin-top:6px;" id="revCounter">1 / 1</div>
                     </div>
                 </div>
 
@@ -2146,8 +2144,8 @@
                         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:8px;">
                             <path d="M3 18h18M4 15l2-9 6 5 6-5 2 9H4z"/>
                         </svg>
-                        <div style="font-family:var(--font-display); font-size:16px; font-weight:800; color:#fff1b8;">Tebrikler Tüm Yarışmacılara</div>
-                        <div style="font-size:11px; color:#ffd6de; margin-top:8px; line-height:1.55;">
+                        <div style="font-size:17px; font-weight:800; color:#fff1b8;">Tebrikler Tüm Yarışmacılara</div>
+                        <div style="font-size:11.5px; color:#ffd6de; margin-top:8px; line-height:1.55;">
                             Final gecesi tamamlandı. Artık tüm ülkelerin arkasındaki yarışmacılar ve oylar açık liderlik tablosunda görüntülenebilir.
                         </div>
                         <div class="finale-credit-text">Breskavica ve Golden Ekibi Sundu</div>
@@ -2171,6 +2169,7 @@
                 if (!tg || !tg.HapticFeedback) return;
                 if (kind === 'success') tg.HapticFeedback.notificationOccurred('success');
                 else if (kind === 'error') tg.HapticFeedback.notificationOccurred('error');
+                else if (kind === 'warning') tg.HapticFeedback.notificationOccurred('warning');
                 else if (kind === 'heavy') tg.HapticFeedback.impactOccurred('heavy');
                 else if (kind === 'medium') tg.HapticFeedback.impactOccurred('medium');
                 else if (kind === 'selection') tg.HapticFeedback.selectionChanged();
@@ -2199,7 +2198,7 @@
                 const rect = heroCardEl.getBoundingClientRect();
                 const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
                 const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-                heroCardEl.style.transform = `perspective(950px) rotateX(${(-ny * 4.5).toFixed(2)}deg) rotateY(${(nx * 5.5).toFixed(2)}deg) scale(0.992)`;
+                heroCardEl.style.transform = `perspective(950px) rotateX(${(-ny * 4).toFixed(2)}deg) rotateY(${(nx * 5).toFixed(2)}deg) scale(0.992)`;
             }, { passive: true });
             const resetHeroTilt = () => { heroCardEl.style.transform = ''; };
             heroCardEl.addEventListener('pointerup', resetHeroTilt, { passive: true });
@@ -2346,7 +2345,7 @@
             }
         }
 
-        /* BOTTOM SHEET CONTROLS WITH LIVE DRAG */
+        /* VAUL-STYLE BOTTOM SHEET CONTROLS WITH LIVE DRAG */
         function openGvEntrySheet() {
             triggerHaptic('medium');
             playMlSfx('tap');
@@ -2392,17 +2391,29 @@
             sheetCurrentDy = 0;
         }, { passive: true });
 
-        /* LEFT-TO-RIGHT GLASS PLAYLIST DRAWER & SLIP-DRAG REORDER */
+        /* LEFT-TO-RIGHT REALISTIC GLASS PLAYLIST DRAWER (SLOW SMOOTH OPEN + SLIP DRAG) */
         function openGlassPlaylistDrawer() {
             triggerHaptic('medium');
             playMlSfx('tap');
             renderSlipReorderDrawer();
-            document.getElementById('gvGlassDrawerBackdrop').classList.add('open');
+            const backdrop = document.getElementById('gvGlassDrawerBackdrop');
+            backdrop.classList.add('open');
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    backdrop.classList.add('visible');
+                });
+            });
         }
         function closeGlassPlaylistDrawer() {
             triggerHaptic('light');
             playMlSfx('tap');
-            document.getElementById('gvGlassDrawerBackdrop').classList.remove('open');
+            const backdrop = document.getElementById('gvGlassDrawerBackdrop');
+            backdrop.classList.remove('visible');
+            setTimeout(() => {
+                if (!backdrop.classList.contains('visible')) {
+                    backdrop.classList.remove('open');
+                }
+            }, 460);
         }
 
         const drawerBackdrop = document.getElementById('gvGlassDrawerBackdrop');
@@ -2414,7 +2425,7 @@
         drawerBackdrop.addEventListener('touchend', (e) => {
             if (!drawerSwipeStartX) return;
             const dx = e.changedTouches[0].screenX - drawerSwipeStartX;
-            if (dx < -65) closeGlassPlaylistDrawer();
+            if (dx < -60) closeGlassPlaylistDrawer();
             drawerSwipeStartX = 0;
         }, { passive: true });
 
@@ -2430,7 +2441,7 @@
             listEl.innerHTML = ordered.map((ev, idx) => `
                 <div class="gv-slip-item ${idx === activeTrackIndex ? 'is-playing' : ''}" data-entry-id="${ev.entry_id}" onclick="playSongByIndex(${idx});">
                     <div class="track-left-info">
-                        <div class="track-flag-badge" style="width:42px;height:42px;">${renderBadgeMediaHtml(ev)}</div>
+                        <div class="track-flag-badge" style="width:44px;height:44px;">${renderBadgeMediaHtml(ev)}</div>
                         <div class="track-meta-col">
                             <div class="track-main-title">${idx + 1}. ${escapeHtml(ev.country)} — ${escapeHtml(ev.song)}</div>
                             <div class="track-sub-line">${escapeHtml(ev.artist)} • ${ev.clip_start_sec || 0}sn / ${ev.clip_duration_sec || 20}sn</div>
@@ -2464,11 +2475,13 @@
                         itemEl.style.transform = `translateY(${dy}px) scale(1.02)`;
                         const siblings = Array.from(listEl.querySelectorAll('.gv-slip-item'));
                         const curIdx = siblings.indexOf(itemEl);
-                        if (dy > itemHeight * 0.55 && curIdx < siblings.length - 1) {
+                        if (dy > itemHeight * 0.45 && curIdx < siblings.length - 1) {
                             listEl.insertBefore(siblings[curIdx + 1], itemEl);
+                            updateDrawerNumbers(listEl);
                             triggerHaptic('selection');
-                        } else if (dy < -itemHeight * 0.55 && curIdx > 0) {
+                        } else if (dy < -itemHeight * 0.45 && curIdx > 0) {
                             listEl.insertBefore(itemEl, siblings[curIdx - 1]);
+                            updateDrawerNumbers(listEl);
                             triggerHaptic('selection');
                         }
                     };
@@ -2496,6 +2509,15 @@
             });
         }
 
+        function updateDrawerNumbers(listEl) {
+            Array.from(listEl.querySelectorAll('.gv-slip-item')).forEach((el, idx) => {
+                const titleEl = el.querySelector('.track-main-title');
+                if (titleEl) {
+                    titleEl.innerText = titleEl.innerText.replace(/^\d+\.\s*/, `${idx + 1}. `);
+                }
+            });
+        }
+
         /* RIGHT-TO-LEFT FULL-VIEW NOW PLAYING STAGE */
         function openFullSongView(idx = 0) {
             const ordered = applyCustomTrackOrder((gvOverviewData && gvOverviewData.entries) || []);
@@ -2506,11 +2528,23 @@
             updateFullPlayerUI(ordered[targetIdx]);
             triggerHaptic('medium');
             playMlSfx('tap');
-            document.getElementById('gvFullPlayerOverlay').classList.add('open');
+            const overlay = document.getElementById('gvFullPlayerOverlay');
+            overlay.classList.add('open');
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    overlay.classList.add('visible');
+                });
+            });
         }
         function closeFullSongView() {
             triggerHaptic('light');
-            document.getElementById('gvFullPlayerOverlay').classList.remove('open');
+            const overlay = document.getElementById('gvFullPlayerOverlay');
+            overlay.classList.remove('visible');
+            setTimeout(() => {
+                if (!overlay.classList.contains('visible')) {
+                    overlay.classList.remove('open');
+                }
+            }, 400);
         }
 
         const fullPlayerOverlay = document.getElementById('gvFullPlayerOverlay');
@@ -2520,7 +2554,7 @@
         }, { passive: true });
         fullPlayerOverlay.addEventListener('touchend', (e) => {
             const dx = e.changedTouches[0].screenX - fpSwipeX;
-            if (dx > 75) closeFullSongView();
+            if (dx > 70) closeFullSongView();
         }, { passive: true });
 
         function updateFullPlayerUI(track) {
@@ -2541,7 +2575,7 @@
             document.getElementById('fpArtistName').innerText = track.artist || "Sanatçı";
             document.getElementById('fpSharerPillWrap').innerHTML = sharer
                 ? `<span class="track-owner-pill">${escapeHtml(sharer)}</span>`
-                : `<span style="font-size:10px; color:rgba(255,214,222,0.6);">Yarışmacı final şöleninde açıklanır</span>`;
+                : `<span style="font-size:11px; color:rgba(255,214,222,0.6);">Yarışmacı final şöleninde açıklanır</span>`;
             document.getElementById('fpPlayPauseBtn').innerText = centralAudio.paused ? "▶" : "⏸";
         }
 
@@ -2567,11 +2601,11 @@
             const dx = e.changedTouches[0].screenX - gvSwipeX;
             const dy = e.changedTouches[0].screenY - gvSwipeY;
             if (Math.abs(dx) > 62 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-                if (currentGvTab === 'sarkilar' && dx > 75) {
+                if (currentGvTab === 'sarkilar' && dx > 70) {
                     openGlassPlaylistDrawer();
                     return;
                 }
-                if (currentGvTab === 'sarkilar' && dx < -75 && activeTrackList.length > 0) {
+                if (currentGvTab === 'sarkilar' && dx < -70 && activeTrackList.length > 0) {
                     openFullSongView(activeTrackIndex >= 0 ? activeTrackIndex : 0);
                     return;
                 }
@@ -2712,7 +2746,12 @@
         }
         function playMlSfx(kind) {
             if (!soundEnabled) return;
-            if (kind === 'enter') { playTone(523.25, 0.13, 'triangle', 0, 0.14); playTone(659.25, 0.13, 'triangle', 0.06, 0.14); playTone(783.99, 0.22, 'sawtooth', 0.12, 0.12); }
+            if (kind === 'enter') {
+                playTone(392.00, 0.28, 'sine', 0, 0.12);
+                playTone(523.25, 0.34, 'triangle', 0.14, 0.14);
+                playTone(659.25, 0.42, 'triangle', 0.28, 0.14);
+                playTone(783.99, 0.55, 'sine', 0.44, 0.13);
+            }
             else if (kind === 'seal') { playTone(440, 0.09, 'square', 0, 0.11); playTone(880, 0.2, 'triangle', 0.07, 0.15); }
             else if (kind === 'twelve') { playTone(587.33, 0.11, 'triangle', 0, 0.15); playTone(783.99, 0.11, 'triangle', 0.07, 0.15); playTone(1046.5, 0.26, 'sine', 0.14, 0.17); }
             else if (kind === 'tap') { playTone(620, 0.05, 'sine', 0, 0.08); }
@@ -2925,15 +2964,23 @@
             if (tileCount) tileCount.innerText = `${ordered.length} sahne kaydı`;
 
             const featured = ordered[activeTrackIndex >= 0 ? activeTrackIndex : 0];
-            const stageArtBox = document.getElementById('spStageArtBox');
+            const heroStage = document.getElementById('spTopEmptyStage');
+            const existingBg = heroStage.querySelector('.sp-editorial-bg-img');
+            if (existingBg) existingBg.remove();
+
             if (featured) {
-                stageArtBox.innerHTML = renderBadgeMediaHtml(featured);
-                document.getElementById('spStageHeroTitle').innerText = `${featured.country} — ${featured.song}`;
-                document.getElementById('spStageHeroSub').innerText = `${featured.artist} • Üst sahneye dokun: şeffaf sıralama listesi`;
+                const bgUrl = getEntryMediaUrl(featured);
+                if (bgUrl) {
+                    const imgEl = document.createElement('img');
+                    imgEl.className = 'sp-editorial-bg-img';
+                    imgEl.src = bgUrl;
+                    heroStage.prepend(imgEl);
+                }
+                document.getElementById('spStageHeroTitle').innerText = `${featured.flag || ''} ${featured.country} — ${featured.song}`;
+                document.getElementById('spStageHeroSub').innerText = `${featured.artist} • ${ordered.length} performans sahnede`;
             } else {
-                stageArtBox.innerText = "🎵";
-                document.getElementById('spStageHeroTitle').innerText = "GoldenVision Sahne Listesi";
-                document.getElementById('spStageHeroSub').innerText = "Üst sahneye dokunarak şeffaf listeyi aç veya parçaya dokun.";
+                document.getElementById('spStageHeroTitle').innerText = "GoldenVision Şarkı Listesi";
+                document.getElementById('spStageHeroSub').innerText = "Üst alana dokunarak şarkı listesini aç veya parçaya bas.";
             }
 
             if (!ordered.length) {
@@ -2947,8 +2994,8 @@
                 const clipInfo = `${ev.clip_start_sec || 0} sn • ${ev.clip_duration_sec || 20} sn`;
                 const sharer = revealed ? formatSharerLabel(ev) : "";
                 const pillContent = isCur
-                    ? `<span class="eq-bars"><span></span><span></span><span></span></span>SAHNEDE`
-                    : (hasAudio ? '▶ DİNLE' : 'HAZIRLANIYOR');
+                    ? `<span class="eq-bars"><span></span><span></span><span></span></span>Çalıyor`
+                    : (hasAudio ? '▶ Dinle' : 'Hazırlanıyor');
                 return `
                     <div class="track-list-row tactile-surface ${idx === activeTrackIndex ? 'is-playing' : ''}" onclick="playSongByIndex(${idx}); openFullSongView(${idx});">
                         <div class="track-left-info">
@@ -3004,7 +3051,10 @@
             void curtainStage.offsetWidth;
             curtainStage.classList.add('active');
             stage.classList.add('open');
-            setTimeout(() => curtainStage.classList.remove('active'), 1180);
+            setTimeout(() => {
+                triggerHaptic('light');
+            }, 650);
+            setTimeout(() => curtainStage.classList.remove('active'), 1900);
             await refreshGoldenVision(false);
         }
         function closeGoldenVision() {
@@ -3044,7 +3094,7 @@
         }
 
         function cleanConceptHeading(weekType, concept) {
-            const wt = String(weekType || 'GALA HAFTASI').trim();
+            const wt = String(weekType || 'Gala Haftası').trim();
             const cp = String(concept || '').trim();
             if (!cp) return wt;
             if (cp.toLowerCase().startsWith(wt.toLowerCase())) return cp;
@@ -3060,11 +3110,11 @@
 
             document.getElementById('gvHeaderTitle').innerText = `GoldenVision • S${season}`;
             document.getElementById('gvHeaderWeek').innerText = `Hafta ${week} • ${wk.week_type || 'Gala Haftası'}`;
-            document.getElementById('gvHeroWeekBadge').innerText = `HAFTA ${week}`;
+            document.getElementById('gvHeroWeekBadge').innerText = `Hafta ${week}`;
             document.getElementById('gvHeroLimitBadge').innerText = wk.no_view_limit
-                ? "LİMİTSİZ KONSEPT"
+                ? "Limitsiz Konsept"
                 : `${st.max_views_million || 75}M / ${st.special_country_limit_million || 50}M`;
-            document.getElementById('gvHeroDurBadge').innerText = `${st.song_duration_sec || 120} SN`;
+            document.getElementById('gvHeroDurBadge').innerText = `${st.song_duration_sec || 120} sn`;
             document.getElementById('gvConceptTitle').innerText = cleanConceptHeading(wk.week_type, wk.concept);
             document.getElementById('gvRuleNote').innerText = wk.rule_note || '';
 
@@ -3073,7 +3123,7 @@
             if (notifs.length > 0) {
                 notifCard.style.display = 'block';
                 document.getElementById('gvNotificationsList').innerHTML = notifs.map(n =>
-                    `<div style="background:rgba(20,2,6,0.85); border:1px solid rgba(255,209,102,0.38); border-radius:12px; padding:9px 11px; font-size:10.5px; line-height:1.45;">
+                    `<div style="background:rgba(20,2,6,0.85); border:1px solid rgba(255,209,102,0.38); border-radius:12px; padding:9px 11px; font-size:11px; line-height:1.45;">
                         <b style="color:#ffd166;">${escapeHtml(n.title)}</b> — ${escapeHtml(n.message)}
                     </div>`
                 ).join('');
@@ -3081,7 +3131,7 @@
 
             const lockIcon = document.getElementById('gvLockIcon');
             if (data.ban_info && data.ban_info.banned) {
-                lockIcon.innerHTML = `<span style="font-size:13px;font-weight:900;">BAN</span>`;
+                lockIcon.innerHTML = `<span style="font-size:12px;font-weight:800;">BAN</span>`;
                 document.getElementById('gvMyEntrySummary').innerText = data.ban_info.reason;
             } else if (data.my_entry) {
                 const me = data.my_entry;
@@ -3100,7 +3150,7 @@
             document.getElementById('gvCommentsLockNote').innerText = commentsOpen ? "Yorumlar Açık" : "Yorumlar Kapalı";
             document.getElementById('gvCommentTargetSelect').innerHTML = (data.entries || []).map(e => `<option value="${e.entry_id}">${escapeHtml(e.flag)} ${escapeHtml(e.country)}</option>`).join('') || `<option value="0">Genel</option>`;
             document.getElementById('gvCommentsList').innerHTML = (data.comments || []).map(c =>
-                `<div style="background:rgba(20,2,6,0.82); padding:8px 10px; border-radius:11px; font-size:10.5px; line-height:1.45;"><b style="color:#ffd166;">@${escapeHtml(c.username)}</b>: ${escapeHtml(c.text)}</div>`
+                `<div style="background:rgba(20,2,6,0.82); padding:8px 10px; border-radius:11px; font-size:11px; line-height:1.45;"><b style="color:#ffd166;">@${escapeHtml(c.username)}</b>: ${escapeHtml(c.text)}</div>`
             ).join('') || `<div class="palace-muted">Sahne yorumları henüz açılmadı.</div>`;
 
             renderPlaylistPanel(data.entries || []);
@@ -3140,7 +3190,7 @@
                                     <div class="vote-song-title">${escapeHtml(ev.flag)} ${escapeHtml(ev.country)} — ${escapeHtml(ev.song)} ${isOwn ? '(Senin Ülken)' : ''}</div>
                                     <div class="vote-artist-sub">${escapeHtml(ev.artist)}${sharer ? ` • ${escapeHtml(sharer)}` : ''}</div>
                                 </div>
-                                <div class="vote-assigned-badge num-tab">${currentPts ? currentPts + ' PUAN' : 'BEKLİYOR'}</div>
+                                <div class="vote-assigned-badge num-tab">${currentPts ? currentPts + ' Puan' : 'Bekliyor'}</div>
                             </div>
                             <div class="pts-chip-row">${chips}</div>
                         </div>
@@ -3282,14 +3332,14 @@
             }
 
             if (!ranking.length) {
-                matrixEl.innerHTML = `<div style="padding:14px; font-size:10.5px; color:#f3c6cf;">Henüz puan tablosu oluşmadı.</div>`;
+                matrixEl.innerHTML = `<div style="padding:14px; font-size:11px; color:#f3c6cf;">Henüz puan tablosu oluşmadı.</div>`;
                 rankEl.innerHTML = `<div class="palace-muted">Sahne puanları bekleniyor...</div>`;
                 return;
             }
             const votersMap = {};
             ranking.forEach(row => Object.entries(row.votes_from || {}).forEach(([vid, vobj]) => { votersMap[vid] = vobj.flag || '🏳️'; }));
             const voterIds = Object.keys(votersMap);
-            const ths = `<th>ÜLKE${revealed ? ' / YARIŞMACI' : ''}</th>` + voterIds.map(vid => `<th>${escapeHtml(votersMap[vid])}</th>`).join('') + `<th>TOPLAM</th>`;
+            const ths = `<th>Ülke${revealed ? ' / Yarışmacı' : ''}</th>` + voterIds.map(vid => `<th>${escapeHtml(votersMap[vid])}</th>`).join('') + `<th>Toplam</th>`;
             const trs = ranking.map((row, idx) => {
                 const pos = String(idx + 1).padStart(2, '0');
                 const sharer = revealed ? formatSharerLabel(row) : "";
@@ -3298,7 +3348,7 @@
                     if (!info) return `<td class="cell-pts num-tab">-</td>`;
                     return `<td class="num-tab ${Number(info.pts) === 12 ? 'cell-twelve' : 'cell-pts'}">${info.pts}</td>`;
                 }).join('');
-                return `<tr><td style="text-align:left; font-weight:800;">${pos} ${escapeHtml(row.flag)} ${escapeHtml(row.country)}${sharer ? ` <span style="color:#ffd166; font-weight:700;">(${escapeHtml(sharer)})</span>` : ''}</td>${tds}<td class="num-tab" style="font-weight:900; color:#fff1b8;">${row.total}</td></tr>`;
+                return `<tr><td style="text-align:left; font-weight:700;">${pos} ${escapeHtml(row.flag)} ${escapeHtml(row.country)}${sharer ? ` <span style="color:#ffd166; font-weight:700;">(${escapeHtml(sharer)})</span>` : ''}</td>${tds}<td class="num-tab" style="font-weight:800; color:#fff1b8;">${row.total}</td></tr>`;
             }).join('');
             matrixEl.innerHTML = `<table class="score-matrix-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
 
@@ -3316,7 +3366,7 @@
                 const sharer = revealed ? formatSharerLabel(row) : "";
                 const sharerHtml = revealed
                     ? `<div class="sharer-reveal-badge">Şarkıyı Paylaşan: ${escapeHtml(sharer)}</div>`
-                    : `<div style="font-size:9.5px; color:rgba(255,214,222,0.58); margin-top:3px;">Yarışmacı kimliği final şöleninde açıklanır</div>`;
+                    : `<div style="font-size:10px; color:rgba(255,214,222,0.58); margin-top:3px;">Yarışmacı kimliği final şöleninde açıklanır</div>`;
 
                 return `
                     <div class="rank-card-block ${idx === 0 ? 'rank-gold' : ''}">
@@ -3324,10 +3374,10 @@
                             <div style="min-width:0;">
                                 <span class="rank-pos num-tab">#${idx + 1}</span>
                                 <b>${escapeHtml(row.flag)} ${escapeHtml(row.country)}</b> — ${escapeHtml(row.song)}
-                                <div style="font-size:10px; color:#ffd6de; margin-top:2px;">${escapeHtml(row.artist)}</div>
+                                <div style="font-size:10.5px; color:#ffd6de; margin-top:2px;">${escapeHtml(row.artist)}</div>
                                 ${sharerHtml}
                             </div>
-                            <div class="rank-score num-tab">${row.total} PUAN</div>
+                            <div class="rank-score num-tab">${row.total} Puan</div>
                         </div>
                         ${notesHtml}
                     </div>
@@ -3431,7 +3481,7 @@
             const durSec = Math.max(1, Number(item.clip_duration_sec || 20));
             const imgUrl = getEntryMediaUrl(item);
 
-            document.getElementById('revRankBadge').innerText = isFirstPlace ? "#1 GALA ŞAMPİYONU" : `SIRALAMA #${rankNumber}`;
+            document.getElementById('revRankBadge').innerText = isFirstPlace ? "#1 Gala Şampiyonu" : `Sıralama #${rankNumber}`;
             document.getElementById('revMediaBox').innerHTML = imgUrl
                 ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.country)}">`
                 : `<div class="reveal-flag-wave">${escapeHtml(item.flag || '🏳️')}</div>`;
@@ -3441,7 +3491,7 @@
             document.getElementById('revClipBadge').innerText = item.audio_url
                 ? `Sahne Kesiti: ${startSec} sn → +${durSec} sn`
                 : `Kesit Süresi: ${durSec} sn`;
-            document.getElementById('revScore').innerText = `${item.total} PUAN`;
+            document.getElementById('revScore').innerText = `${item.total} Puan`;
             document.getElementById('revCounter').innerText = `Sahne ${festivalIndex + 1} / ${totalCount}`;
             document.getElementById('festivalNextBtn').innerText = (festivalIndex + 1 < totalCount) ? "Sıradaki Ülkeyi Aç ›" : "Şöleni Tamamla ›";
 
