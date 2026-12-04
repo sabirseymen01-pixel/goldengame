@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>GOLDEN LOUNGE | Royal Velvet &amp; Stardust</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --purple-deep: #18072b;
@@ -13,11 +16,13 @@
             --text-pearl: #ffffff;
             --text-lavender: #e8c5ff;
             --foil-gold: #ffd166;
-            --gv-crimson-deep: #160207;
-            --gv-crimson-mid: #3a0511;
-            --gv-crimson-bright: #9e0b2b;
-            --gv-glass: rgba(36, 4, 12, 0.78);
-            --gv-glass-border: rgba(255, 209, 102, 0.34);
+            --gold-bright: #fff4c2;
+            --gold-deep: #c99322;
+            --crimson-velvet: #2c030e;
+            --gv-glass: rgba(34, 3, 11, 0.84);
+            --gv-glass-border: rgba(255, 209, 102, 0.36);
+            --font-display: "Cinzel", Georgia, serif;
+            --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
             --safe-bottom: env(safe-area-inset-bottom, 0px);
             --safe-top: env(safe-area-inset-top, 0px);
         }
@@ -26,7 +31,7 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            font-family: var(--font-body);
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }
@@ -44,6 +49,10 @@
         input, select, textarea {
             user-select: text;
             -webkit-user-select: text;
+        }
+
+        .num-tab {
+            font-variant-numeric: tabular-nums;
         }
 
         body {
@@ -91,7 +100,8 @@
             gap: 8px;
         }
         .club-brand {
-            font-size: 11px;
+            font-family: var(--font-display);
+            font-size: 12px;
             font-weight: 900;
             letter-spacing: 2px;
             background: linear-gradient(90deg, #fff3b0, #f5cb5c, #ffffff);
@@ -106,7 +116,7 @@
             border-radius: 10px;
             padding: 6px 10px;
             font-size: 9px;
-            font-weight: 900;
+            font-weight: 800;
             cursor: pointer;
             transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
@@ -117,7 +127,7 @@
             padding: 6px 11px;
             border-radius: 10px;
             font-size: 9px;
-            font-weight: 900;
+            font-weight: 800;
             border: 1px solid var(--border-gold);
         }
 
@@ -145,8 +155,15 @@
             justify-content: space-between;
             flex-shrink: 0;
         }
-        .spotlight-text h3 { font-size: 11px; font-weight: 900; color: #fff3b0; text-transform: uppercase; }
-        .spotlight-text p { font-size: 8.5px; color: var(--text-lavender); margin-top: 3px; }
+        .spotlight-text h3 {
+            font-family: var(--font-display);
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #fff3b0;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+        }
+        .spotlight-text p { font-size: 9px; color: var(--text-lavender); margin-top: 3px; }
 
         .member-pager-viewport {
             width: 100%;
@@ -271,25 +288,26 @@
         .glitter-dot.active { width: 18px; border-radius: 6px; background: #fff3b0; }
 
         /* =====================================================================
-           👑 GOLDENVISION NATIVE APP SHELL (PLAY STORE / MOBILE APP EXPERIENCE)
+           👑 GOLDENVISION ROYAL GALA 3D NATIVE APP SHELL
            ===================================================================== */
         .gv-fullscreen-stage {
             position: fixed;
             inset: 0;
             width: 100vw;
             height: 100vh;
+            perspective: 1100px;
             background:
-                radial-gradient(circle at 50% -8%, rgba(255, 209, 102, 0.32) 0%, transparent 46%),
-                radial-gradient(circle at 12% 35%, rgba(225, 29, 72, 0.28) 0%, transparent 50%),
-                radial-gradient(circle at 88% 72%, rgba(212, 175, 55, 0.22) 0%, transparent 52%),
-                linear-gradient(170deg, #2c030d 0%, #170106 52%, #0c0003 100%);
+                radial-gradient(circle at 50% -10%, rgba(255, 209, 102, 0.34) 0%, transparent 48%),
+                radial-gradient(circle at 12% 35%, rgba(215, 24, 66, 0.32) 0%, transparent 52%),
+                radial-gradient(circle at 88% 74%, rgba(212, 175, 55, 0.24) 0%, transparent 52%),
+                linear-gradient(175deg, #2c030e 0%, #150106 54%, #090002 100%);
             z-index: 300;
             display: none;
             flex-direction: column;
             overflow: hidden;
             opacity: 0;
             transform: translateY(18px) scale(0.985);
-            transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .gv-fullscreen-stage.open {
             display: flex;
@@ -302,10 +320,10 @@
             inset: 0;
             pointer-events: none;
             background-image:
-                radial-gradient(2px 2px at 14% 16%, rgba(255, 209, 102, 0.7), transparent),
+                radial-gradient(2px 2px at 14% 16%, rgba(255, 209, 102, 0.72), transparent),
                 radial-gradient(1.5px 1.5px at 38% 24%, rgba(255, 77, 109, 0.75), transparent),
-                radial-gradient(2px 2px at 72% 14%, rgba(255, 241, 184, 0.65), transparent),
-                radial-gradient(1.5px 1.5px at 86% 36%, rgba(255, 209, 102, 0.6), transparent);
+                radial-gradient(2px 2px at 72% 14%, rgba(255, 241, 184, 0.68), transparent),
+                radial-gradient(1.5px 1.5px at 86% 36%, rgba(255, 209, 102, 0.62), transparent);
             animation: crimsonGlitter 3.2s infinite alternate ease-in-out;
         }
         @keyframes crimsonGlitter { 0% { opacity: 0.45; } 100% { opacity: 0.95; } }
@@ -314,16 +332,46 @@
             pointer-events: none;
         }
 
-        /* NATIVE TOP APP BAR */
+        /* VELVET CURTAIN ENTRANCE */
+        .gv-curtain-left, .gv-curtain-right {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: 52vw;
+            z-index: 390;
+            pointer-events: none;
+            opacity: 0;
+            background:
+                repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.24) 0px, rgba(0, 0, 0, 0.24) 12px, transparent 12px, transparent 26px),
+                linear-gradient(180deg, #6b071c 0%, #33020d 55%, #170105 100%);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.75);
+        }
+        .gv-curtain-left { left: 0; border-right: 2px solid rgba(255, 209, 102, 0.75); }
+        .gv-curtain-right { right: 0; border-left: 2px solid rgba(255, 209, 102, 0.75); }
+        .gv-curtain-left.parting { animation: curtainOpenLeft 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .gv-curtain-right.parting { animation: curtainOpenRight 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        @keyframes curtainOpenLeft {
+            0% { opacity: 1; transform: translateX(0); }
+            75% { opacity: 1; }
+            100% { opacity: 0; transform: translateX(-105%); }
+        }
+        @keyframes curtainOpenRight {
+            0% { opacity: 1; transform: translateX(0); }
+            75% { opacity: 1; }
+            100% { opacity: 0; transform: translateX(105%); }
+        }
+
+        /* TOP GALA HEADER */
         .gv-app-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: calc(10px + var(--safe-top)) 14px 10px;
-            background: rgba(26, 2, 8, 0.86);
-            backdrop-filter: blur(20px) saturate(140%);
-            -webkit-backdrop-filter: blur(20px) saturate(140%);
-            border-bottom: 1px solid rgba(255, 209, 102, 0.28);
+            background: linear-gradient(180deg, rgba(32, 3, 10, 0.94), rgba(20, 2, 7, 0.88));
+            backdrop-filter: blur(22px) saturate(145%);
+            -webkit-backdrop-filter: blur(22px) saturate(145%);
+            border-bottom: 1px solid rgba(255, 209, 102, 0.34);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
             z-index: 20;
             flex-shrink: 0;
             gap: 10px;
@@ -335,23 +383,27 @@
             min-width: 0;
         }
         .gv-app-emblem {
-            width: 38px;
-            height: 38px;
-            border-radius: 13px;
-            background: linear-gradient(145deg, #d9163a, #630517);
+            width: 40px;
+            height: 40px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #e11d48 0%, #7f0921 65%, #3d0310 100%);
             border: 1.5px solid #ffd166;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 19px;
-            box-shadow: 0 6px 16px rgba(217, 22, 58, 0.45);
+            box-shadow:
+                0 8px 18px rgba(217, 22, 58, 0.5),
+                inset 0 1px 1px rgba(255, 246, 204, 0.55),
+                inset 0 -3px 6px rgba(0, 0, 0, 0.55);
             flex-shrink: 0;
         }
         .gv-logo-text {
+            font-family: var(--font-display);
             font-size: 13px;
             font-weight: 900;
-            letter-spacing: 0.6px;
-            background: linear-gradient(90deg, #fff6cc, #ffd166, #f59e0b);
+            letter-spacing: 0.9px;
+            background: linear-gradient(90deg, #fff8d6 0%, #ffd166 55%, #e5a93b 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             white-space: nowrap;
@@ -389,32 +441,34 @@
             width: 34px;
             height: 34px;
             border-radius: 12px;
-            background: rgba(255, 209, 102, 0.14);
-            border: 1px solid rgba(255, 209, 102, 0.42);
+            background: linear-gradient(145deg, rgba(255, 209, 102, 0.2), rgba(120, 12, 34, 0.35));
+            border: 1px solid rgba(255, 209, 102, 0.45);
             color: #fff1b8;
-            font-size: 14px;
+            font-size: 13px;
+            font-weight: 800;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .gv-icon-circle-btn:active { transform: scale(0.88); background: rgba(255, 209, 102, 0.28); }
+        .gv-icon-circle-btn:active { transform: translateY(1px) scale(0.9); }
         .gv-exit-btn {
-            background: linear-gradient(135deg, #fff1b8, #ffd166);
+            background: linear-gradient(180deg, #fff5c4 0%, #ffd166 55%, #d99b26 100%);
             color: #2b0209;
             border: none;
             border-radius: 12px;
             padding: 8px 12px;
             font-size: 9.5px;
             font-weight: 900;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
             text-transform: uppercase;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(255, 209, 102, 0.25);
+            box-shadow: 0 5px 14px rgba(255, 209, 102, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.7);
             transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .gv-exit-btn:active { transform: scale(0.92); }
+        .gv-exit-btn:active { transform: translateY(1px) scale(0.92); }
 
         /* MAIN APP VIEWPORT */
         .gv-scroll-body {
@@ -429,67 +483,103 @@
             scroll-behavior: smooth;
         }
         .gv-scroll-body.has-player {
-            padding-bottom: 168px;
+            padding-bottom: 172px;
         }
         .gv-panel {
             display: none;
             flex-direction: column;
             gap: 12px;
-            animation: panelSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-style: preserve-3d;
+            animation: panel3dEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .gv-panel.active { display: flex; }
-        @keyframes panelSlideIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+        @keyframes panel3dEnter {
+            from { opacity: 0; transform: perspective(900px) rotateX(4deg) translateY(12px) scale(0.985); }
+            to { opacity: 1; transform: perspective(900px) rotateX(0deg) translateY(0) scale(1); }
         }
 
-        /* STAGE HERO BANNER (GAME / SHOW APP FEEL) */
+        /* 3D GALA STAGE PASS HERO CARD */
         .gv-stage-hero {
             position: relative;
-            border-radius: 22px;
-            padding: 16px;
+            border-radius: 24px;
+            padding: 18px 16px;
             background:
-                radial-gradient(circle at 88% 18%, rgba(255, 209, 102, 0.35), transparent 45%),
-                linear-gradient(145deg, rgba(138, 12, 38, 0.92) 0%, rgba(56, 4, 15, 0.96) 65%, rgba(26, 2, 7, 0.98) 100%);
-            border: 1.5px solid rgba(255, 209, 102, 0.65);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+                radial-gradient(circle at 86% 16%, rgba(255, 224, 130, 0.38), transparent 46%),
+                linear-gradient(150deg, rgba(146, 12, 41, 0.94) 0%, rgba(62, 4, 17, 0.97) 60%, rgba(24, 2, 7, 0.99) 100%);
+            border: 1.5px solid rgba(255, 209, 102, 0.72);
+            box-shadow:
+                0 18px 38px rgba(0, 0, 0, 0.55),
+                0 4px 0 rgba(120, 10, 32, 0.8),
+                inset 0 1px 1px rgba(255, 246, 204, 0.38),
+                inset 0 -8px 20px rgba(0, 0, 0, 0.45);
+            transform: perspective(950px) rotateX(1.2deg);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
             overflow: hidden;
+        }
+        .gv-stage-hero:active {
+            transform: perspective(950px) rotateX(0deg) scale(0.985);
+        }
+        .gv-stage-hero::after {
+            content: "";
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            top: -95px;
+            right: -75px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent, rgba(255, 244, 194, 0.22), transparent 65%);
+            pointer-events: none;
+            animation: spotSweep 8s linear infinite;
+        }
+        @keyframes spotSweep {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
         .gv-hero-chips {
             display: flex;
             flex-wrap: wrap;
             gap: 6px;
             margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
         }
         .gv-hero-chip {
             padding: 4px 10px;
             border-radius: 999px;
             font-size: 9px;
-            font-weight: 900;
-            letter-spacing: 0.4px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
             background: rgba(255, 209, 102, 0.16);
-            border: 1px solid rgba(255, 209, 102, 0.5);
+            border: 1px solid rgba(255, 209, 102, 0.52);
             color: #fff3b0;
         }
         .gv-hero-chip.hot {
-            background: linear-gradient(135deg, #fff1b8, #ffd166);
+            background: linear-gradient(135deg, #fff4c2, #ffd166);
             color: #240208;
-            border-color: #fff6cc;
+            border-color: #fff8d6;
+            font-weight: 900;
         }
         .gv-hero-title {
+            font-family: var(--font-display);
             font-size: 16px;
-            font-weight: 900;
+            font-weight: 800;
+            letter-spacing: 0.4px;
             color: #ffffff;
-            line-height: 1.25;
+            line-height: 1.3;
             margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
         }
         .gv-hero-desc {
             font-size: 11px;
             color: #f8d4dc;
-            line-height: 1.45;
+            line-height: 1.5;
+            position: relative;
+            z-index: 1;
         }
 
-        /* NATIVE ACTION TILES (LIKE GAME MODE CARDS) */
+        /* 3D NATIVE ACTION TILES */
         .gv-quick-tiles {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -502,53 +592,66 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            min-height: 106px;
+            min-height: 104px;
             cursor: pointer;
-            border: 1.5px solid rgba(255, 209, 102, 0.52);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+            border: 1.5px solid rgba(255, 209, 102, 0.55);
+            box-shadow:
+                0 12px 24px rgba(0, 0, 0, 0.45),
+                0 3px 0 rgba(88, 7, 24, 0.9),
+                inset 0 1px 1px rgba(255, 246, 204, 0.25);
             transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
             overflow: hidden;
         }
-        .gv-action-tile:active { transform: scale(0.94); }
+        .gv-action-tile:active {
+            transform: translateY(2px) scale(0.95);
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.4);
+        }
         .gv-action-tile.primary-tile {
-            background: linear-gradient(145deg, #b81132 0%, #5c0617 100%);
+            background: linear-gradient(155deg, #bf1234 0%, #5c0617 100%);
             border-color: #ffd166;
         }
         .gv-action-tile.secondary-tile {
-            background: linear-gradient(145deg, rgba(66, 8, 22, 0.92) 0%, rgba(28, 3, 9, 0.96) 100%);
+            background: linear-gradient(155deg, rgba(72, 8, 24, 0.94) 0%, rgba(28, 3, 9, 0.98) 100%);
         }
-        .gv-tile-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            background: rgba(255, 209, 102, 0.18);
-            border: 1px solid rgba(255, 209, 102, 0.45);
-            display: flex;
+        .gv-tile-kicker {
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 19px;
+            width: fit-content;
+            padding: 4px 9px;
+            border-radius: 9px;
+            background: rgba(255, 209, 102, 0.18);
+            border: 1px solid rgba(255, 209, 102, 0.45);
+            font-family: var(--font-display);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #fff4c2;
             margin-bottom: 10px;
         }
         .gv-tile-title {
-            font-size: 12px;
-            font-weight: 900;
-            color: #fff6cc;
+            font-family: var(--font-display);
+            font-size: 12.5px;
+            font-weight: 800;
+            color: #fff8d6;
         }
         .gv-tile-sub {
-            font-size: 9.5px;
+            font-size: 10px;
             color: #f3c6cf;
-            margin-top: 2px;
+            margin-top: 3px;
         }
 
-        /* GLASS CARDS */
+        /* 3D GLASS CARDS */
         .palace-card {
-            background: var(--gv-glass);
+            background: linear-gradient(160deg, rgba(48, 5, 16, 0.86), rgba(22, 2, 7, 0.92));
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--gv-glass-border);
             border-radius: 20px;
             padding: 14px;
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+            box-shadow:
+                0 12px 28px rgba(0, 0, 0, 0.38),
+                inset 0 1px 0 rgba(255, 244, 194, 0.16);
         }
         .palace-card-header {
             display: flex;
@@ -558,58 +661,64 @@
             margin-bottom: 8px;
         }
         .palace-card-title {
+            font-family: var(--font-display);
             font-size: 11px;
-            font-weight: 900;
+            font-weight: 800;
             color: #fff1b8;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.6px;
             text-transform: uppercase;
         }
-        .palace-muted { font-size: 10.5px; color: #f3c6cf; line-height: 1.45; }
+        .palace-muted { font-size: 10.5px; color: #f3c6cf; line-height: 1.5; }
 
         .gv-lock-status-card {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            background: linear-gradient(135deg, rgba(78, 8, 23, 0.88), rgba(30, 3, 9, 0.94));
-            border: 1.5px solid rgba(255, 209, 102, 0.52);
+            background: linear-gradient(145deg, rgba(84, 8, 25, 0.9), rgba(28, 3, 9, 0.96));
+            border: 1.5px solid rgba(255, 209, 102, 0.56);
             border-radius: 20px;
             padding: 14px;
             cursor: pointer;
+            box-shadow:
+                0 12px 26px rgba(0, 0, 0, 0.42),
+                inset 0 1px 0 rgba(255, 244, 194, 0.22);
             transition: transform 0.13s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
         .gv-lock-status-card:active { transform: scale(0.97); }
         .gv-lock-badge-icon {
-            width: 44px;
-            height: 44px;
+            width: 46px;
+            height: 46px;
             border-radius: 15px;
-            background: rgba(255, 209, 102, 0.16);
-            border: 1px solid rgba(255, 209, 102, 0.5);
+            background: linear-gradient(145deg, rgba(255, 209, 102, 0.22), rgba(92, 8, 24, 0.5));
+            border: 1px solid rgba(255, 209, 102, 0.55);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 22px;
+            font-size: 23px;
             flex-shrink: 0;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
         }
 
-        /* TOUCH INPUTS & BUTTONS */
+        /* TOUCH INPUTS & 3D GOLD BUTTONS */
         .gv-input, .gv-select {
             width: 100%;
             min-height: 46px;
-            background: rgba(22, 2, 7, 0.92);
+            background: rgba(20, 2, 6, 0.94);
             border: 1.5px solid rgba(255, 209, 102, 0.45);
             border-radius: 14px;
             padding: 11px 14px;
             color: #fff6cc;
             font-size: 12px;
-            font-weight: 700;
+            font-weight: 600;
             outline: none;
             margin-bottom: 10px;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
         .gv-input:focus, .gv-select:focus {
             border-color: #ffd166;
-            box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.18);
+            box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.2), inset 0 2px 6px rgba(0, 0, 0, 0.5);
         }
         .gv-input::placeholder { color: rgba(255, 214, 222, 0.52); font-weight: 500; }
         .gv-select option { background: #2b040c; color: #fff1b8; }
@@ -635,21 +744,28 @@
         }
         .palace-gold-btn {
             width: 100%;
-            min-height: 46px;
+            min-height: 48px;
             padding: 12px 16px;
             border: none;
             border-radius: 15px;
-            background: linear-gradient(135deg, #fff3b8 0%, #ffd166 52%, #e09f1f 100%);
+            background: linear-gradient(180deg, #fff6cc 0%, #ffd166 52%, #d4961e 100%);
             color: #240208;
-            font-size: 11px;
+            font-family: var(--font-display);
+            font-size: 11.5px;
             font-weight: 900;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.7px;
             text-transform: uppercase;
             cursor: pointer;
-            box-shadow: 0 8px 20px rgba(255, 209, 102, 0.28);
-            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
+            box-shadow:
+                0 10px 22px rgba(255, 209, 102, 0.32),
+                0 3px 0 #8c5e08,
+                inset 0 1px 1px rgba(255, 255, 255, 0.8);
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, opacity 0.15s ease;
         }
-        .palace-gold-btn:active { transform: scale(0.96); }
+        .palace-gold-btn:active {
+            transform: translateY(2px) scale(0.97);
+            box-shadow: 0 4px 12px rgba(255, 209, 102, 0.25), 0 1px 0 #8c5e08;
+        }
         .palace-gold-btn:disabled { opacity: 0.55; }
 
         /* TRACK CARDS (APP MUSIC LIST) */
@@ -660,47 +776,63 @@
             gap: 12px;
             padding: 12px 14px;
             border-radius: 18px;
-            background: rgba(38, 4, 12, 0.86);
+            background: linear-gradient(155deg, rgba(46, 5, 15, 0.9), rgba(24, 2, 7, 0.95));
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 209, 102, 0.32);
+            border: 1px solid rgba(255, 209, 102, 0.34);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 244, 194, 0.14);
             cursor: pointer;
-            transition: transform 0.13s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease, background 0.15s ease;
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease, box-shadow 0.18s ease;
         }
-        .track-list-row:active { transform: scale(0.96); }
+        .track-list-row:active { transform: scale(0.965); }
         .track-list-row.is-playing {
-            background: linear-gradient(135deg, rgba(145, 13, 39, 0.94), rgba(45, 4, 12, 0.96));
+            background: linear-gradient(145deg, rgba(154, 14, 42, 0.95), rgba(45, 4, 12, 0.97));
             border: 1.5px solid #fff1b8;
-            box-shadow: 0 10px 26px rgba(255, 209, 102, 0.24);
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px rgba(255, 209, 102, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
         }
         .track-left-info { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
         .track-flag-badge {
-            width: 44px;
-            height: 44px;
-            border-radius: 14px;
-            background: rgba(255, 209, 102, 0.12);
-            border: 1px solid rgba(255, 209, 102, 0.35);
+            width: 46px;
+            height: 46px;
+            border-radius: 15px;
+            background: linear-gradient(145deg, rgba(255, 209, 102, 0.16), rgba(68, 6, 20, 0.5));
+            border: 1px solid rgba(255, 209, 102, 0.4);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
+            font-size: 25px;
             flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
         }
         .track-meta-col { min-width: 0; flex: 1; }
-        .track-main-title { font-size: 12px; font-weight: 900; color: #fff6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-main-title { font-size: 12px; font-weight: 800; color: #fff6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .track-sub-line { font-size: 10px; color: #f3c6cf; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-owner-pill {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 2px 7px;
+            border-radius: 7px;
+            font-size: 8.5px;
+            font-weight: 800;
+            background: rgba(255, 209, 102, 0.16);
+            border: 1px solid rgba(255, 209, 102, 0.45);
+            color: #ffd166;
+        }
         .track-play-pill {
             padding: 7px 11px;
             border-radius: 12px;
             font-size: 9px;
-            font-weight: 900;
-            background: rgba(255, 209, 102, 0.16);
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            background: rgba(255, 209, 102, 0.14);
             color: #ffd166;
-            border: 1px solid rgba(255, 209, 102, 0.48);
+            border: 1px solid rgba(255, 209, 102, 0.45);
             flex-shrink: 0;
         }
         .track-list-row.is-playing .track-play-pill {
             background: linear-gradient(135deg, #fff1b8, #ffd166);
             color: #240208;
+            font-weight: 900;
         }
 
         /* EQUALIZER ANIMATION */
@@ -727,22 +859,22 @@
             left: 12px;
             right: 12px;
             bottom: calc(74px + var(--safe-bottom));
-            background: linear-gradient(145deg, rgba(44, 5, 14, 0.96), rgba(18, 2, 6, 0.98));
+            background: linear-gradient(155deg, rgba(48, 5, 15, 0.97), rgba(16, 2, 5, 0.99));
             backdrop-filter: blur(22px);
             -webkit-backdrop-filter: blur(22px);
-            border: 1.5px solid rgba(255, 209, 102, 0.65);
+            border: 1.5px solid rgba(255, 209, 102, 0.68);
             border-radius: 20px;
             padding: 10px 14px;
             display: none;
             flex-direction: column;
             gap: 7px;
             z-index: 315;
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
-            animation: panelSlideIn 0.2s ease;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 244, 194, 0.25);
+            animation: panel3dEnter 0.22s ease;
         }
         .spotify-dock-player.open { display: flex; }
         .spotify-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .spotify-now-title { font-size: 11px; font-weight: 900; color: #fff6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .spotify-now-title { font-size: 11px; font-weight: 800; color: #fff6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .spotify-now-sub { font-size: 9px; color: #ffd6de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .spotify-ctrl-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
         .sp-ctrl-btn {
@@ -781,38 +913,68 @@
             transition: width 0.15s linear;
         }
 
-        /* TACTILE VOTING CARDS & CHIPS */
-        .vote-progress-pill {
+        /* LIVE POINT VAULT & TACTILE VOTING CARDS */
+        .vote-vault-card {
+            background: linear-gradient(150deg, rgba(116, 11, 31, 0.92), rgba(34, 3, 10, 0.96));
+            border: 1.5px solid rgba(255, 209, 102, 0.6);
+            border-radius: 20px;
+            padding: 13px 14px;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 244, 194, 0.25);
+        }
+        .vote-vault-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: linear-gradient(135deg, rgba(110, 10, 29, 0.88), rgba(38, 4, 12, 0.94));
-            border: 1.5px solid rgba(255, 209, 102, 0.55);
-            border-radius: 16px;
-            padding: 11px 14px;
+            gap: 8px;
+            margin-bottom: 9px;
         }
+        .vote-vault-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .vault-pt-pill {
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 9px;
+            font-weight: 800;
+            background: rgba(20, 2, 6, 0.85);
+            border: 1px solid rgba(255, 209, 102, 0.45);
+            color: #ffd166;
+            transition: all 0.16s ease;
+        }
+        .vault-pt-pill.used {
+            background: rgba(255, 209, 102, 0.12);
+            border-color: rgba(255, 209, 102, 0.2);
+            color: rgba(255, 214, 222, 0.42);
+            text-decoration: line-through;
+        }
+
         .vote-entry-card {
-            background: rgba(38, 4, 12, 0.88);
+            background: linear-gradient(155deg, rgba(44, 4, 14, 0.9), rgba(22, 2, 7, 0.96));
             backdrop-filter: blur(12px);
             border: 1.5px solid rgba(255, 209, 102, 0.36);
-            border-radius: 18px;
+            border-radius: 19px;
             padding: 13px;
             display: flex;
             flex-direction: column;
             gap: 10px;
-            transition: border-color 0.18s ease, transform 0.15s ease;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 244, 194, 0.12);
+            transition: border-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
         }
         .vote-entry-card.has-points {
             border-color: #ffd166;
-            background: linear-gradient(145deg, rgba(96, 9, 27, 0.88), rgba(34, 3, 9, 0.95));
+            background: linear-gradient(145deg, rgba(104, 10, 29, 0.92), rgba(34, 3, 9, 0.96));
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(255, 209, 102, 0.2), inset 0 1px 0 rgba(255, 244, 194, 0.26);
         }
         .vote-entry-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .vote-song-title { font-size: 12px; font-weight: 900; color: #fff6cc; }
+        .vote-song-title { font-size: 12px; font-weight: 800; color: #fff6cc; }
         .vote-artist-sub { font-size: 10px; color: #f3c6cf; margin-top: 2px; }
         .vote-assigned-badge {
             padding: 5px 10px;
             border-radius: 10px;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 900;
             background: rgba(255, 209, 102, 0.14);
             color: #ffd166;
@@ -825,83 +987,119 @@
         }
         .pts-chip-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
         .pts-chip {
-            min-height: 38px;
+            min-height: 39px;
             border-radius: 12px;
             font-size: 11px;
-            font-weight: 900;
-            background: rgba(22, 2, 7, 0.94);
+            font-weight: 800;
+            background: linear-gradient(180deg, rgba(38, 4, 12, 0.96), rgba(18, 2, 6, 0.98));
             color: #ffd166;
             border: 1px solid rgba(255, 209, 102, 0.42);
+            box-shadow: 0 3px 0 rgba(12, 1, 4, 0.9);
             cursor: pointer;
             transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease;
         }
-        .pts-chip:active { transform: scale(0.88); }
+        .pts-chip:active { transform: translateY(2px) scale(0.9); }
         .pts-chip.selected {
-            background: linear-gradient(135deg, #fff3b8, #ffd166);
+            background: linear-gradient(180deg, #fff6cc 0%, #ffd166 55%, #d99b26 100%);
             color: #240208;
-            border-color: #fff6cc;
-            box-shadow: 0 4px 12px rgba(255, 209, 102, 0.35);
+            font-weight: 900;
+            border-color: #fff8d6;
+            box-shadow: 0 5px 14px rgba(255, 209, 102, 0.38), 0 2px 0 #8c5e08;
         }
 
-        /* MATRIX & RANKING */
+        /* MATRIX & 3D RANKING PODIUM */
         .matrix-scroll { width: 100%; overflow-x: auto; border-radius: 14px; border: 1px solid rgba(255, 209, 102, 0.4); }
         .score-matrix-table { width: 100%; border-collapse: collapse; font-size: 9.5px; background: rgba(24, 3, 8, 0.95); }
         .score-matrix-table th, .score-matrix-table td { border: 1px solid rgba(255, 209, 102, 0.22); padding: 8px 7px; text-align: center; white-space: nowrap; }
-        .score-matrix-table th { background: rgba(110, 10, 29, 0.9); color: #fff1b8; font-weight: 900; }
+        .score-matrix-table th { background: rgba(110, 10, 29, 0.9); color: #fff1b8; font-weight: 800; }
         .cell-twelve { background: linear-gradient(135deg, #ffd166, #d4af37); color: #240208; font-weight: 900; }
-        .cell-pts { color: #ffd6de; font-weight: 800; }
+        .cell-pts { color: #ffd6de; font-weight: 700; }
 
         .rank-card-block {
-            background: linear-gradient(145deg, rgba(64, 6, 18, 0.88), rgba(26, 2, 7, 0.95));
-            border: 1px solid rgba(255, 209, 102, 0.42);
-            border-radius: 18px;
-            padding: 12px 14px;
+            background: linear-gradient(155deg, rgba(64, 6, 18, 0.9), rgba(24, 2, 7, 0.96));
+            border: 1px solid rgba(255, 209, 102, 0.44);
+            border-radius: 19px;
+            padding: 13px 14px;
             display: flex;
             flex-direction: column;
             gap: 8px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 244, 194, 0.16);
+        }
+        .rank-card-block.rank-gold {
+            border: 1.5px solid #ffd166;
+            background: linear-gradient(150deg, rgba(136, 14, 38, 0.94), rgba(36, 3, 10, 0.97));
+            box-shadow: 0 14px 30px rgba(255, 209, 102, 0.24), inset 0 1px 0 rgba(255, 246, 204, 0.35);
         }
         .rank-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; gap: 8px; }
         .rank-pos {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 26px;
-            height: 24px;
-            padding: 0 6px;
-            border-radius: 8px;
-            background: rgba(255, 209, 102, 0.16);
+            min-width: 28px;
+            height: 25px;
+            padding: 0 7px;
+            border-radius: 9px;
+            background: rgba(255, 209, 102, 0.18);
             font-weight: 900;
             color: #ffd166;
             margin-right: 6px;
         }
-        .rank-score { font-weight: 900; color: #240208; background: linear-gradient(135deg, #fff1b8, #ffd166); padding: 5px 10px; border-radius: 10px; flex-shrink: 0; font-size: 10px; }
+        .rank-score {
+            font-weight: 900;
+            color: #240208;
+            background: linear-gradient(135deg, #fff4c2, #ffd166);
+            padding: 5px 10px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            font-size: 10px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+        }
         .rank-notes-box {
             font-size: 9.5px;
             color: #f6d5dc;
-            background: rgba(18, 2, 6, 0.72);
+            background: rgba(18, 2, 6, 0.76);
             border-left: 2.5px solid #ffd166;
-            padding: 7px 10px;
+            padding: 8px 10px;
             border-radius: 10px;
-            line-height: 1.45;
+            line-height: 1.5;
+        }
+        .sharer-reveal-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 9px;
+            font-weight: 800;
+            background: linear-gradient(135deg, rgba(255, 241, 184, 0.22), rgba(255, 209, 102, 0.14));
+            border: 1px solid rgba(255, 209, 102, 0.55);
+            color: #fff4c2;
         }
 
         /* 25 WEEKS TIMELINE CARDS */
         .weeks-25-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .week-mini-box {
-            background: rgba(44, 5, 14, 0.88);
+            background: linear-gradient(155deg, rgba(48, 5, 15, 0.9), rgba(22, 2, 7, 0.95));
             border: 1px solid rgba(255, 209, 102, 0.34);
-            border-radius: 15px;
-            padding: 10px 8px;
+            border-radius: 16px;
+            padding: 11px 8px;
             text-align: center;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 244, 194, 0.12);
             transition: transform 0.12s ease;
         }
         .week-mini-box:active { transform: scale(0.95); }
         .week-mini-box.is-current {
-            border: 2px solid #fff1b8;
-            background: linear-gradient(145deg, rgba(158, 13, 41, 0.94), rgba(66, 6, 18, 0.96));
-            box-shadow: 0 8px 20px rgba(255, 209, 102, 0.25);
+            border: 1.5px solid #fff1b8;
+            background: linear-gradient(145deg, rgba(164, 14, 43, 0.95), rgba(66, 6, 18, 0.97));
+            box-shadow: 0 10px 22px rgba(255, 209, 102, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
         }
-        .week-mini-num { font-size: 11px; font-weight: 900; color: #fff6cc; }
+        .week-mini-num {
+            font-family: var(--font-display);
+            font-size: 11px;
+            font-weight: 800;
+            color: #fff6cc;
+        }
         .week-mini-type { font-size: 8px; color: #f3c6cf; margin-top: 3px; font-weight: 700; }
 
         /* NATIVE BOTTOM NAVIGATION TAB BAR */
@@ -911,10 +1109,10 @@
             right: 0;
             bottom: 0;
             padding: 8px 10px calc(10px + var(--safe-bottom));
-            background: rgba(20, 2, 7, 0.92);
+            background: linear-gradient(180deg, rgba(24, 2, 8, 0.92), rgba(14, 1, 4, 0.98));
             backdrop-filter: blur(24px) saturate(150%);
             -webkit-backdrop-filter: blur(24px) saturate(150%);
-            border-top: 1px solid rgba(255, 209, 102, 0.32);
+            border-top: 1px solid rgba(255, 209, 102, 0.35);
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 4px;
@@ -930,26 +1128,26 @@
             border-radius: 14px;
             border: none;
             background: transparent;
-            color: rgba(255, 214, 222, 0.65);
+            color: rgba(255, 214, 222, 0.62);
             cursor: pointer;
             transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, color 0.18s ease;
         }
         .gv-tab-item:active { transform: scale(0.88); }
         .gv-tab-icon {
-            font-size: 18px;
+            font-size: 17px;
             line-height: 1;
             transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
         .gv-tab-label {
             font-size: 9px;
             font-weight: 800;
-            letter-spacing: 0.2px;
+            letter-spacing: 0.25px;
             white-space: nowrap;
         }
         .gv-tab-item.active {
-            background: linear-gradient(145deg, rgba(255, 209, 102, 0.22), rgba(158, 11, 43, 0.35));
+            background: linear-gradient(155deg, rgba(255, 209, 102, 0.24), rgba(158, 11, 43, 0.38));
             color: #fff6cc;
-            box-shadow: inset 0 0 0 1px rgba(255, 209, 102, 0.45);
+            box-shadow: inset 0 0 0 1px rgba(255, 209, 102, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35);
         }
         .gv-tab-item.active .gv-tab-icon {
             transform: translateY(-1px) scale(1.1);
@@ -959,7 +1157,7 @@
         .gv-sheet-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(8, 1, 3, 0.72);
+            background: rgba(8, 1, 3, 0.74);
             backdrop-filter: blur(8px);
             -webkit-backdrop-filter: blur(8px);
             z-index: 360;
@@ -977,7 +1175,7 @@
             width: 100%;
             max-width: 480px;
             max-height: 88vh;
-            background: linear-gradient(175deg, #32040f 0%, #180106 100%);
+            background: linear-gradient(175deg, #360410 0%, #170106 100%);
             border-top: 2px solid #ffd166;
             border-left: 1px solid rgba(255, 209, 102, 0.35);
             border-right: 1px solid rgba(255, 209, 102, 0.35);
@@ -989,7 +1187,7 @@
             overflow-y: auto;
             transform: translateY(100%);
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-            box-shadow: 0 -16px 44px rgba(0, 0, 0, 0.75);
+            box-shadow: 0 -18px 46px rgba(0, 0, 0, 0.78);
         }
         .gv-sheet-backdrop.open .gv-bottom-sheet {
             transform: translateY(0);
@@ -1009,8 +1207,9 @@
             margin-bottom: 4px;
         }
         .gv-sheet-title {
+            font-family: var(--font-display);
             font-size: 14px;
-            font-weight: 900;
+            font-weight: 800;
             color: #fff6cc;
         }
         .gv-sheet-close {
@@ -1031,7 +1230,7 @@
             inset: 0;
             z-index: 400;
             background:
-                radial-gradient(circle at 50% 24%, rgba(255, 209, 102, 0.24), rgba(14, 2, 6, 0.82) 72%);
+                radial-gradient(circle at 50% 24%, rgba(255, 209, 102, 0.24), rgba(14, 2, 6, 0.84) 72%);
             backdrop-filter: blur(22px) saturate(125%);
             -webkit-backdrop-filter: blur(22px) saturate(125%);
             display: none;
@@ -1065,13 +1264,13 @@
             text-align: center;
             padding: 14px;
             border-radius: 20px;
-            background: linear-gradient(135deg, rgba(138, 12, 36, 0.9), rgba(46, 4, 12, 0.95));
+            background: linear-gradient(135deg, rgba(138, 12, 36, 0.92), rgba(46, 4, 12, 0.96));
             border: 2px solid #ffd166;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
         }
 
         .reveal-spotlight-card {
-            background: linear-gradient(145deg, rgba(84, 7, 22, 0.88), rgba(26, 2, 7, 0.95));
+            background: linear-gradient(145deg, rgba(84, 7, 22, 0.9), rgba(26, 2, 7, 0.96));
             border: 2px solid #fff1b8;
             border-radius: 26px;
             padding: 24px 16px;
@@ -1117,8 +1316,14 @@
             letter-spacing: 1px;
         }
 
-        .reveal-user-profile { font-size: 18px; font-weight: 900; color: #fff1b8; margin-top: 4px; }
-        .reveal-user-handle { font-size: 10.5px; font-weight: 700; color: #ffd6de; margin-top: 2px; }
+        .reveal-user-profile {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 900;
+            color: #fff1b8;
+            margin-top: 4px;
+        }
+        .reveal-user-handle { font-size: 11px; font-weight: 700; color: #ffd6de; margin-top: 2px; }
         .reveal-country-line { font-size: 11.5px; font-weight: 800; color: #ffd166; margin-top: 8px; }
         .reveal-clip-badge {
             display: inline-block;
@@ -1126,12 +1331,13 @@
             padding: 4px 10px;
             border-radius: 999px;
             font-size: 8.5px;
-            font-weight: 900;
+            font-weight: 800;
             background: rgba(255, 209, 102, 0.16);
             color: #fff1b8;
             border: 1px solid rgba(255, 209, 102, 0.45);
         }
         .reveal-pts-big {
+            font-family: var(--font-display);
             font-size: 28px;
             font-weight: 900;
             color: #ffffff;
@@ -1151,6 +1357,7 @@
             margin-top: 16px;
             padding-top: 12px;
             border-top: 1px solid rgba(255, 209, 102, 0.35);
+            font-family: var(--font-display);
             font-size: 10px;
             font-weight: 900;
             letter-spacing: 1.5px;
@@ -1209,9 +1416,12 @@
 
     <div class="velvet-dock" id="memberPagerDots"></div>
 
-    <!-- 👑 NATIVE APP GOLDENVISION STAGE -->
+    <!-- 👑 ROYAL GALA 3D NATIVE APP GOLDENVISION -->
     <div class="gv-fullscreen-stage" id="gvStageModal">
-        <!-- TOP APP BAR -->
+        <div class="gv-curtain-left" id="gvCurtainLeft"></div>
+        <div class="gv-curtain-right" id="gvCurtainRight"></div>
+
+        <!-- TOP GALA BAR -->
         <div class="gv-app-header">
             <div class="gv-app-identity">
                 <div class="gv-app-emblem">👑</div>
@@ -1219,7 +1429,7 @@
                     <div class="gv-logo-text" id="gvHeaderTitle">GOLDENVISION • S3</div>
                     <div class="gv-status-pill-row">
                         <span class="gv-live-dot"></span>
-                        <div class="gv-week-sub" id="gvHeaderWeek">Hafta 1 • Sahne Aktif</div>
+                        <div class="gv-week-sub num-tab" id="gvHeaderWeek">Hafta 1 • Gala Sahnesi</div>
                     </div>
                 </div>
             </div>
@@ -1232,49 +1442,49 @@
 
         <!-- SCROLLABLE APP CONTENT -->
         <div class="gv-scroll-body" id="gvScrollBody">
-            <!-- TAB 1: SAHNE LOBİSİ -->
+            <!-- TAB 1: SAHNE -->
             <div class="gv-panel active" id="panel-sahne">
                 <div class="gv-stage-hero">
                     <div class="gv-hero-chips">
-                        <span class="gv-hero-chip hot" id="gvHeroWeekBadge">HAFTA 1</span>
-                        <span class="gv-hero-chip" id="gvHeroLimitBadge">75M LİMİT</span>
-                        <span class="gv-hero-chip" id="gvHeroDurBadge">120 SN</span>
+                        <span class="gv-hero-chip hot num-tab" id="gvHeroWeekBadge">HAFTA 1</span>
+                        <span class="gv-hero-chip num-tab" id="gvHeroLimitBadge">75M / 50M</span>
+                        <span class="gv-hero-chip num-tab" id="gvHeroDurBadge">120 SN</span>
                     </div>
-                    <div class="gv-hero-title" id="gvConceptTitle">Hafta Konsepti Yükleniyor...</div>
-                    <div class="gv-hero-desc" id="gvRuleNote">Sahne kuralları hazırlanıyor...</div>
+                    <div class="gv-hero-title" id="gvConceptTitle">Saray Gala Sahnesi Hazırlanıyor</div>
+                    <div class="gv-hero-desc" id="gvRuleNote">Bu haftanın sahne kuralları yükleniyor...</div>
                 </div>
 
                 <!-- GİZLİ SEÇİM DURUM KARTI -->
                 <div class="gv-lock-status-card" onclick="openGvEntrySheet()">
-                    <div class="gv-lock-badge-icon" id="gvLockIcon">🔒</div>
+                    <div class="gv-lock-badge-icon" id="gvLockIcon">👑</div>
                     <div style="flex:1; min-width:0;">
-                        <div style="font-size:11px; font-weight:900; color:#fff6cc;">Senin Haftalık Seçimin</div>
-                        <div class="palace-muted" id="gvMyEntrySummary" style="margin-top:2px;">Henüz kaydın yok. Dokun ve şarkını gönder.</div>
+                        <div style="font-family:var(--font-display); font-size:11.5px; font-weight:800; color:#fff6cc;">Haftalık Sahne Seçimin</div>
+                        <div class="palace-muted" id="gvMyEntrySummary" style="margin-top:2px;">Sahnedeki yerin hazır — ülkene şarkını seç.</div>
                     </div>
-                    <div style="font-size:16px; color:#ffd166; font-weight:900;">›</div>
+                    <div style="font-size:18px; color:#ffd166; font-weight:900;">›</div>
                 </div>
 
-                <!-- NATIVE OYUN/SAHNE AKSİYON KARTLARI -->
+                <!-- 3D GALA AKSİYON KARTLARI -->
                 <div class="gv-quick-tiles">
                     <div class="gv-action-tile primary-tile" onclick="openGvEntrySheet()">
-                        <div class="gv-tile-icon">🎤</div>
+                        <div class="gv-tile-kicker">KATILIM</div>
                         <div>
                             <div class="gv-tile-title">Sahneye Başvur</div>
-                            <div class="gv-tile-sub">Ülke &amp; şarkını kilitle</div>
+                            <div class="gv-tile-sub">Ülke ve şarkını kilitle</div>
                         </div>
                     </div>
                     <div class="gv-action-tile secondary-tile" onclick="switchGvTab('sarkilar')">
-                        <div class="gv-tile-icon">🎧</div>
+                        <div class="gv-tile-kicker">DİNLE</div>
                         <div>
-                            <div class="gv-tile-title">Şarkıları Dinle</div>
-                            <div class="gv-tile-sub" id="gvTileTrackCount">Sahne listesini aç</div>
+                            <div class="gv-tile-title">Sahne Listesi</div>
+                            <div class="gv-tile-sub num-tab" id="gvTileTrackCount">Performansları dinle</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="palace-card" id="gvNotificationsCard" style="display:none;">
                     <div class="palace-card-header">
-                        <div class="palace-card-title">📩 Başvuru Bildirimleri</div>
+                        <div class="palace-card-title">Sahne Bildirimleri</div>
                     </div>
                     <div id="gvNotificationsList" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
@@ -1282,13 +1492,13 @@
                 <!-- SAHNE YORUMLARI -->
                 <div class="palace-card">
                     <div class="palace-card-header">
-                        <div class="palace-card-title">💬 Sahne Yorumları</div>
-                        <span style="font-size:9px; font-weight:800; color:#ffd166;" id="gvCommentsLockNote">Kontrol ediliyor</span>
+                        <div class="palace-card-title">Gala Yorumları</div>
+                        <span style="font-size:9.5px; font-weight:800; color:#ffd166;" id="gvCommentsLockNote">Durum kontrol ediliyor</span>
                     </div>
                     <div id="gvCommentsList" style="display:flex; flex-direction:column; gap:6px; max-height:160px; overflow-y:auto; margin-bottom:10px;"></div>
                     <div style="display:flex; gap:6px;">
-                        <select class="gv-select" id="gvCommentTargetSelect" style="margin-bottom:0; max-width:115px; min-height:42px; padding:8px;"></select>
-                        <input class="gv-input" id="gvCommentInput" placeholder="Yorum yaz..." style="margin-bottom:0; min-height:42px;">
+                        <select class="gv-select" id="gvCommentTargetSelect" style="margin-bottom:0; max-width:118px; min-height:42px; padding:8px;"></select>
+                        <input class="gv-input" id="gvCommentInput" placeholder="Performans yorumun..." style="margin-bottom:0; min-height:42px;">
                         <button class="palace-gold-btn" style="width:auto; min-height:42px; padding:8px 14px;" onclick="sendGvComment(this)">Gönder</button>
                     </div>
                 </div>
@@ -1297,45 +1507,51 @@
             <!-- TAB 2: ŞARKILAR -->
             <div class="gv-panel" id="panel-sarkilar">
                 <div class="palace-card">
-                    <div class="palace-card-title">🎧 GOLDENVISION SAHNE LİSTESİ</div>
-                    <div class="palace-muted">Bir parçaya dokunduğunda alttaki mini oynatıcı aktif olur.</div>
+                    <div class="palace-card-title">Gala Sahne Performansları</div>
+                    <div class="palace-muted" id="gvPlaylistSubtitle">Dinlemek istediğin ülke performansına dokun.</div>
                 </div>
                 <div id="gvPlaylistContainer" style="display:flex; flex-direction:column; gap:9px;"></div>
             </div>
 
-            <!-- TAB 3: OYLAMA -->
+            <!-- TAB 3: OYLA -->
             <div class="gv-panel" id="panel-oylama">
-                <div class="vote-progress-pill">
-                    <div>
-                        <div style="font-size:11px; font-weight:900; color:#fff6cc;">🗳️ Eurovision 12–1 Oylama</div>
-                        <div style="font-size:9.5px; color:#ffd6de; margin-top:2px;" id="gvVotingSubNote">Her puan tek bir şarkıya verilir.</div>
+                <div class="vote-vault-card">
+                    <div class="vote-vault-top">
+                        <div>
+                            <div class="palace-card-title" style="margin-bottom:2px;">Eurovision Puan Kasası</div>
+                            <div style="font-size:9.5px; color:#ffd6de;" id="gvVotingSubNote">Her puan yalnızca tek bir ülkeye verilir.</div>
+                        </div>
+                        <div class="num-tab" style="font-size:11px; font-weight:900; color:#240208; background:linear-gradient(135deg,#fff4c2,#ffd166); padding:5px 10px; border-radius:10px;" id="gvVoteCounterBadge">0 / 0</div>
                     </div>
-                    <div style="font-size:11px; font-weight:900; color:#240208; background:#ffd166; padding:5px 10px; border-radius:10px;" id="gvVoteCounterBadge">0 / 0</div>
+                    <div class="vote-vault-chips num-tab" id="gvVaultRemainingChips"></div>
                 </div>
                 <div id="gvVotingListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
-                <button class="palace-gold-btn" onclick="sendGvBallot(this)">Oylarımı Mühürle 🏆</button>
+                <button class="palace-gold-btn" onclick="sendGvBallot(this)">Oylarımı Mühürle</button>
             </div>
 
-            <!-- TAB 4: MATRİS & SIRALAMA -->
+            <!-- TAB 4: MATRİS & LİDERLİK -->
             <div class="gv-panel" id="panel-tablo">
                 <div class="palace-card">
                     <div class="palace-card-header">
-                        <div class="palace-card-title" style="margin-bottom:0;">🎆 Şenlik Finali &amp; Matris</div>
-                        <button class="palace-gold-btn" style="width:auto; min-height:34px; padding:6px 12px; font-size:9px;" onclick="startFestivalSequence()">Şenliği İzle</button>
+                        <div class="palace-card-title" style="margin-bottom:0;">Final Şöleni &amp; Puan Matrisi</div>
+                        <button class="palace-gold-btn" style="width:auto; min-height:34px; padding:6px 12px; font-size:9px;" onclick="startFestivalSequence()">Şöleni Başlat</button>
                     </div>
                     <div class="matrix-scroll" id="gvMatrixContainer"></div>
                 </div>
                 <div class="palace-card">
-                    <div class="palace-card-title">🏆 LİDERLİK VE AÇIK TABLO</div>
+                    <div class="palace-card-header">
+                        <div class="palace-card-title" style="margin-bottom:0;">Gala Sıralaması</div>
+                        <span style="font-size:9px; font-weight:800; color:#ffd166;" id="gvIdentityRevealStatus">Final sonrası yarışmacılar açılır</span>
+                    </div>
                     <div id="gvRankingContainer" style="display:flex; flex-direction:column; gap:9px;"></div>
                 </div>
             </div>
 
-            <!-- TAB 5: 25 HAFTA -->
+            <!-- TAB 5: HAFTALAR -->
             <div class="gv-panel" id="panel-sezon">
                 <div class="palace-card">
-                    <div class="palace-card-title">🗓️ 25 Haftalık Sezon Haritası</div>
-                    <div class="palace-muted" style="margin-bottom:10px;">Aktif hafta altın çerçeve ile vurgulanır.</div>
+                    <div class="palace-card-title">25 Haftalık Sezon Takvimi</div>
+                    <div class="palace-muted" style="margin-bottom:10px;">Aktif gala haftası altın çerçeve ile vurgulanır.</div>
                     <div class="weeks-25-grid" id="gv25WeeksGrid"></div>
                 </div>
             </div>
@@ -1345,8 +1561,8 @@
         <div class="spotify-dock-player" id="spotifyDockPlayer">
             <div class="spotify-top-row">
                 <div style="min-width:0; flex:1;">
-                    <div class="spotify-now-title" id="spNowTitle">Şarkı Seçilmedi</div>
-                    <div class="spotify-now-sub" id="spNowSub">Listeden bir parçaya dokun</div>
+                    <div class="spotify-now-title" id="spNowTitle">Performans Seçilmedi</div>
+                    <div class="spotify-now-sub" id="spNowSub">Listeden bir ülke seç</div>
                 </div>
                 <div class="spotify-ctrl-group">
                     <button class="sp-ctrl-btn" onclick="playPrevTrack()">⏮</button>
@@ -1355,7 +1571,7 @@
                     <button class="sp-ctrl-btn" onclick="stopCentralAudio(true)">✕</button>
                 </div>
             </div>
-            <div class="sp-progress-wrap">
+            <div class="sp-progress-wrap num-tab">
                 <span id="spTimeCur">0:00</span>
                 <div class="sp-progress-bar" onclick="seekAudioTrack(event)">
                     <div class="sp-progress-fill" id="spProgressFill"></div>
@@ -1375,16 +1591,16 @@
                 <span class="gv-tab-label">Şarkılar</span>
             </button>
             <button class="gv-tab-item" id="nav-oylama" onclick="switchGvTab('oylama')">
-                <span class="gv-tab-icon">🗳️</span>
-                <span class="gv-tab-label">12–1 Oy</span>
+                <span class="gv-tab-icon">👑</span>
+                <span class="gv-tab-label">Oyla</span>
             </button>
             <button class="gv-tab-item" id="nav-tablo" onclick="switchGvTab('tablo')">
-                <span class="gv-tab-icon">📊</span>
+                <span class="gv-tab-icon">🏆</span>
                 <span class="gv-tab-label">Matris</span>
             </button>
             <button class="gv-tab-item" id="nav-sezon" onclick="switchGvTab('sezon')">
                 <span class="gv-tab-icon">🗓️</span>
-                <span class="gv-tab-label">25 Hafta</span>
+                <span class="gv-tab-label">Haftalar</span>
             </button>
         </nav>
 
@@ -1393,20 +1609,20 @@
             <div class="gv-bottom-sheet" id="gvEntrySheetCard">
                 <div class="gv-sheet-handle"></div>
                 <div class="gv-sheet-top">
-                    <div class="gv-sheet-title">🌍 Ülke &amp; Şarkı Bildirimi</div>
+                    <div class="gv-sheet-title">Ülke ve Şarkı Bildirimi</div>
                     <button class="gv-sheet-close" onclick="closeGvEntrySheet()">✕</button>
                 </div>
-                <div class="palace-muted" style="margin-bottom:4px;">Seçimlerin final açıklanana kadar gizli kilit altında tutulur.</div>
-                <input class="gv-input" id="gvCountriesInput" placeholder="3 Ülke Tercihi (Örn: USA UK Gana)">
+                <div class="palace-muted" style="margin-bottom:4px;">Seçimin final şöleni başlayana kadar gizli kilit altında saklanır.</div>
+                <input class="gv-input" id="gvCountriesInput" placeholder="3 Ülke Tercihi (Örn: USA, UK, Gana)">
                 <div class="country-row-grid">
-                    <input class="country-flag-input" id="gvAutoFlagBox" value="🏳️" title="Bayrak ikonu">
+                    <input class="country-flag-input" id="gvAutoFlagBox" value="🏳️" title="Ülke bayrağı">
                     <input class="gv-input" id="gvPrimaryCountryInput" placeholder="Ana Ülke Adı (TR veya EN)" style="margin-bottom:0;" oninput="syncAutoFlag()">
                 </div>
                 <input class="gv-input" id="gvArtistInput" placeholder="Şarkıcı / Sanatçı">
                 <input class="gv-input" id="gvSongInput" placeholder="Şarkı Adı">
-                <input class="gv-input" id="gvSongUrlInput" placeholder="🔗 Şarkı Linki (YouTube / Spotify)">
-                <div style="display:grid; grid-template-columns: 1fr 116px; gap:8px;">
-                    <input class="gv-input" type="number" step="0.1" id="gvViewsAmountInput" placeholder="İzlenme (Örn: 42.5)">
+                <input class="gv-input" id="gvSongUrlInput" placeholder="Şarkı Bağlantısı (YouTube / Spotify)">
+                <div style="display:grid; grid-template-columns: 1fr 118px; gap:8px;">
+                    <input class="gv-input num-tab" type="number" step="0.1" id="gvViewsAmountInput" placeholder="İzlenme (Örn: 42.5)">
                     <select class="gv-select" id="gvViewsUnitSelect">
                         <option value="M">Milyon (M)</option>
                         <option value="B">Milyar (B)</option>
@@ -1414,7 +1630,7 @@
                     </select>
                 </div>
                 <input class="gv-input" id="gvPairInput" placeholder="Çift Haftası Partneri (@...)">
-                <button class="palace-gold-btn" onclick="sendGvEntry(this)">Onaya Gönder 👑</button>
+                <button class="palace-gold-btn" onclick="sendGvEntry(this)">Onaya Gönder</button>
             </div>
         </div>
 
@@ -1423,36 +1639,36 @@
             <canvas class="firework-canvas" id="fireworkCanvas"></canvas>
             <div class="festival-content-layer">
                 <div class="firework-banner">
-                    <div style="font-size:13px; font-weight:900; color:#fff1b8;">🎆 GOLDENVISION FİNAL ŞÖLENİ 🎆</div>
-                    <div style="font-size:9px; color:#ffd6de; margin-top:3px;">Sıralama ve bayraklar sahnede • 1. sırada zirve havai fişek şöleni</div>
+                    <div style="font-family:var(--font-display); font-size:13px; font-weight:900; color:#fff1b8;">GOLDENVISION FİNAL ŞÖLENİ</div>
+                    <div style="font-size:9.5px; color:#ffd6de; margin-top:3px;">Sıralama ve şarkıyı paylaşan yarışmacılar sahnede açıklanıyor</div>
                 </div>
 
                 <div id="festivalSpotlightView">
                     <div class="reveal-spotlight-card" id="revealCardBox">
-                        <div class="reveal-rank-pill" id="revRankBadge">SIRALAMA #1</div>
+                        <div class="reveal-rank-pill num-tab" id="revRankBadge">SIRALAMA #1</div>
                         <div class="reveal-flag-wave" id="revFlag">🏳️</div>
                         <div class="reveal-user-profile" id="revUserProfile">Yarışmacı</div>
                         <div class="reveal-user-handle" id="revUserHandle">@kullanici</div>
                         <div class="reveal-country-line" id="revCountryLine">Ülke • "Şarkı"</div>
-                        <div class="reveal-clip-badge" id="revClipBadge">🎵 Kesit Modu</div>
-                        <div class="reveal-pts-big" id="revScore">0 PUAN</div>
-                        <div style="font-size:9px; color:#ffd166; margin-top:6px;" id="revCounter">1 / 1</div>
+                        <div class="reveal-clip-badge num-tab" id="revClipBadge">Sahne Kesiti</div>
+                        <div class="reveal-pts-big num-tab" id="revScore">0 PUAN</div>
+                        <div class="num-tab" style="font-size:9.5px; color:#ffd166; margin-top:6px;" id="revCounter">1 / 1</div>
                     </div>
                 </div>
 
                 <div id="festivalOutroView" style="display:none;">
                     <div class="finale-outro-box">
-                        <div style="font-size:32px; margin-bottom:8px;">👑🎉✨</div>
-                        <div style="font-size:15px; font-weight:900; color:#fff1b8;">Tebrikler Tüm Yarışmacılara!</div>
-                        <div style="font-size:10px; color:#ffd6de; margin-top:6px; line-height:1.5;">
-                            Harika bir sahne performansı ve heyecan yaşattınız. Şimdi matlaşma kalkıyor ve açık liderlik tablosu kullanıcı açıklamalarıyla açılıyor!
+                        <div style="font-size:32px; margin-bottom:8px;">👑</div>
+                        <div style="font-family:var(--font-display); font-size:15px; font-weight:900; color:#fff1b8;">Tebrikler Tüm Yarışmacılara</div>
+                        <div style="font-size:10.5px; color:#ffd6de; margin-top:8px; line-height:1.55;">
+                            Final gecesi tamamlandı. Artık tüm ülkelerin arkasındaki yarışmacılar ve oylar açık liderlik tablosunda görüntülenebilir.
                         </div>
-                        <div class="finale-credit-text">Breskavica ve Golden Ekibi sundu</div>
+                        <div class="finale-credit-text">Breskavica ve Golden Ekibi Sundu</div>
                     </div>
                 </div>
 
                 <div style="display:flex; gap:8px;">
-                    <button class="palace-gold-btn" id="festivalNextBtn" onclick="stepFestivalReveal()">Sıradaki Bayrağı Aç ›</button>
+                    <button class="palace-gold-btn" id="festivalNextBtn" onclick="stepFestivalReveal()">Sıradaki Ülkeyi Aç ›</button>
                     <button class="gv-exit-btn" onclick="closeFestivalAndShowRanking()">Açık Tabloya Geç</button>
                 </div>
             </div>
@@ -1462,6 +1678,17 @@
     <script>
         const tg = window.Telegram.WebApp;
         try { tg.ready(); tg.expand(); } catch(e) {}
+
+        function triggerHaptic(kind = 'light') {
+            try {
+                if (!tg || !tg.HapticFeedback) return;
+                if (kind === 'success') tg.HapticFeedback.notificationOccurred('success');
+                else if (kind === 'error') tg.HapticFeedback.notificationOccurred('error');
+                else if (kind === 'heavy') tg.HapticFeedback.impactOccurred('heavy');
+                else if (kind === 'medium') tg.HapticFeedback.impactOccurred('medium');
+                else tg.HapticFeedback.impactOccurred('light');
+            } catch (e) {}
+        }
 
         const memberUser = tg.initDataUnsafe?.user || { id: 1000001, first_name: "Yıldız Üye", username: "vip_member" };
         document.getElementById('memberBadge').innerText = (memberUser.first_name || "VIP") + " ✨";
@@ -1477,6 +1704,32 @@
         let currentMemberPage = 0;
         let allMemberApps = [];
         let festivalAutoShown = false;
+        let festivalCompletedLocally = false;
+
+        function isFinalIdentitiesRevealed(data) {
+            const st = (data && data.state) || {};
+            const wk = (data && data.active_week) || {};
+            return Boolean(
+                festivalCompletedLocally ||
+                st.grand_finale_triggered ||
+                st.results_published ||
+                st.reveal_usernames ||
+                wk.grand_finale_triggered ||
+                wk.results_published
+            );
+        }
+
+        function formatSharerLabel(item) {
+            if (!item) return "";
+            const uname = String(item.username || "").replace(/^@/, "").trim();
+            const fname = String(item.full_name || "").trim();
+            if (uname && fname && fname.toLowerCase() !== uname.toLowerCase()) {
+                return `${fname} (@${uname})`;
+            }
+            if (uname) return `@${uname}`;
+            if (fname) return fname;
+            return item.user_id ? `Üye #${item.user_id}` : "";
+        }
 
         function renderMemberPages() {
             const perPage = 9;
@@ -1539,6 +1792,7 @@
         function triggerMemberApp(index) {
             const item = allMemberApps[index];
             if (!item) return;
+            triggerHaptic('light');
             if (item.url) {
                 playMlSfx('tap');
                 window.location.href = item.url;
@@ -1550,28 +1804,71 @@
             }
         }
 
-        /* BOTTOM SHEET CONTROLS */
+        /* BOTTOM SHEET CONTROLS WITH LIVE DRAG */
         function openGvEntrySheet() {
+            triggerHaptic('light');
             playMlSfx('tap');
+            const sheetCard = document.getElementById('gvEntrySheetCard');
+            sheetCard.style.transform = '';
             document.getElementById('gvEntrySheet').classList.add('open');
         }
         function closeGvEntrySheet() {
+            triggerHaptic('light');
             playMlSfx('tap');
+            const sheetCard = document.getElementById('gvEntrySheetCard');
+            sheetCard.style.transform = '';
             document.getElementById('gvEntrySheet').classList.remove('open');
         }
 
         let sheetStartY = 0;
+        let sheetCurrentDy = 0;
         const sheetCard = document.getElementById('gvEntrySheetCard');
         sheetCard.addEventListener('touchstart', (e) => {
-            if (sheetCard.scrollTop <= 0) sheetStartY = e.changedTouches[0].screenY;
-            else sheetStartY = 0;
+            if (sheetCard.scrollTop <= 0) {
+                sheetStartY = e.changedTouches[0].screenY;
+                sheetCurrentDy = 0;
+                sheetCard.style.transition = 'none';
+            } else {
+                sheetStartY = 0;
+            }
         }, { passive: true });
-        sheetCard.addEventListener('touchend', (e) => {
+        sheetCard.addEventListener('touchmove', (e) => {
             if (sheetStartY > 0) {
-                const dy = e.changedTouches[0].screenY - sheetStartY;
-                if (dy > 75) closeGvEntrySheet();
+                const dy = Math.max(0, e.changedTouches[0].screenY - sheetStartY);
+                sheetCurrentDy = dy;
+                sheetCard.style.transform = `translateY(${dy}px)`;
+            }
+        }, { passive: true });
+        sheetCard.addEventListener('touchend', () => {
+            sheetCard.style.transition = '';
+            if (sheetStartY > 0 && sheetCurrentDy > 85) {
+                closeGvEntrySheet();
+            } else {
+                sheetCard.style.transform = '';
             }
             sheetStartY = 0;
+            sheetCurrentDy = 0;
+        }, { passive: true });
+
+        /* HORIZONTAL TAB SWIPE INSIDE GOLDENVISION */
+        const GV_TAB_ORDER = ['sahne', 'sarkilar', 'oylama', 'tablo', 'sezon'];
+        let currentGvTab = 'sahne';
+        let gvSwipeX = 0;
+        let gvSwipeY = 0;
+        const gvBody = document.getElementById('gvScrollBody');
+        gvBody.addEventListener('touchstart', (e) => {
+            gvSwipeX = e.changedTouches[0].screenX;
+            gvSwipeY = e.changedTouches[0].screenY;
+        }, { passive: true });
+        gvBody.addEventListener('touchend', (e) => {
+            if (e.target && e.target.closest('.matrix-scroll')) return;
+            const dx = e.changedTouches[0].screenX - gvSwipeX;
+            const dy = e.changedTouches[0].screenY - gvSwipeY;
+            if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+                const curIdx = GV_TAB_ORDER.indexOf(currentGvTab);
+                if (dx < 0 && curIdx < GV_TAB_ORDER.length - 1) switchGvTab(GV_TAB_ORDER[curIdx + 1]);
+                else if (dx > 0 && curIdx > 0) switchGvTab(GV_TAB_ORDER[curIdx - 1]);
+            }
         }, { passive: true });
 
         const COUNTRY_FLAGS = {
@@ -1713,6 +2010,7 @@
         }
         function toggleSound() {
             soundEnabled = !soundEnabled;
+            triggerHaptic('light');
             document.getElementById('soundBtn').innerText = soundEnabled ? "🔊 SES" : "🔇 SESSİZ";
             document.getElementById('gvSoundBtn').innerText = soundEnabled ? "🔊" : "🔇";
             if (centralAudio) centralAudio.muted = !soundEnabled;
@@ -1767,16 +2065,22 @@
             const track = list[idx];
             if (!track || !track.audio_url) {
                 stopCentralAudio(false);
-                if (!options.silentMissing) showGlitterToast("Bu şarkı için MP3 dosyası yüklenmemiş.");
+                if (!options.silentMissing) {
+                    triggerHaptic('error');
+                    showGlitterToast("Bu performansın sahne kaydı henüz yüklenmedi.");
+                }
                 return;
             }
 
+            triggerHaptic('light');
             clearClipTimer();
             activeTrackIndex = idx;
+            const revealed = isFinalIdentitiesRevealed(gvOverviewData);
+            const sharer = revealed ? formatSharerLabel(track) : "";
             document.getElementById('spotifyDockPlayer').classList.add('open');
             document.getElementById('gvScrollBody').classList.add('has-player');
             document.getElementById('spNowTitle').innerText = `${track.flag || '🏳️'} ${track.country} — ${track.song}`;
-            document.getElementById('spNowSub').innerText = `${track.artist}${options.isClip ? ` • Final Kesit (${options.clipDurationSec || 20}sn)` : ''}`;
+            document.getElementById('spNowSub').innerText = `${track.artist}${sharer ? ` • ${sharer}` : ''}${options.isClip ? ` • Final Kesiti (${options.clipDurationSec || 20} sn)` : ''}`;
             document.getElementById('spPlayPauseBtn').innerText = "⏸";
 
             const startSec = options.isClip ? Math.max(0, Number(track.clip_start_sec || 0)) : 0;
@@ -1824,6 +2128,7 @@
 
         function togglePlayPauseTrack() {
             if (!centralAudio.src) return;
+            triggerHaptic('light');
             if (centralAudio.paused) {
                 centralAudio.play().catch(() => {});
                 document.getElementById('spPlayPauseBtn').innerText = "⏸";
@@ -1856,7 +2161,7 @@
         centralAudio.addEventListener('error', () => {
             clearClipTimer();
             document.getElementById('spPlayPauseBtn').innerText = "▶";
-            document.getElementById('spNowSub').innerText = "Ses dosyası açılamadı veya desteklenmiyor.";
+            document.getElementById('spNowSub').innerText = "Sahne kaydı açılamadı.";
             if (gvOverviewData) renderPlaylistPanel(gvOverviewData.entries || []);
         });
 
@@ -1884,28 +2189,39 @@
             const container = document.getElementById('gvPlaylistContainer');
             if (!container) return;
             activeTrackList = entries || [];
+            const revealed = isFinalIdentitiesRevealed(gvOverviewData);
+
             const tileCount = document.getElementById('gvTileTrackCount');
-            if (tileCount) tileCount.innerText = `${activeTrackList.length} şarkı sahnede`;
+            if (tileCount) tileCount.innerText = `${activeTrackList.length} sahne kaydı`;
+
+            const plSub = document.getElementById('gvPlaylistSubtitle');
+            if (plSub) {
+                plSub.innerText = revealed
+                    ? "Final tamamlandı: Her ülkenin şarkısını paylaşan yarışmacı açıkça görüntüleniyor."
+                    : "Dinlemek istediğin ülke performansına dokun. Yarışmacılar final şöleninde açıklanır.";
+            }
 
             if (!activeTrackList.length) {
-                container.innerHTML = `<div class="palace-card"><div class="palace-muted">Henüz onaylanmış şarkı bulunmuyor.</div></div>`;
+                container.innerHTML = `<div class="palace-card"><div class="palace-muted">Bu hafta için henüz onaylanan sahne kaydı yok.</div></div>`;
                 return;
             }
 
             container.innerHTML = activeTrackList.map((ev, idx) => {
                 const isCur = idx === activeTrackIndex && !centralAudio.paused;
                 const hasAudio = Boolean(ev.audio_url);
-                const clipInfo = `${ev.clip_start_sec || 0}sn • ${ev.clip_duration_sec || 20}sn`;
+                const clipInfo = `${ev.clip_start_sec || 0} sn • ${ev.clip_duration_sec || 20} sn`;
+                const sharer = revealed ? formatSharerLabel(ev) : "";
                 const pillContent = isCur
-                    ? `<span class="eq-bars"><span></span><span></span><span></span></span>ÇALIYOR`
-                    : (hasAudio ? '▶ ÇAL' : 'BEKLİYOR');
+                    ? `<span class="eq-bars"><span></span><span></span><span></span></span>SAHNEDE`
+                    : (hasAudio ? '▶ DİNLE' : 'HAZIRLANIYOR');
                 return `
                     <div class="track-list-row ${idx === activeTrackIndex ? 'is-playing' : ''}" onclick="playSongByIndex(${idx})">
                         <div class="track-left-info">
                             <div class="track-flag-badge">${escapeHtml(ev.flag || '🏳️')}</div>
                             <div class="track-meta-col">
                                 <div class="track-main-title">${escapeHtml(ev.country)} — ${escapeHtml(ev.song)}</div>
-                                <div class="track-sub-line">${escapeHtml(ev.artist)} • ${hasAudio ? `MP3 (${clipInfo})` : 'MP3 bekleniyor'}</div>
+                                <div class="track-sub-line">${escapeHtml(ev.artist)} • ${hasAudio ? `Kayıt Hazır (${clipInfo})` : 'Kayıt henüz sahneye ulaşmadı'}</div>
+                                ${sharer ? `<div class="track-owner-pill">👑 ${escapeHtml(sharer)}</div>` : ''}
                             </div>
                         </div>
                         <div class="track-play-pill">${pillContent}</div>
@@ -1945,11 +2261,21 @@
         }
 
         async function openGoldenVision() {
+            triggerHaptic('medium');
             playMlSfx('enter');
-            document.getElementById('gvStageModal').classList.add('open');
+            const stage = document.getElementById('gvStageModal');
+            const cL = document.getElementById('gvCurtainLeft');
+            const cR = document.getElementById('gvCurtainRight');
+            cL.classList.remove('parting');
+            cR.classList.remove('parting');
+            void cL.offsetWidth;
+            cL.classList.add('parting');
+            cR.classList.add('parting');
+            stage.classList.add('open');
             await refreshGoldenVision(false);
         }
         function closeGoldenVision() {
+            triggerHaptic('light');
             playMlSfx('tap');
             closeGvEntrySheet();
             stopCentralAudio(true);
@@ -1957,8 +2283,11 @@
             document.getElementById('gvStageModal').classList.remove('stage-frosted');
         }
         function switchGvTab(tabKey) {
+            if (!GV_TAB_ORDER.includes(tabKey)) return;
+            currentGvTab = tabKey;
+            triggerHaptic('light');
             playMlSfx('tap');
-            ['sahne', 'sarkilar', 'oylama', 'tablo', 'sezon'].forEach(k => {
+            GV_TAB_ORDER.forEach(k => {
                 document.getElementById('nav-' + k).classList.toggle('active', k === tabKey);
                 document.getElementById('panel-' + k).classList.toggle('active', k === tabKey);
             });
@@ -1972,10 +2301,19 @@
                 gvOverviewData = await res.json();
                 renderGoldenVision(gvOverviewData);
                 if (notify) {
+                    triggerHaptic('light');
                     playMlSfx('tap');
-                    showGlitterToast("✨ Sahne verileri güncellendi");
+                    showGlitterToast("Gala sahnesi güncellendi");
                 }
             } catch (e) {}
+        }
+
+        function cleanConceptHeading(weekType, concept) {
+            const wt = String(weekType || 'GALA HAFTASI').trim();
+            const cp = String(concept || '').trim();
+            if (!cp) return wt;
+            if (cp.toLowerCase().startsWith(wt.toLowerCase())) return cp;
+            return `${wt} • ${cp}`;
         }
 
         function renderGoldenVision(data) {
@@ -1983,15 +2321,16 @@
             const week = data.current_week || 1;
             const wk = data.active_week || {};
             const st = data.state || {};
+            const revealed = isFinalIdentitiesRevealed(data);
 
             document.getElementById('gvHeaderTitle').innerText = `GOLDENVISION • S${season}`;
-            document.getElementById('gvHeaderWeek').innerText = `Hafta ${week} • ${wk.week_type || 'NORMAL HAFTA'}`;
+            document.getElementById('gvHeaderWeek').innerText = `Hafta ${week} • ${wk.week_type || 'Gala Haftası'}`;
             document.getElementById('gvHeroWeekBadge').innerText = `HAFTA ${week}`;
             document.getElementById('gvHeroLimitBadge').innerText = wk.no_view_limit
-                ? "LİMİTSİZ"
+                ? "LİMİTSİZ KONSEPT"
                 : `${st.max_views_million || 75}M / ${st.special_country_limit_million || 50}M`;
             document.getElementById('gvHeroDurBadge').innerText = `${st.song_duration_sec || 120} SN`;
-            document.getElementById('gvConceptTitle').innerText = `${wk.week_type || 'HAFTA'} — ${wk.concept || ''}`;
+            document.getElementById('gvConceptTitle').innerText = cleanConceptHeading(wk.week_type, wk.concept);
             document.getElementById('gvRuleNote').innerText = wk.rule_note || '';
 
             const notifs = data.my_notifications || [];
@@ -1999,7 +2338,7 @@
             if (notifs.length > 0) {
                 notifCard.style.display = 'block';
                 document.getElementById('gvNotificationsList').innerHTML = notifs.map(n =>
-                    `<div style="background:rgba(20,2,6,0.85); border:1px solid rgba(255,209,102,0.38); border-radius:12px; padding:9px 11px; font-size:10px; line-height:1.4;">
+                    `<div style="background:rgba(20,2,6,0.85); border:1px solid rgba(255,209,102,0.38); border-radius:12px; padding:9px 11px; font-size:10px; line-height:1.45;">
                         <b style="color:#ffd166;">${escapeHtml(n.title)}</b> — ${escapeHtml(n.message)}
                     </div>`
                 ).join('');
@@ -2011,55 +2350,62 @@
                 document.getElementById('gvMyEntrySummary').innerText = data.ban_info.reason;
             } else if (data.my_entry) {
                 const me = data.my_entry;
-                lockIcon.innerText = me.flag || "✅";
-                document.getElementById('gvMyEntrySummary').innerText = `ONAYLANDI: ${me.country} — "${me.song}" (${me.artist}) • ${me.views_m}M`;
+                lockIcon.innerText = me.flag || "👑";
+                document.getElementById('gvMyEntrySummary').innerText = `Sahnedesin: ${me.country} — "${me.song}" (${me.artist}) • ${me.views_m}M`;
             } else if (data.my_pending) {
                 const mp = data.my_pending;
                 lockIcon.innerText = "⏳";
-                document.getElementById('gvMyEntrySummary').innerText = `ONAY BEKLİYOR: ${mp.flag} ${mp.country} — "${mp.song}" (${mp.artist}) • ${mp.views_m}M`;
+                document.getElementById('gvMyEntrySummary').innerText = `İncelemede: ${mp.flag} ${mp.country} — "${mp.song}" (${mp.artist}) • ${mp.views_m}M`;
             } else {
-                lockIcon.innerText = "🔒";
-                document.getElementById('gvMyEntrySummary').innerText = "Henüz kaydın yok. Dokun ve şarkını gizli kilide gönder.";
+                lockIcon.innerText = "👑";
+                document.getElementById('gvMyEntrySummary').innerText = "Sahnedeki yerin hazır — ülkene şarkını seç.";
             }
 
             const commentsOpen = Boolean(st.comments_open);
-            document.getElementById('gvCommentsLockNote').innerText = commentsOpen ? "🟢 Açık" : "🔒 Kapalı";
+            document.getElementById('gvCommentsLockNote').innerText = commentsOpen ? "Yorumlar Açık" : "Yorumlar Kapalı";
             document.getElementById('gvCommentTargetSelect').innerHTML = (data.entries || []).map(e => `<option value="${e.entry_id}">${escapeHtml(e.flag)} ${escapeHtml(e.country)}</option>`).join('') || `<option value="0">Genel</option>`;
             document.getElementById('gvCommentsList').innerHTML = (data.comments || []).map(c =>
-                `<div style="background:rgba(20,2,6,0.82); padding:8px 10px; border-radius:11px; font-size:10px; line-height:1.4;"><b style="color:#ffd166;">@${escapeHtml(c.username)}</b>: ${escapeHtml(c.text)}</div>`
-            ).join('') || `<div class="palace-muted">Henüz yorum yok.</div>`;
+                `<div style="background:rgba(20,2,6,0.82); padding:8px 10px; border-radius:11px; font-size:10px; line-height:1.45;"><b style="color:#ffd166;">@${escapeHtml(c.username)}</b>: ${escapeHtml(c.text)}</div>`
+            ).join('') || `<div class="palace-muted">Sahne yorumları henüz açılmadı.</div>`;
 
             renderPlaylistPanel(data.entries || []);
 
             const votingContainer = document.getElementById('gvVotingListContainer');
+            const vaultChipsEl = document.getElementById('gvVaultRemainingChips');
             const entries = data.entries || [];
             if (!entries.length) {
                 document.getElementById('gvVoteCounterBadge').innerText = "0 / 0";
-                votingContainer.innerHTML = `<div class="palace-card"><div class="palace-muted">Onaylanmış yarışan şarkı bulunmuyor.</div></div>`;
+                vaultChipsEl.innerHTML = `<span class="vault-pt-pill">Oylama bekleniyor</span>`;
+                votingContainer.innerHTML = `<div class="palace-card"><div class="palace-muted">Oylamaya açık sahne performansı bulunmuyor.</div></div>`;
             } else {
                 const fullScale = [12, 10, 8, 7, 6, 5, 4, 3, 2, 1];
                 const votableCount = entries.filter(e => Number(e.user_id) !== Number(memberUser.id)).length;
                 const activeScale = votableCount > 0 ? fullScale.slice(0, Math.min(fullScale.length, votableCount)) : fullScale;
-                const assignedCount = Object.keys(draftAllocations).length;
-                document.getElementById('gvVoteCounterBadge').innerText = `${assignedCount} / ${activeScale.length}`;
-                document.getElementById('gvVotingSubNote').innerText = `Aktif Skala: ${activeScale.join(' • ')}`;
+                const assignedValues = new Set(Object.values(draftAllocations).map(Number));
+                document.getElementById('gvVoteCounterBadge').innerText = `${assignedValues.size} / ${activeScale.length}`;
+                document.getElementById('gvVotingSubNote').innerText = `${activeScale.length} farklı ülkeye puan dağıtabilirsin`;
+
+                vaultChipsEl.innerHTML = activeScale.map(pt =>
+                    `<span class="vault-pt-pill ${assignedValues.has(pt) ? 'used' : ''}">${pt}P</span>`
+                ).join('');
 
                 votingContainer.innerHTML = entries.map(ev => {
                     const isOwn = Number(ev.user_id) === Number(memberUser.id);
                     const currentPts = draftAllocations[ev.entry_id] || 0;
+                    const sharer = revealed ? formatSharerLabel(ev) : "";
                     const chips = activeScale.map(p => {
                         const sel = currentPts === p ? 'selected' : '';
-                        const dis = isOwn ? 'disabled style="opacity:0.3;"' : '';
-                        return `<button class="pts-chip ${sel}" ${dis} onclick="pickBallotPoints(${ev.entry_id}, ${p})">${p}</button>`;
+                        const dis = isOwn ? 'disabled style="opacity:0.28;"' : '';
+                        return `<button class="pts-chip num-tab ${sel}" ${dis} onclick="pickBallotPoints(${ev.entry_id}, ${p})">${p}</button>`;
                     }).join('');
                     return `
                         <div class="vote-entry-card ${currentPts ? 'has-points' : ''}">
                             <div class="vote-entry-top">
                                 <div>
-                                    <div class="vote-song-title">${escapeHtml(ev.flag)} ${escapeHtml(ev.country)} — ${escapeHtml(ev.song)} ${isOwn ? '(Senin Şarkın)' : ''}</div>
-                                    <div class="vote-artist-sub">${escapeHtml(ev.artist)}</div>
+                                    <div class="vote-song-title">${escapeHtml(ev.flag)} ${escapeHtml(ev.country)} — ${escapeHtml(ev.song)} ${isOwn ? '(Senin Ülken)' : ''}</div>
+                                    <div class="vote-artist-sub">${escapeHtml(ev.artist)}${sharer ? ` • ${escapeHtml(sharer)}` : ''}</div>
                                 </div>
-                                <div class="vote-assigned-badge">${currentPts ? currentPts + ' PUAN' : 'SEÇİLMEDİ'}</div>
+                                <div class="vote-assigned-badge num-tab">${currentPts ? currentPts + ' PUAN' : 'BEKLİYOR'}</div>
                             </div>
                             <div class="pts-chip-row">${chips}</div>
                         </div>
@@ -2067,7 +2413,7 @@
                 }).join('');
             }
 
-            renderScoreMatrixAndRanking(data.ranking || [], data.comments || []);
+            renderScoreMatrixAndRanking(data.ranking || [], data.comments || [], revealed);
 
             document.getElementById('gv25WeeksGrid').innerHTML = (data.weeks || []).map(w =>
                 `<div class="week-mini-box ${Number(w.week) === Number(week) ? 'is-current' : ''}">
@@ -2084,8 +2430,15 @@
 
         function pickBallotPoints(entryId, pts) {
             Object.keys(draftAllocations).forEach(k => { if (Number(draftAllocations[k]) === Number(pts)) delete draftAllocations[k]; });
-            if (draftAllocations[entryId] === pts) { delete draftAllocations[entryId]; playMlSfx('tap'); }
-            else { draftAllocations[entryId] = pts; playMlSfx(pts === 12 ? 'twelve' : 'tap'); }
+            if (draftAllocations[entryId] === pts) {
+                delete draftAllocations[entryId];
+                triggerHaptic('light');
+                playMlSfx('tap');
+            } else {
+                draftAllocations[entryId] = pts;
+                triggerHaptic(pts === 12 ? 'heavy' : 'medium');
+                playMlSfx(pts === 12 ? 'twelve' : 'tap');
+            }
             if (gvOverviewData) renderGoldenVision(gvOverviewData);
         }
 
@@ -2114,10 +2467,15 @@
                     })
                 });
                 const d = await res.json();
-                if (!d.success) { playMlSfx('error'); return alert(d.error || 'Katılım reddedildi.'); }
+                if (!d.success) {
+                    triggerHaptic('error');
+                    playMlSfx('error');
+                    return alert(d.error || 'Katılım kabul edilmedi.');
+                }
+                triggerHaptic('success');
                 playMlSfx('seal');
                 closeGvEntrySheet();
-                showGlitterToast("✔ Başvurun Host Onayına Gönderildi!");
+                showGlitterToast("Sahne başvurun gizli kilide alındı");
                 await refreshGoldenVision(false);
             } finally {
                 if (btn) btn.disabled = false;
@@ -2137,9 +2495,14 @@
                     })
                 });
                 const d = await res.json();
-                if (!d.success) { playMlSfx('error'); return alert(d.error || 'Oylar kaydedilemedi.'); }
+                if (!d.success) {
+                    triggerHaptic('error');
+                    playMlSfx('error');
+                    return alert(d.error || 'Oylar mühürlenemedi.');
+                }
+                triggerHaptic('success');
                 playMlSfx('twelve');
-                showGlitterToast("✔ Oyların Başarıyla Mühürlendi!");
+                showGlitterToast("Oyların gala kasasında mühürlendi");
                 await refreshGoldenVision(false);
             } finally {
                 if (btn) btn.disabled = false;
@@ -2159,58 +2522,75 @@
                     })
                 });
                 const d = await res.json();
-                if (!d.success) { playMlSfx('error'); return alert(d.error || 'Yorum gönderilemedi.'); }
+                if (!d.success) {
+                    triggerHaptic('error');
+                    playMlSfx('error');
+                    return alert(d.error || 'Yorum gönderilemedi.');
+                }
                 document.getElementById('gvCommentInput').value = '';
-                showGlitterToast("✔ Sahne Yorumun Eklendi!");
+                triggerHaptic('success');
+                showGlitterToast("Sahne yorumun paylaşıldı");
                 await refreshGoldenVision(false);
             } finally {
                 if (btn) btn.disabled = false;
             }
         }
 
-        function renderScoreMatrixAndRanking(ranking, comments = []) {
+        function renderScoreMatrixAndRanking(ranking, comments = [], revealed = false) {
             const matrixEl = document.getElementById('gvMatrixContainer');
             const rankEl = document.getElementById('gvRankingContainer');
+            const statusBadge = document.getElementById('gvIdentityRevealStatus');
+            if (statusBadge) {
+                statusBadge.innerText = revealed ? "Yarışmacılar Açıklandı" : "Final sonrası yarışmacılar açılır";
+            }
+
             if (!ranking.length) {
                 matrixEl.innerHTML = `<div style="padding:14px; font-size:10px; color:#f3c6cf;">Henüz puan tablosu oluşmadı.</div>`;
-                rankEl.innerHTML = `<div class="palace-muted">Sıralama bekleniyor...</div>`;
+                rankEl.innerHTML = `<div class="palace-muted">Sahne puanları bekleniyor...</div>`;
                 return;
             }
             const votersMap = {};
             ranking.forEach(row => Object.entries(row.votes_from || {}).forEach(([vid, vobj]) => { votersMap[vid] = vobj.flag || '🏳️'; }));
             const voterIds = Object.keys(votersMap);
-            const ths = `<th>ÜLKE</th>` + voterIds.map(vid => `<th>${escapeHtml(votersMap[vid])}</th>`).join('') + `<th>TOPLAM</th>`;
+            const ths = `<th>ÜLKE${revealed ? ' / YARIŞMACI' : ''}</th>` + voterIds.map(vid => `<th>${escapeHtml(votersMap[vid])}</th>`).join('') + `<th>TOPLAM</th>`;
             const trs = ranking.map((row, idx) => {
                 const pos = String(idx + 1).padStart(2, '0');
+                const sharer = revealed ? formatSharerLabel(row) : "";
                 const tds = voterIds.map(vid => {
                     const info = (row.votes_from || {})[vid];
-                    if (!info) return `<td class="cell-pts">-</td>`;
-                    return `<td class="${Number(info.pts) === 12 ? 'cell-twelve' : 'cell-pts'}">${info.pts}</td>`;
+                    if (!info) return `<td class="cell-pts num-tab">-</td>`;
+                    return `<td class="num-tab ${Number(info.pts) === 12 ? 'cell-twelve' : 'cell-pts'}">${info.pts}</td>`;
                 }).join('');
-                return `<tr><td style="text-align:left; font-weight:800;">${pos} ${escapeHtml(row.flag)} ${escapeHtml(row.country)}</td>${tds}<td style="font-weight:900; color:#fff1b8;">${row.total}</td></tr>`;
+                return `<tr><td style="text-align:left; font-weight:800;">${pos} ${escapeHtml(row.flag)} ${escapeHtml(row.country)}${sharer ? ` <span style="color:#ffd166; font-weight:700;">(${escapeHtml(sharer)})</span>` : ''}</td>${tds}<td class="num-tab" style="font-weight:900; color:#fff1b8;">${row.total}</td></tr>`;
             }).join('');
             matrixEl.innerHTML = `<table class="score-matrix-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
 
             rankEl.innerHTML = ranking.map((row, idx) => {
                 const entryComments = (comments || []).filter(c => Number(c.entry_id) === Number(row.entry_id));
                 const voteDetails = Object.values(row.votes_from || {}).map(v => `${escapeHtml(v.flag)} ${v.pts}p`).join(' • ');
-                const commentLines = entryComments.map(c => `💬 <b>@${escapeHtml(c.username)}</b>: ${escapeHtml(c.text)}`).join('<br>');
+                const commentLines = entryComments.map(c => `<b>@${escapeHtml(c.username)}</b>: ${escapeHtml(c.text)}`).join('<br>');
                 const notesHtml = (voteDetails || commentLines)
                     ? `<div class="rank-notes-box">
-                        ${voteDetails ? `<div>🗳️ <b>Oylar:</b> ${voteDetails}</div>` : ''}
+                        ${voteDetails ? `<div><b>Oylar:</b> ${voteDetails}</div>` : ''}
                         ${commentLines ? `<div style="margin-top:4px;">${commentLines}</div>` : ''}
                        </div>`
-                    : `<div class="rank-notes-box">Henüz kullanıcı açıklaması veya yorum eklenmedi.</div>`;
+                    : `<div class="rank-notes-box">Bu performans için henüz oy veya yorum düşülmedi.</div>`;
 
-                const ownerTag = row.username ? `@${escapeHtml(row.username)}` : escapeHtml(row.full_name || '');
+                const sharer = revealed ? formatSharerLabel(row) : "";
+                const sharerHtml = revealed
+                    ? `<div class="sharer-reveal-badge">👑 Şarkıyı Paylaşan: ${escapeHtml(sharer)}</div>`
+                    : `<div style="font-size:9px; color:rgba(255,214,222,0.58); margin-top:3px;">🔒 Yarışmacı kimliği final şöleninde açıklanır</div>`;
+
                 return `
-                    <div class="rank-card-block">
+                    <div class="rank-card-block ${idx === 0 ? 'rank-gold' : ''}">
                         <div class="rank-row">
                             <div style="min-width:0;">
-                                <span class="rank-pos">#${idx + 1}</span>
-                                <b>${escapeHtml(row.flag)} ${escapeHtml(row.country)}</b> — ${escapeHtml(row.song)} <span style="color:#ffd6de; font-size:9px;">(${ownerTag})</span>
+                                <span class="rank-pos num-tab">#${idx + 1}</span>
+                                <b>${escapeHtml(row.flag)} ${escapeHtml(row.country)}</b> — ${escapeHtml(row.song)}
+                                <div style="font-size:9.5px; color:#ffd6de; margin-top:2px;">${escapeHtml(row.artist)}</div>
+                                ${sharerHtml}
                             </div>
-                            <div class="rank-score">${row.total} PUAN</div>
+                            <div class="rank-score num-tab">${row.total} PUAN</div>
                         </div>
                         ${notesHtml}
                     </div>
@@ -2276,16 +2656,17 @@
 
         function startFestivalSequence() {
             const ranking = (gvOverviewData && gvOverviewData.ranking) || [];
-            if (!ranking.length) return showGlitterToast("Açıklanacak sıralama bulunmuyor.");
+            if (!ranking.length) return showGlitterToast("Açıklanacak sıralama henüz oluşmadı.");
 
             stopCentralAudio(false);
+            festivalCompletedLocally = true;
             festivalOrderedList = [...ranking].reverse();
             festivalIndex = 0;
             fwParticles = [];
             document.getElementById('gvStageModal').classList.add('stage-frosted');
             document.getElementById('festivalSpotlightView').style.display = 'block';
             document.getElementById('festivalOutroView').style.display = 'none';
-            document.getElementById('festivalNextBtn').innerText = "Sıradaki Bayrağı Aç ›";
+            document.getElementById('festivalNextBtn').innerText = "Sıradaki Ülkeyi Aç ›";
             document.getElementById('festivalNextBtn').onclick = stepFestivalReveal;
             document.getElementById('festivalOverlay').classList.add('open');
             paintFestivalStep();
@@ -2303,25 +2684,26 @@
             const cardBox = document.getElementById('revealCardBox');
             cardBox.classList.toggle('champion-mode', isFirstPlace);
 
+            triggerHaptic(isFirstPlace ? 'heavy' : 'medium');
             spawnFireworkBurst(intensity);
             playMlSfx(isFirstPlace ? 'twelve' : 'tap');
 
             const profileName = item.full_name || item.username || "Yarışmacı";
-            const handleText = item.username ? `@${item.username}` : `ID: ${item.user_id || ""}`;
+            const handleText = item.username ? `@${item.username}` : `Üye #${item.user_id || ""}`;
             const startSec = Math.max(0, Number(item.clip_start_sec || 0));
             const durSec = Math.max(1, Number(item.clip_duration_sec || 20));
 
-            document.getElementById('revRankBadge').innerText = isFirstPlace ? "👑 #1 ŞAMPİYON" : `SIRALAMA #${rankNumber}`;
+            document.getElementById('revRankBadge').innerText = isFirstPlace ? "👑 #1 GALA ŞAMPİYONU" : `SIRALAMA #${rankNumber}`;
             document.getElementById('revFlag').innerText = item.flag || "🏳️";
             document.getElementById('revUserProfile').innerText = profileName;
             document.getElementById('revUserHandle').innerText = handleText;
             document.getElementById('revCountryLine').innerText = `${item.country} • "${item.song}" (${item.artist})`;
             document.getElementById('revClipBadge').innerText = item.audio_url
-                ? `🎵 Nakarat / Hareketli Kesit: ${startSec}sn → +${durSec}sn`
-                : `🎵 Kesit Süresi: ${durSec}sn (MP3 Yok)`;
+                ? `Sahne Kesiti: ${startSec} sn → +${durSec} sn`
+                : `Kesit Süresi: ${durSec} sn`;
             document.getElementById('revScore').innerText = `${item.total} PUAN`;
-            document.getElementById('revCounter').innerText = `Bayrak ${festivalIndex + 1} / ${totalCount}`;
-            document.getElementById('festivalNextBtn').innerText = (festivalIndex + 1 < totalCount) ? "Sıradaki Bayrağı Aç ›" : "Şöleni Bitir & Tebrik ›";
+            document.getElementById('revCounter').innerText = `Sahne ${festivalIndex + 1} / ${totalCount}`;
+            document.getElementById('festivalNextBtn').innerText = (festivalIndex + 1 < totalCount) ? "Sıradaki Ülkeyi Aç ›" : "Şöleni Tamamla ›";
 
             const entries = gvOverviewData?.entries || [];
             const matchIdx = entries.findIndex(e => Number(e.entry_id) === Number(item.entry_id));
@@ -2344,21 +2726,24 @@
 
         function showFestivalOutro() {
             stopCentralAudio(false);
+            triggerHaptic('success');
             spawnFireworkBurst(8);
             playMlSfx('twelve');
             document.getElementById('festivalSpotlightView').style.display = 'none';
             document.getElementById('festivalOutroView').style.display = 'block';
-            document.getElementById('festivalNextBtn').innerText = "Açık Liderlik Tablosunu Aç 🏆";
+            document.getElementById('festivalNextBtn').innerText = "Açık Liderlik Tablosunu Aç";
             document.getElementById('festivalNextBtn').onclick = closeFestivalAndShowRanking;
         }
 
         function closeFestivalAndShowRanking() {
+            festivalCompletedLocally = true;
             stopCentralAudio(true);
+            triggerHaptic('success');
             playMlSfx('seal');
             fwParticles = [];
             document.getElementById('festivalOverlay').classList.remove('open');
             document.getElementById('gvStageModal').classList.remove('stage-frosted');
-            document.getElementById('festivalNextBtn').innerText = "Sıradaki Bayrağı Aç ›";
+            document.getElementById('festivalNextBtn').innerText = "Sıradaki Ülkeyi Aç ›";
             document.getElementById('festivalNextBtn').onclick = stepFestivalReveal;
             switchGvTab('tablo');
         }
