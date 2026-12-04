@@ -1043,6 +1043,7 @@ async def api_gv_entry(request: Request):
             float(data.get("views_amount", data.get("views_m", 0)) or 0),
             str(data.get("views_unit", "M")),
         )
+        cover_image = str(data.get("cover_image", "") or "").strip()
 
         res = await asyncio.to_thread(
             database.submit_gv_entry,
@@ -1062,11 +1063,20 @@ async def api_gv_entry(request: Request):
         )
         if not res.get("ok"):
             return {"success": False, "error": res.get("error")}
+
+        pending_obj = res.get("pending") or {}
+        if cover_image and hasattr(database, "set_gv_pending_cover_image"):
+            try:
+                await asyncio.to_thread(database.set_gv_pending_cover_image, season, week, int(pending_obj.get("pending_id", 0) or 0), cover_image)
+                pending_obj["cover_image"] = cover_image
+            except Exception:
+                pass
+
         try:
             asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_PENDING_ENTRY", user_id, str(data.get("username", "")), f"Sezon {season} H{week} başvuru."))
         except Exception:
             pass
-        return {"success": True, "pending": res["pending"]}
+        return {"success": True, "pending": pending_obj}
     except Exception as e:
         logger.error(f"api_gv_entry hatası: {e}")
         return {"success": False, "error": str(e)}
@@ -1087,18 +1097,52 @@ async def api_gv_studio_flag(request: Request):
         entry_id = int(data.get("entry_id", 0) or 0)
         pending_id = int(data.get("pending_id", 0) or 0)
         new_flag = str(data.get("flag", "🏳️")).strip() or "🏳️"
+        cover_image = str(data.get("cover_image", "") or "").strip()
 
         res = await asyncio.to_thread(database.update_gv_entry_flag, season, week, entry_id, pending_id, new_flag)
         if not res.get("ok"):
             return {"success": False, "error": res.get("error")}
 
+        if hasattr(database, "set_gv_entry_cover_image"):
+            try:
+                await asyncio.to_thread(database.set_gv_entry_cover_image, season, week, entry_id, pending_id, cover_image)
+            except Exception:
+                pass
+
         try:
-            asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_FLAG_SET", user_id, "GameStaff", f"Bayrak güncellendi: {new_flag}"))
+            asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_FLAG_SET", user_id, "GameStaff", f"Bayrak/Görsel güncellendi: {new_flag}"))
         except Exception:
             pass
-        return {"success": True, "flag": res["flag"]}
+        return {"success": True, "flag": res["flag"], "cover_image": cover_image}
     except Exception as e:
         logger.error(f"api_gv_studio_flag hatası: {e}")
+        return {"success": False, "error": str(e)}
+
+
+@app.post("/api/goldenvision/studio/reorder")
+async def api_gv_studio_reorder(request: Request):
+    try:
+        data = await request.json()
+        user_id = int(data.get("user_id", 0) or 0)
+        can_access = await asyncio.to_thread(database.can_access_gv_studio, user_id, FOUNDER_ID)
+        if not can_access:
+            return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
+
+        season = int(data.get("season") or await asyncio.to_thread(database.get_active_season_number))
+        overview = await asyncio.to_thread(database.get_gv_overview, season, user_id)
+        week = int(data.get("week") or overview.get("current_week", 1))
+        entry_ids = [int(x) for x in (data.get("entry_ids") or []) if str(x).isdigit()]
+
+        if hasattr(database, "reorder_gv_entries"):
+            await asyncio.to_thread(database.reorder_gv_entries, season, week, entry_ids)
+
+        try:
+            asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_REORDER", user_id, "GameStaff", f"Sezon {season} H{week} şarkı sırası güncellendi."))
+        except Exception:
+            pass
+        return {"success": True, "entry_ids": entry_ids}
+    except Exception as e:
+        logger.error(f"api_gv_studio_reorder hatası: {e}")
         return {"success": False, "error": str(e)}
 
 
@@ -1117,6 +1161,7 @@ async def api_gv_studio_review(request: Request):
         pending_id = int(data.get("pending_id", 0) or 0)
         approve = bool(data.get("approve", False))
         reject_reason = str(data.get("reject_reason", ""))
+        cover_image = str(data.get("cover_image", "") or "").strip()
 
         dur_val = max(1.0, float(data.get("clip_duration_value", data.get("clip_duration_sec", 20)) or 20))
         dur_unit = str(data.get("clip_duration_unit", "sec")).strip().lower()
@@ -1144,6 +1189,14 @@ async def api_gv_studio_review(request: Request):
         if not res.get("ok"):
             return {"success": False, "error": res.get("error")}
 
+        approved_entry = res.get("entry")
+        if approve and cover_image and approved_entry and hasattr(database, "set_gv_entry_cover_image"):
+            try:
+                await asyncio.to_thread(database.set_gv_entry_cover_image, season, week, int(approved_entry.get("entry_id", 0) or 0), 0, cover_image)
+                approved_entry["cover_image"] = cover_image
+            except Exception:
+                pass
+
         if not approve and res.get("rejected_user_id") and tg_application and tg_application.bot:
             try:
                 await tg_application.bot.send_message(
@@ -1157,7 +1210,7 @@ async def api_gv_studio_review(request: Request):
             asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_REVIEW", user_id, "GameStaff", f"Başvuru #{pending_id} -> {'ONAYLANDI' if approve else 'REDDEDİLDİ'}"))
         except Exception:
             pass
-        return {"success": True, "approved": res.get("approved"), "entry": res.get("entry")}
+        return {"success": True, "approved": res.get("approved"), "entry": approved_entry}
     except Exception as e:
         logger.error(f"api_gv_studio_review hatası: {e}")
         return {"success": False, "error": str(e)}
