@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>GOLDEN LOUNGE | Royal Velvet &amp; Stardust</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
@@ -13,12 +13,20 @@
             --text-pearl: #ffffff;
             --text-lavender: #e8c5ff;
             --foil-gold: #ffd166;
+            --gv-crimson-deep: #160207;
+            --gv-crimson-mid: #3a0511;
+            --gv-crimson-bright: #9e0b2b;
+            --gv-glass: rgba(36, 4, 12, 0.78);
+            --gv-glass-border: rgba(255, 209, 102, 0.34);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --safe-top: env(safe-area-inset-top, 0px);
         }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }
@@ -29,6 +37,13 @@
             overflow: hidden;
             background-color: var(--purple-deep);
             color: var(--text-pearl);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        input, select, textarea {
+            user-select: text;
+            -webkit-user-select: text;
         }
 
         body {
@@ -39,7 +54,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 14px;
+            padding: calc(14px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
             position: relative;
         }
 
@@ -60,12 +75,15 @@
         }
         @keyframes sparkleShift { 0% { opacity: 0.55; } 100% { opacity: 1; } }
 
+        /* --- GOLDEN LOUNGE LAUNCHER --- */
         .velvet-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding: 12px 16px;
             background: rgba(42, 12, 74, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border-radius: 18px;
             border: 1.5px solid var(--border-gold);
             z-index: 2;
@@ -85,18 +103,20 @@
             background: rgba(255, 243, 176, 0.16);
             color: #fff3b0;
             border: 1px solid var(--border-gold);
-            border-radius: 9px;
-            padding: 5px 8px;
-            font-size: 8px;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 9px;
             font-weight: 900;
             cursor: pointer;
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
+        .sound-toggle-btn:active { transform: scale(0.92); }
         .vip-member-pill {
             background: linear-gradient(135deg, rgba(245, 203, 92, 0.3), rgba(157, 78, 221, 0.45));
             color: #fff3b0;
-            padding: 5px 10px;
+            padding: 6px 11px;
             border-radius: 10px;
-            font-size: 8px;
+            font-size: 9px;
             font-weight: 900;
             border: 1px solid var(--border-gold);
         }
@@ -126,7 +146,7 @@
             flex-shrink: 0;
         }
         .spotlight-text h3 { font-size: 11px; font-weight: 900; color: #fff3b0; text-transform: uppercase; }
-        .spotlight-text p { font-size: 8px; color: var(--text-lavender); margin-top: 3px; }
+        .spotlight-text p { font-size: 8.5px; color: var(--text-lavender); margin-top: 3px; }
 
         .member-pager-viewport {
             width: 100%;
@@ -142,7 +162,7 @@
             display: flex;
             width: 100%;
             height: 100%;
-            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
         }
         .member-spring-page {
@@ -157,24 +177,32 @@
             padding: 4px;
         }
 
-        .member-app-card { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; width: 100%; transition: transform 0.12s ease; }
-        .member-app-card:active { transform: scale(0.90); }
+        .member-app-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .member-app-card:active { transform: scale(0.88); }
         .member-app-icon {
-            width: 60px;
-            height: 60px;
+            width: 62px;
+            height: 62px;
             background: linear-gradient(145deg, rgba(114, 38, 184, 0.8), rgba(56, 14, 99, 0.92));
-            border-radius: 18px;
+            border-radius: 19px;
             border: 1.5px solid var(--border-gold);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 26px;
+            font-size: 27px;
             position: relative;
         }
         .member-app-icon.gv-special {
-            background: linear-gradient(145deg, #b5122f 0%, #5c0616 70%, #2b0209 100%);
+            background: linear-gradient(145deg, #c91435 0%, #5c0616 70%, #2b0209 100%);
             border: 2px solid #ffd166;
-            box-shadow: 0 10px 26px rgba(181, 18, 47, 0.55), 0 0 18px rgba(255, 209, 102, 0.45);
+            box-shadow: 0 10px 26px rgba(181, 18, 47, 0.6), 0 0 18px rgba(255, 209, 102, 0.45);
         }
         .member-app-icon.gw-hot-special {
             background: linear-gradient(145deg, #7c1406 0%, #063b2a 75%, #041d15 100%);
@@ -187,11 +215,11 @@
             box-shadow: 0 8px 22px rgba(192, 132, 252, 0.32);
         }
 
-        .empty-plus-card { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; pointer-events: none; }
+        .empty-plus-card { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; pointer-events: none; }
         .empty-plus-box {
-            width: 60px;
-            height: 60px;
-            border-radius: 18px;
+            width: 62px;
+            height: 62px;
+            border-radius: 19px;
             background: rgba(245, 203, 92, 0.05);
             border: 1.5px dashed rgba(245, 203, 92, 0.35);
             display: flex;
@@ -208,13 +236,14 @@
             right: -6px;
             background: linear-gradient(135deg, #fff3b0, #f5cb5c);
             color: #240742;
-            font-size: 6px;
+            font-size: 6.5px;
             font-weight: 900;
             padding: 2px 6px;
             border-radius: 8px;
             text-transform: uppercase;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
         }
-        .member-app-title { font-size: 8.5px; font-weight: 800; color: #fff; text-align: center; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .member-app-title { font-size: 9px; font-weight: 800; color: #fff; text-align: center; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         .velvet-dock {
             width: 100%;
@@ -237,25 +266,35 @@
             background: rgba(245, 203, 92, 0.35);
             border-radius: 50%;
             cursor: pointer;
-            transition: all 0.16s ease;
+            transition: all 0.18s ease;
         }
-        .glitter-dot.active { width: 16px; border-radius: 6px; background: #fff3b0; }
+        .glitter-dot.active { width: 18px; border-radius: 6px; background: #fff3b0; }
 
+        /* =====================================================================
+           👑 GOLDENVISION NATIVE APP SHELL (PLAY STORE / MOBILE APP EXPERIENCE)
+           ===================================================================== */
         .gv-fullscreen-stage {
             position: fixed;
             inset: 0;
             width: 100vw;
             height: 100vh;
             background:
-                radial-gradient(circle at 50% 10%, rgba(255, 209, 102, 0.28) 0%, transparent 45%),
-                radial-gradient(circle at 15% 80%, rgba(255, 46, 99, 0.35) 0%, transparent 50%),
-                radial-gradient(circle at 85% 75%, rgba(212, 175, 55, 0.25) 0%, transparent 50%),
-                linear-gradient(160deg, #4a0614 0%, #240209 55%, #120104 100%);
+                radial-gradient(circle at 50% -8%, rgba(255, 209, 102, 0.32) 0%, transparent 46%),
+                radial-gradient(circle at 12% 35%, rgba(225, 29, 72, 0.28) 0%, transparent 50%),
+                radial-gradient(circle at 88% 72%, rgba(212, 175, 55, 0.22) 0%, transparent 52%),
+                linear-gradient(170deg, #2c030d 0%, #170106 52%, #0c0003 100%);
             z-index: 300;
             display: none;
             flex-direction: column;
             overflow: hidden;
-            transition: filter 0.35s ease, transform 0.35s ease;
+            opacity: 0;
+            transform: translateY(18px) scale(0.985);
+            transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .gv-fullscreen-stage.open {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0) scale(1);
         }
         .gv-fullscreen-stage::before {
             content: "";
@@ -263,172 +302,400 @@
             inset: 0;
             pointer-events: none;
             background-image:
-                radial-gradient(2px 2px at 12% 18%, #ff4d6d, transparent),
-                radial-gradient(1.5px 1.5px at 34% 28%, #ffd166, transparent),
-                radial-gradient(2px 2px at 64% 16%, #ff758f, transparent),
-                radial-gradient(1.5px 1.5px at 84% 34%, #ffd166, transparent);
-            animation: crimsonGlitter 3s infinite alternate ease-in-out;
+                radial-gradient(2px 2px at 14% 16%, rgba(255, 209, 102, 0.7), transparent),
+                radial-gradient(1.5px 1.5px at 38% 24%, rgba(255, 77, 109, 0.75), transparent),
+                radial-gradient(2px 2px at 72% 14%, rgba(255, 241, 184, 0.65), transparent),
+                radial-gradient(1.5px 1.5px at 86% 36%, rgba(255, 209, 102, 0.6), transparent);
+            animation: crimsonGlitter 3.2s infinite alternate ease-in-out;
         }
-        @keyframes crimsonGlitter { 0% { opacity: 0.5; } 100% { opacity: 1; } }
-        .gv-fullscreen-stage.open { display: flex; }
+        @keyframes crimsonGlitter { 0% { opacity: 0.45; } 100% { opacity: 0.95; } }
         .gv-fullscreen-stage.stage-frosted > :not(.festival-reveal-overlay) {
-            filter: blur(12px) brightness(0.45);
+            filter: blur(14px) brightness(0.4);
             pointer-events: none;
         }
 
-        .gv-topbar {
+        /* NATIVE TOP APP BAR */
+        .gv-app-header {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            padding: 12px 16px;
-            background: linear-gradient(90deg, rgba(92, 8, 24, 0.94), rgba(48, 4, 12, 0.96));
-            border-bottom: 2px solid var(--foil-gold);
-            z-index: 2;
+            justify-content: space-between;
+            padding: calc(10px + var(--safe-top)) 14px 10px;
+            background: rgba(26, 2, 8, 0.86);
+            backdrop-filter: blur(20px) saturate(140%);
+            -webkit-backdrop-filter: blur(20px) saturate(140%);
+            border-bottom: 1px solid rgba(255, 209, 102, 0.28);
+            z-index: 20;
             flex-shrink: 0;
-            gap: 8px;
+            gap: 10px;
+        }
+        .gv-app-identity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .gv-app-emblem {
+            width: 38px;
+            height: 38px;
+            border-radius: 13px;
+            background: linear-gradient(145deg, #d9163a, #630517);
+            border: 1.5px solid #ffd166;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            box-shadow: 0 6px 16px rgba(217, 22, 58, 0.45);
+            flex-shrink: 0;
         }
         .gv-logo-text {
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 900;
-            letter-spacing: 1.5px;
-            background: linear-gradient(90deg, #fff1b8, #ffd166, #d4af37);
+            letter-spacing: 0.6px;
+            background: linear-gradient(90deg, #fff6cc, #ffd166, #f59e0b);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        .gv-week-sub { font-size: 8px; color: #ffd6de; font-weight: 700; }
-        .gv-top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .gv-status-pill-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 2px;
+        }
+        .gv-live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+            animation: pulseLive 1.5s infinite;
+        }
+        @keyframes pulseLive {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.65; }
+        }
+        .gv-week-sub {
+            font-size: 9.5px;
+            color: #ffd6de;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .gv-top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+        .gv-icon-circle-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            background: rgba(255, 209, 102, 0.14);
+            border: 1px solid rgba(255, 209, 102, 0.42);
+            color: #fff1b8;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease;
+        }
+        .gv-icon-circle-btn:active { transform: scale(0.88); background: rgba(255, 209, 102, 0.28); }
         .gv-exit-btn {
             background: linear-gradient(135deg, #fff1b8, #ffd166);
             color: #2b0209;
             border: none;
-            border-radius: 9px;
-            padding: 6px 12px;
-            font-size: 8px;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 9.5px;
             font-weight: 900;
+            letter-spacing: 0.5px;
             text-transform: uppercase;
             cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 209, 102, 0.25);
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
+        .gv-exit-btn:active { transform: scale(0.92); }
 
-        .gv-nav-bar {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 5px;
-            padding: 9px 12px;
-            background: rgba(24, 2, 7, 0.84);
-            border-bottom: 1px solid rgba(255, 209, 102, 0.35);
+        /* MAIN APP VIEWPORT */
+        .gv-scroll-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px 14px 96px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
             z-index: 2;
-            flex-shrink: 0;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
         }
-        .gv-nav-btn {
-            background: rgba(92, 8, 24, 0.62);
-            border: 1px solid rgba(255, 209, 102, 0.45);
-            color: #ffd6de;
-            border-radius: 10px;
-            padding: 7px 3px;
-            font-size: 7.5px;
-            font-weight: 900;
-            text-align: center;
-            cursor: pointer;
-            text-transform: uppercase;
-            white-space: nowrap;
+        .gv-scroll-body.has-player {
+            padding-bottom: 168px;
         }
-        .gv-nav-btn.active { background: linear-gradient(135deg, #fff1b8, #ffd166); color: #2b0209; border-color: #fff1b8; }
-
-        .gv-scroll-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; z-index: 2; -webkit-overflow-scrolling: touch; }
-        .gv-panel { display: none; flex-direction: column; gap: 10px; }
+        .gv-panel {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            animation: panelSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
         .gv-panel.active { display: flex; }
-
-        .palace-card {
-            background: linear-gradient(145deg, rgba(84, 7, 22, 0.86), rgba(34, 3, 9, 0.94));
-            border: 1.5px solid var(--foil-gold);
-            border-radius: 16px;
-            padding: 13px;
+        @keyframes panelSlideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        .palace-card-title { font-size: 10px; font-weight: 900; color: #fff1b8; text-transform: uppercase; margin-bottom: 8px; }
-        .palace-muted { font-size: 8.5px; color: #f3c6cf; line-height: 1.45; }
 
-        .gv-input, .gv-select {
-            width: 100%;
-            min-height: 40px;
-            background: linear-gradient(145deg, rgba(72, 7, 20, 0.94), rgba(34, 3, 9, 0.98));
+        /* STAGE HERO BANNER (GAME / SHOW APP FEEL) */
+        .gv-stage-hero {
+            position: relative;
+            border-radius: 22px;
+            padding: 16px;
+            background:
+                radial-gradient(circle at 88% 18%, rgba(255, 209, 102, 0.35), transparent 45%),
+                linear-gradient(145deg, rgba(138, 12, 38, 0.92) 0%, rgba(56, 4, 15, 0.96) 65%, rgba(26, 2, 7, 0.98) 100%);
             border: 1.5px solid rgba(255, 209, 102, 0.65);
-            border-radius: 10px;
-            padding: 10px 12px;
-            color: #fff1b8;
-            font-size: 10px;
-            font-weight: 700;
-            outline: none;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            overflow: hidden;
+        }
+        .gv-hero-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .gv-hero-chip {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            background: rgba(255, 209, 102, 0.16);
+            border: 1px solid rgba(255, 209, 102, 0.5);
+            color: #fff3b0;
+        }
+        .gv-hero-chip.hot {
+            background: linear-gradient(135deg, #fff1b8, #ffd166);
+            color: #240208;
+            border-color: #fff6cc;
+        }
+        .gv-hero-title {
+            font-size: 16px;
+            font-weight: 900;
+            color: #ffffff;
+            line-height: 1.25;
+            margin-bottom: 6px;
+        }
+        .gv-hero-desc {
+            font-size: 11px;
+            color: #f8d4dc;
+            line-height: 1.45;
+        }
+
+        /* NATIVE ACTION TILES (LIKE GAME MODE CARDS) */
+        .gv-quick-tiles {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .gv-action-tile {
+            position: relative;
+            border-radius: 20px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 106px;
+            cursor: pointer;
+            border: 1.5px solid rgba(255, 209, 102, 0.52);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+            overflow: hidden;
+        }
+        .gv-action-tile:active { transform: scale(0.94); }
+        .gv-action-tile.primary-tile {
+            background: linear-gradient(145deg, #b81132 0%, #5c0617 100%);
+            border-color: #ffd166;
+        }
+        .gv-action-tile.secondary-tile {
+            background: linear-gradient(145deg, rgba(66, 8, 22, 0.92) 0%, rgba(28, 3, 9, 0.96) 100%);
+        }
+        .gv-tile-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: rgba(255, 209, 102, 0.18);
+            border: 1px solid rgba(255, 209, 102, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            margin-bottom: 10px;
+        }
+        .gv-tile-title {
+            font-size: 12px;
+            font-weight: 900;
+            color: #fff6cc;
+        }
+        .gv-tile-sub {
+            font-size: 9.5px;
+            color: #f3c6cf;
+            margin-top: 2px;
+        }
+
+        /* GLASS CARDS */
+        .palace-card {
+            background: var(--gv-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--gv-glass-border);
+            border-radius: 20px;
+            padding: 14px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+        }
+        .palace-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             margin-bottom: 8px;
         }
-        .gv-input::placeholder { color: rgba(255, 214, 222, 0.6); font-weight: 500; }
-        .gv-select option { background: #3b0510; color: #fff1b8; }
+        .palace-card-title {
+            font-size: 11px;
+            font-weight: 900;
+            color: #fff1b8;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+        .palace-muted { font-size: 10.5px; color: #f3c6cf; line-height: 1.45; }
+
+        .gv-lock-status-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: linear-gradient(135deg, rgba(78, 8, 23, 0.88), rgba(30, 3, 9, 0.94));
+            border: 1.5px solid rgba(255, 209, 102, 0.52);
+            border-radius: 20px;
+            padding: 14px;
+            cursor: pointer;
+            transition: transform 0.13s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .gv-lock-status-card:active { transform: scale(0.97); }
+        .gv-lock-badge-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 15px;
+            background: rgba(255, 209, 102, 0.16);
+            border: 1px solid rgba(255, 209, 102, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        /* TOUCH INPUTS & BUTTONS */
+        .gv-input, .gv-select {
+            width: 100%;
+            min-height: 46px;
+            background: rgba(22, 2, 7, 0.92);
+            border: 1.5px solid rgba(255, 209, 102, 0.45);
+            border-radius: 14px;
+            padding: 11px 14px;
+            color: #fff6cc;
+            font-size: 12px;
+            font-weight: 700;
+            outline: none;
+            margin-bottom: 10px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .gv-input:focus, .gv-select:focus {
+            border-color: #ffd166;
+            box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.18);
+        }
+        .gv-input::placeholder { color: rgba(255, 214, 222, 0.52); font-weight: 500; }
+        .gv-select option { background: #2b040c; color: #fff1b8; }
 
         .country-row-grid {
             display: grid;
-            grid-template-columns: 74px 1fr;
+            grid-template-columns: 76px 1fr;
             gap: 8px;
             align-items: stretch;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
         .country-flag-input {
             width: 100%;
-            min-height: 40px;
+            min-height: 46px;
             text-align: center;
-            background: linear-gradient(145deg, rgba(96, 9, 27, 0.95), rgba(38, 3, 10, 0.98));
+            background: rgba(48, 5, 14, 0.95);
             border: 1.5px solid var(--foil-gold);
-            border-radius: 10px;
-            font-size: 20px;
+            border-radius: 14px;
+            font-size: 24px;
             color: #fff;
             outline: none;
             padding: 4px;
         }
         .palace-gold-btn {
             width: 100%;
-            padding: 11px 14px;
+            min-height: 46px;
+            padding: 12px 16px;
             border: none;
-            border-radius: 11px;
-            background: linear-gradient(135deg, #fff1b8 0%, #ffd166 55%, #d4af37 100%);
+            border-radius: 15px;
+            background: linear-gradient(135deg, #fff3b8 0%, #ffd166 52%, #e09f1f 100%);
             color: #240208;
-            font-size: 9px;
+            font-size: 11px;
             font-weight: 900;
+            letter-spacing: 0.5px;
             text-transform: uppercase;
             cursor: pointer;
-            transition: transform 0.1s ease;
+            box-shadow: 0 8px 20px rgba(255, 209, 102, 0.28);
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease;
         }
-        .palace-gold-btn:active { transform: scale(0.97); }
-        .palace-gold-btn:disabled { opacity: 0.6; }
+        .palace-gold-btn:active { transform: scale(0.96); }
+        .palace-gold-btn:disabled { opacity: 0.55; }
 
+        /* TRACK CARDS (APP MUSIC LIST) */
         .track-list-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            padding: 10px 12px;
-            border-radius: 14px;
-            background: rgba(54, 5, 15, 0.88);
-            border: 1px solid rgba(255, 209, 102, 0.38);
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: rgba(38, 4, 12, 0.86);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 209, 102, 0.32);
             cursor: pointer;
-            transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+            transition: transform 0.13s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease, background 0.15s ease;
         }
-        .track-list-row:active { transform: scale(0.98); }
+        .track-list-row:active { transform: scale(0.96); }
         .track-list-row.is-playing {
-            background: linear-gradient(135deg, rgba(132, 12, 35, 0.94), rgba(45, 4, 12, 0.96));
-            border-color: #fff1b8;
-            box-shadow: 0 8px 22px rgba(255, 209, 102, 0.18);
+            background: linear-gradient(135deg, rgba(145, 13, 39, 0.94), rgba(45, 4, 12, 0.96));
+            border: 1.5px solid #fff1b8;
+            box-shadow: 0 10px 26px rgba(255, 209, 102, 0.24);
         }
-        .track-left-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-        .track-flag-badge { font-size: 22px; flex-shrink: 0; }
+        .track-left-info { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+        .track-flag-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: rgba(255, 209, 102, 0.12);
+            border: 1px solid rgba(255, 209, 102, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
         .track-meta-col { min-width: 0; flex: 1; }
-        .track-main-title { font-size: 10px; font-weight: 900; color: #fff1b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .track-sub-line { font-size: 8px; color: #f3c6cf; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-main-title { font-size: 12px; font-weight: 900; color: #fff6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-sub-line { font-size: 10px; color: #f3c6cf; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .track-play-pill {
-            padding: 5px 9px;
-            border-radius: 999px;
-            font-size: 7.5px;
+            padding: 7px 11px;
+            border-radius: 12px;
+            font-size: 9px;
             font-weight: 900;
             background: rgba(255, 209, 102, 0.16);
             color: #ffd166;
-            border: 1px solid rgba(255, 209, 102, 0.5);
+            border: 1px solid rgba(255, 209, 102, 0.48);
             flex-shrink: 0;
         }
         .track-list-row.is-playing .track-play-pill {
@@ -436,39 +703,72 @@
             color: #240208;
         }
 
+        /* EQUALIZER ANIMATION */
+        .eq-bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 11px;
+            margin-right: 4px;
+        }
+        .eq-bars span {
+            width: 2.5px;
+            background: #240208;
+            border-radius: 2px;
+            animation: eqBounce 0.7s infinite ease-in-out alternate;
+        }
+        .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
+        .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes eqBounce { 0% { height: 3px; } 100% { height: 11px; } }
+
+        /* FLOATING MINI PLAYER ABOVE BOTTOM NAV */
         .spotify-dock-player {
-            background: linear-gradient(145deg, rgba(28, 4, 10, 0.96), rgba(14, 2, 5, 0.99));
-            border-top: 2px solid var(--foil-gold);
-            padding: 10px 14px 12px;
+            position: fixed;
+            left: 12px;
+            right: 12px;
+            bottom: calc(74px + var(--safe-bottom));
+            background: linear-gradient(145deg, rgba(44, 5, 14, 0.96), rgba(18, 2, 6, 0.98));
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1.5px solid rgba(255, 209, 102, 0.65);
+            border-radius: 20px;
+            padding: 10px 14px;
             display: none;
             flex-direction: column;
-            gap: 8px;
-            z-index: 305;
-            flex-shrink: 0;
+            gap: 7px;
+            z-index: 315;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+            animation: panelSlideIn 0.2s ease;
         }
         .spotify-dock-player.open { display: flex; }
         .spotify-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .spotify-now-title { font-size: 9.5px; font-weight: 900; color: #fff1b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .spotify-now-sub { font-size: 7.5px; color: #ffd6de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .spotify-now-title { font-size: 11px; font-weight: 900; color: #fff6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .spotify-now-sub { font-size: 9px; color: #ffd6de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .spotify-ctrl-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
         .sp-ctrl-btn {
+            width: 32px;
+            height: 32px;
             background: rgba(255, 209, 102, 0.16);
             color: #fff1b8;
-            border: 1px solid rgba(255, 209, 102, 0.55);
-            border-radius: 8px;
-            padding: 6px 9px;
-            font-size: 8.5px;
+            border: 1px solid rgba(255, 209, 102, 0.48);
+            border-radius: 11px;
+            font-size: 11px;
             font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
+            transition: transform 0.1s ease;
         }
+        .sp-ctrl-btn:active { transform: scale(0.88); }
         .sp-ctrl-btn.primary {
             background: linear-gradient(135deg, #fff1b8, #ffd166);
             color: #240208;
         }
-        .sp-progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 7.5px; color: #ffd166; font-weight: 800; }
+        .sp-progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 8.5px; color: #ffd166; font-weight: 800; }
         .sp-progress-bar {
             flex: 1;
-            height: 5px;
+            height: 6px;
             border-radius: 999px;
             background: rgba(255, 209, 102, 0.2);
             overflow: hidden;
@@ -477,74 +777,267 @@
         .sp-progress-fill {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, #ffd166, #fff1b8);
+            background: linear-gradient(90deg, #ffd166, #fff6cc);
             transition: width 0.15s linear;
         }
 
-        .vote-entry-card { background: rgba(58, 5, 15, 0.88); border: 1.5px solid rgba(255, 209, 102, 0.52); border-radius: 14px; padding: 11px; display: flex; flex-direction: column; gap: 8px; }
-        .vote-entry-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .vote-song-title { font-size: 10px; font-weight: 900; color: #fff1b8; }
-        .vote-artist-sub { font-size: 8px; color: #f3c6cf; }
-        .pts-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
-        .pts-chip {
-            padding: 7px 11px;
-            border-radius: 9px;
-            font-size: 9px;
-            font-weight: 900;
-            background: rgba(34, 3, 9, 0.92);
-            color: #ffd166;
-            border: 1px solid rgba(255, 209, 102, 0.48);
-            cursor: pointer;
+        /* TACTILE VOTING CARDS & CHIPS */
+        .vote-progress-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, rgba(110, 10, 29, 0.88), rgba(38, 4, 12, 0.94));
+            border: 1.5px solid rgba(255, 209, 102, 0.55);
+            border-radius: 16px;
+            padding: 11px 14px;
         }
-        .pts-chip.selected { background: linear-gradient(135deg, #fff1b8, #ffd166); color: #240208; border-color: #fff1b8; }
+        .vote-entry-card {
+            background: rgba(38, 4, 12, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid rgba(255, 209, 102, 0.36);
+            border-radius: 18px;
+            padding: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: border-color 0.18s ease, transform 0.15s ease;
+        }
+        .vote-entry-card.has-points {
+            border-color: #ffd166;
+            background: linear-gradient(145deg, rgba(96, 9, 27, 0.88), rgba(34, 3, 9, 0.95));
+        }
+        .vote-entry-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .vote-song-title { font-size: 12px; font-weight: 900; color: #fff6cc; }
+        .vote-artist-sub { font-size: 10px; color: #f3c6cf; margin-top: 2px; }
+        .vote-assigned-badge {
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 900;
+            background: rgba(255, 209, 102, 0.14);
+            color: #ffd166;
+            border: 1px solid rgba(255, 209, 102, 0.38);
+            flex-shrink: 0;
+        }
+        .vote-entry-card.has-points .vote-assigned-badge {
+            background: linear-gradient(135deg, #fff1b8, #ffd166);
+            color: #240208;
+        }
+        .pts-chip-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+        .pts-chip {
+            min-height: 38px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 900;
+            background: rgba(22, 2, 7, 0.94);
+            color: #ffd166;
+            border: 1px solid rgba(255, 209, 102, 0.42);
+            cursor: pointer;
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.15s ease;
+        }
+        .pts-chip:active { transform: scale(0.88); }
+        .pts-chip.selected {
+            background: linear-gradient(135deg, #fff3b8, #ffd166);
+            color: #240208;
+            border-color: #fff6cc;
+            box-shadow: 0 4px 12px rgba(255, 209, 102, 0.35);
+        }
 
-        .matrix-scroll { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255, 209, 102, 0.45); }
-        .score-matrix-table { width: 100%; border-collapse: collapse; font-size: 8px; background: rgba(24, 3, 8, 0.95); }
-        .score-matrix-table th, .score-matrix-table td { border: 1px solid rgba(255, 209, 102, 0.25); padding: 6px; text-align: center; white-space: nowrap; }
-        .score-matrix-table th { background: rgba(110, 10, 29, 0.88); color: #fff1b8; font-weight: 900; }
+        /* MATRIX & RANKING */
+        .matrix-scroll { width: 100%; overflow-x: auto; border-radius: 14px; border: 1px solid rgba(255, 209, 102, 0.4); }
+        .score-matrix-table { width: 100%; border-collapse: collapse; font-size: 9.5px; background: rgba(24, 3, 8, 0.95); }
+        .score-matrix-table th, .score-matrix-table td { border: 1px solid rgba(255, 209, 102, 0.22); padding: 8px 7px; text-align: center; white-space: nowrap; }
+        .score-matrix-table th { background: rgba(110, 10, 29, 0.9); color: #fff1b8; font-weight: 900; }
         .cell-twelve { background: linear-gradient(135deg, #ffd166, #d4af37); color: #240208; font-weight: 900; }
         .cell-pts { color: #ffd6de; font-weight: 800; }
 
         .rank-card-block {
-            background: linear-gradient(145deg, rgba(72, 6, 19, 0.88), rgba(32, 3, 9, 0.95));
-            border: 1px solid rgba(255, 209, 102, 0.45);
-            border-radius: 12px;
-            padding: 10px 12px;
+            background: linear-gradient(145deg, rgba(64, 6, 18, 0.88), rgba(26, 2, 7, 0.95));
+            border: 1px solid rgba(255, 209, 102, 0.42);
+            border-radius: 18px;
+            padding: 12px 14px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 8px;
         }
-        .rank-row { display: flex; justify-content: space-between; align-items: center; font-size: 9px; gap: 8px; }
-        .rank-pos { font-weight: 900; color: #ffd166; margin-right: 6px; }
-        .rank-score { font-weight: 900; color: #fff1b8; background: rgba(255, 209, 102, 0.18); padding: 4px 8px; border-radius: 8px; flex-shrink: 0; }
+        .rank-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; gap: 8px; }
+        .rank-pos {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 26px;
+            height: 24px;
+            padding: 0 6px;
+            border-radius: 8px;
+            background: rgba(255, 209, 102, 0.16);
+            font-weight: 900;
+            color: #ffd166;
+            margin-right: 6px;
+        }
+        .rank-score { font-weight: 900; color: #240208; background: linear-gradient(135deg, #fff1b8, #ffd166); padding: 5px 10px; border-radius: 10px; flex-shrink: 0; font-size: 10px; }
         .rank-notes-box {
-            font-size: 7.8px;
+            font-size: 9.5px;
             color: #f6d5dc;
-            background: rgba(20, 2, 6, 0.72);
-            border-left: 2px solid #ffd166;
-            padding: 6px 8px;
-            border-radius: 7px;
-            line-height: 1.4;
+            background: rgba(18, 2, 6, 0.72);
+            border-left: 2.5px solid #ffd166;
+            padding: 7px 10px;
+            border-radius: 10px;
+            line-height: 1.45;
         }
 
-        .weeks-25-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-        .week-mini-box { background: rgba(58, 5, 15, 0.88); border: 1px solid rgba(255, 209, 102, 0.42); border-radius: 10px; padding: 7px 4px; text-align: center; }
-        .week-mini-box.is-current { border: 2px solid #fff1b8; background: rgba(145, 14, 39, 0.92); }
-        .week-mini-num { font-size: 8.5px; font-weight: 900; color: #fff1b0; }
-        .week-mini-type { font-size: 6px; color: #f3c6cf; margin-top: 2px; }
+        /* 25 WEEKS TIMELINE CARDS */
+        .weeks-25-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .week-mini-box {
+            background: rgba(44, 5, 14, 0.88);
+            border: 1px solid rgba(255, 209, 102, 0.34);
+            border-radius: 15px;
+            padding: 10px 8px;
+            text-align: center;
+            transition: transform 0.12s ease;
+        }
+        .week-mini-box:active { transform: scale(0.95); }
+        .week-mini-box.is-current {
+            border: 2px solid #fff1b8;
+            background: linear-gradient(145deg, rgba(158, 13, 41, 0.94), rgba(66, 6, 18, 0.96));
+            box-shadow: 0 8px 20px rgba(255, 209, 102, 0.25);
+        }
+        .week-mini-num { font-size: 11px; font-weight: 900; color: #fff6cc; }
+        .week-mini-type { font-size: 8px; color: #f3c6cf; margin-top: 3px; font-weight: 700; }
 
+        /* NATIVE BOTTOM NAVIGATION TAB BAR */
+        .gv-bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 8px 10px calc(10px + var(--safe-bottom));
+            background: rgba(20, 2, 7, 0.92);
+            backdrop-filter: blur(24px) saturate(150%);
+            -webkit-backdrop-filter: blur(24px) saturate(150%);
+            border-top: 1px solid rgba(255, 209, 102, 0.32);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+            z-index: 320;
+        }
+        .gv-tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 6px 2px;
+            border-radius: 14px;
+            border: none;
+            background: transparent;
+            color: rgba(255, 214, 222, 0.65);
+            cursor: pointer;
+            transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.18s ease, color 0.18s ease;
+        }
+        .gv-tab-item:active { transform: scale(0.88); }
+        .gv-tab-icon {
+            font-size: 18px;
+            line-height: 1;
+            transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .gv-tab-label {
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+        }
+        .gv-tab-item.active {
+            background: linear-gradient(145deg, rgba(255, 209, 102, 0.22), rgba(158, 11, 43, 0.35));
+            color: #fff6cc;
+            box-shadow: inset 0 0 0 1px rgba(255, 209, 102, 0.45);
+        }
+        .gv-tab-item.active .gv-tab-icon {
+            transform: translateY(-1px) scale(1.1);
+        }
+
+        /* BOTTOM SHEET MODAL (NATIVE DRAWER) */
+        .gv-sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 1, 3, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 360;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.22s ease;
+        }
+        .gv-sheet-backdrop.open {
+            display: flex;
+            opacity: 1;
+        }
+        .gv-bottom-sheet {
+            width: 100%;
+            max-width: 480px;
+            max-height: 88vh;
+            background: linear-gradient(175deg, #32040f 0%, #180106 100%);
+            border-top: 2px solid #ffd166;
+            border-left: 1px solid rgba(255, 209, 102, 0.35);
+            border-right: 1px solid rgba(255, 209, 102, 0.35);
+            border-radius: 28px 28px 0 0;
+            padding: 10px 16px calc(22px + var(--safe-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 -16px 44px rgba(0, 0, 0, 0.75);
+        }
+        .gv-sheet-backdrop.open .gv-bottom-sheet {
+            transform: translateY(0);
+        }
+        .gv-sheet-handle {
+            width: 42px;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 209, 102, 0.45);
+            margin: 2px auto 6px;
+            flex-shrink: 0;
+        }
+        .gv-sheet-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        .gv-sheet-title {
+            font-size: 14px;
+            font-weight: 900;
+            color: #fff6cc;
+        }
+        .gv-sheet-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 209, 102, 0.4);
+            background: rgba(255, 209, 102, 0.14);
+            color: #fff1b8;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* FESTIVAL REVEAL OVERLAY */
         .festival-reveal-overlay {
             position: fixed;
             inset: 0;
             z-index: 400;
             background:
-                radial-gradient(circle at 50% 24%, rgba(255, 209, 102, 0.24), rgba(14, 2, 6, 0.78) 72%);
+                radial-gradient(circle at 50% 24%, rgba(255, 209, 102, 0.24), rgba(14, 2, 6, 0.82) 72%);
             backdrop-filter: blur(22px) saturate(125%);
             -webkit-backdrop-filter: blur(22px) saturate(125%);
             display: none;
             flex-direction: column;
             justify-content: space-between;
-            padding: 18px;
+            padding: calc(18px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
             overflow: hidden;
         }
         .festival-reveal-overlay.open { display: flex; }
@@ -570,17 +1063,17 @@
 
         .firework-banner {
             text-align: center;
-            padding: 13px 14px;
-            border-radius: 18px;
-            background: linear-gradient(135deg, rgba(138, 12, 36, 0.88), rgba(46, 4, 12, 0.94));
+            padding: 14px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(138, 12, 36, 0.9), rgba(46, 4, 12, 0.95));
             border: 2px solid #ffd166;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
         }
 
         .reveal-spotlight-card {
-            background: linear-gradient(145deg, rgba(84, 7, 22, 0.86), rgba(26, 2, 7, 0.94));
+            background: linear-gradient(145deg, rgba(84, 7, 22, 0.88), rgba(26, 2, 7, 0.95));
             border: 2px solid #fff1b8;
-            border-radius: 24px;
+            border-radius: 26px;
             padding: 24px 16px;
             text-align: center;
             box-shadow: 0 22px 55px rgba(0, 0, 0, 0.7), 0 0 36px rgba(255, 209, 102, 0.28);
@@ -616,7 +1109,7 @@
             background: rgba(255, 209, 102, 0.18);
             border: 1px solid #ffd166;
             color: #fff1b8;
-            font-size: 9px;
+            font-size: 9.5px;
             font-weight: 900;
             padding: 4px 12px;
             border-radius: 999px;
@@ -624,41 +1117,22 @@
             letter-spacing: 1px;
         }
 
-        .reveal-user-profile {
-            font-size: 17px;
-            font-weight: 900;
-            color: #fff1b8;
-            margin-top: 4px;
-        }
-
-        .reveal-user-handle {
-            font-size: 10px;
-            font-weight: 700;
-            color: #ffd6de;
-            margin-top: 2px;
-        }
-
-        .reveal-country-line {
-            font-size: 11px;
-            font-weight: 800;
-            color: #ffd166;
-            margin-top: 8px;
-        }
-
+        .reveal-user-profile { font-size: 18px; font-weight: 900; color: #fff1b8; margin-top: 4px; }
+        .reveal-user-handle { font-size: 10.5px; font-weight: 700; color: #ffd6de; margin-top: 2px; }
+        .reveal-country-line { font-size: 11.5px; font-weight: 800; color: #ffd166; margin-top: 8px; }
         .reveal-clip-badge {
             display: inline-block;
             margin-top: 8px;
             padding: 4px 10px;
             border-radius: 999px;
-            font-size: 8px;
+            font-size: 8.5px;
             font-weight: 900;
             background: rgba(255, 209, 102, 0.16);
             color: #fff1b8;
             border: 1px solid rgba(255, 209, 102, 0.45);
         }
-
         .reveal-pts-big {
-            font-size: 26px;
+            font-size: 28px;
             font-weight: 900;
             color: #ffffff;
             margin-top: 10px;
@@ -668,12 +1142,11 @@
         .finale-outro-box {
             background: linear-gradient(145deg, rgba(124, 10, 32, 0.94), rgba(32, 2, 8, 0.98));
             border: 2px solid #ffd166;
-            border-radius: 24px;
+            border-radius: 26px;
             padding: 26px 18px;
             text-align: center;
             box-shadow: 0 20px 55px rgba(0, 0, 0, 0.75), 0 0 42px rgba(255, 209, 102, 0.35);
         }
-
         .finale-credit-text {
             margin-top: 16px;
             padding-top: 12px;
@@ -685,20 +1158,22 @@
             text-transform: uppercase;
         }
 
+        /* IN-APP TOAST NOTIFICATION */
         .glitter-toast {
             position: fixed;
-            top: 18px;
+            top: calc(16px + var(--safe-top));
             left: 50%;
-            transform: translateX(-50%) translateY(-60px);
-            background: linear-gradient(135deg, #fff1b8, #ffd166);
+            transform: translateX(-50%) translateY(-80px);
+            background: linear-gradient(135deg, #fff6cc, #ffd166);
             color: #240208;
-            padding: 9px 18px;
-            border-radius: 12px;
-            font-size: 9px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 10px;
             font-weight: 900;
             z-index: 1000;
             opacity: 0;
-            transition: all 0.22s ease;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+            transition: all 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
             pointer-events: none;
             max-width: 92vw;
             text-align: center;
@@ -734,117 +1209,139 @@
 
     <div class="velvet-dock" id="memberPagerDots"></div>
 
-    <!-- 👑 TAM EKRAN GOLDENVISION SAHNESİ -->
+    <!-- 👑 NATIVE APP GOLDENVISION STAGE -->
     <div class="gv-fullscreen-stage" id="gvStageModal">
-        <div class="gv-topbar">
-            <div>
-                <div class="gv-logo-text" id="gvHeaderTitle">👑 GOLDENVISION • SEZON 3</div>
-                <div class="gv-week-sub" id="gvHeaderWeek">Hafta 1 • Yükleniyor...</div>
+        <!-- TOP APP BAR -->
+        <div class="gv-app-header">
+            <div class="gv-app-identity">
+                <div class="gv-app-emblem">👑</div>
+                <div style="min-width:0;">
+                    <div class="gv-logo-text" id="gvHeaderTitle">GOLDENVISION • S3</div>
+                    <div class="gv-status-pill-row">
+                        <span class="gv-live-dot"></span>
+                        <div class="gv-week-sub" id="gvHeaderWeek">Hafta 1 • Sahne Aktif</div>
+                    </div>
+                </div>
             </div>
             <div class="gv-top-actions">
-                <button class="sound-toggle-btn" id="gvSoundBtn" onclick="toggleSound()">🔊</button>
+                <button class="gv-icon-circle-btn" id="gvSoundBtn" onclick="toggleSound()" title="Ses">🔊</button>
+                <button class="gv-icon-circle-btn" onclick="refreshGoldenVision(true)" title="Yenile">↻</button>
                 <button class="gv-exit-btn" onclick="closeGoldenVision()">ÇIKIŞ</button>
             </div>
         </div>
 
-        <div class="gv-nav-bar">
-            <button class="gv-nav-btn active" id="nav-sahne" onclick="switchGvTab('sahne')">🎭 Sahne</button>
-            <button class="gv-nav-btn" id="nav-sarkilar" onclick="switchGvTab('sarkilar')">🎵 Şarkılar</button>
-            <button class="gv-nav-btn" id="nav-oylama" onclick="switchGvTab('oylama')">🗳️ 12–1 Oy</button>
-            <button class="gv-nav-btn" id="nav-tablo" onclick="switchGvTab('tablo')">📊 Matris</button>
-            <button class="gv-nav-btn" id="nav-sezon" onclick="switchGvTab('sezon')">🗓️ 25 Hafta</button>
-        </div>
-
-        <div class="gv-scroll-body">
+        <!-- SCROLLABLE APP CONTENT -->
+        <div class="gv-scroll-body" id="gvScrollBody">
+            <!-- TAB 1: SAHNE LOBİSİ -->
             <div class="gv-panel active" id="panel-sahne">
-                <div class="palace-card">
-                    <div class="palace-card-title" id="gvConceptTitle">Hafta Konsepti</div>
-                    <div class="palace-muted" id="gvRuleNote">Kurallar yükleniyor...</div>
+                <div class="gv-stage-hero">
+                    <div class="gv-hero-chips">
+                        <span class="gv-hero-chip hot" id="gvHeroWeekBadge">HAFTA 1</span>
+                        <span class="gv-hero-chip" id="gvHeroLimitBadge">75M LİMİT</span>
+                        <span class="gv-hero-chip" id="gvHeroDurBadge">120 SN</span>
+                    </div>
+                    <div class="gv-hero-title" id="gvConceptTitle">Hafta Konsepti Yükleniyor...</div>
+                    <div class="gv-hero-desc" id="gvRuleNote">Sahne kuralları hazırlanıyor...</div>
+                </div>
+
+                <!-- GİZLİ SEÇİM DURUM KARTI -->
+                <div class="gv-lock-status-card" onclick="openGvEntrySheet()">
+                    <div class="gv-lock-badge-icon" id="gvLockIcon">🔒</div>
+                    <div style="flex:1; min-width:0;">
+                        <div style="font-size:11px; font-weight:900; color:#fff6cc;">Senin Haftalık Seçimin</div>
+                        <div class="palace-muted" id="gvMyEntrySummary" style="margin-top:2px;">Henüz kaydın yok. Dokun ve şarkını gönder.</div>
+                    </div>
+                    <div style="font-size:16px; color:#ffd166; font-weight:900;">›</div>
+                </div>
+
+                <!-- NATIVE OYUN/SAHNE AKSİYON KARTLARI -->
+                <div class="gv-quick-tiles">
+                    <div class="gv-action-tile primary-tile" onclick="openGvEntrySheet()">
+                        <div class="gv-tile-icon">🎤</div>
+                        <div>
+                            <div class="gv-tile-title">Sahneye Başvur</div>
+                            <div class="gv-tile-sub">Ülke &amp; şarkını kilitle</div>
+                        </div>
+                    </div>
+                    <div class="gv-action-tile secondary-tile" onclick="switchGvTab('sarkilar')">
+                        <div class="gv-tile-icon">🎧</div>
+                        <div>
+                            <div class="gv-tile-title">Şarkıları Dinle</div>
+                            <div class="gv-tile-sub" id="gvTileTrackCount">Sahne listesini aç</div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="palace-card" id="gvNotificationsCard" style="display:none;">
-                    <div class="palace-card-title">📩 Başvuru Bildirimleri</div>
-                    <div id="gvNotificationsList" style="display:flex; flex-direction:column; gap:5px;"></div>
-                </div>
-
-                <div class="palace-card">
-                    <div class="palace-card-title">🔒 Senin Haftalık Seçimin (Gizli Kilit)</div>
-                    <div class="palace-muted" id="gvMyEntrySummary">Henüz onaylanmış veya bekleyen kaydın yok.</div>
-                </div>
-
-                <div class="palace-card">
-                    <div class="palace-card-title">🌍 Ülke &amp; Şarkı Bildirimi</div>
-                    <input class="gv-input" id="gvCountriesInput" placeholder="3 Ülke (Örn: USA UK Gana veya Yakutistan)">
-                    <div class="country-row-grid">
-                        <input class="country-flag-input" id="gvAutoFlagBox" value="🏳️" title="Bayrak ikonu açık — gerekirse değiştirebilirsin">
-                        <input class="gv-input" id="gvPrimaryCountryInput" placeholder="Ülke Adı (TR veya EN)" style="margin-bottom:0;" oninput="syncAutoFlag()">
+                    <div class="palace-card-header">
+                        <div class="palace-card-title">📩 Başvuru Bildirimleri</div>
                     </div>
-                    <input class="gv-input" id="gvArtistInput" placeholder="Şarkıcı / Sanatçı">
-                    <input class="gv-input" id="gvSongInput" placeholder="Şarkı Adı">
-                    <input class="gv-input" id="gvSongUrlInput" placeholder="🔗 Şarkı Linki">
-                    <div style="display:grid; grid-template-columns: 1fr 108px; gap:8px;">
-                        <input class="gv-input" type="number" step="0.1" id="gvViewsAmountInput" placeholder="İzlenme (Örn: 42.5)">
-                        <select class="gv-select" id="gvViewsUnitSelect">
-                            <option value="M">Milyon (M)</option>
-                            <option value="B">Milyar (B)</option>
-                            <option value="K">Bin (K)</option>
-                        </select>
-                    </div>
-                    <input class="gv-input" id="gvPairInput" placeholder="Çift Haftası Partneri (@...)">
-                    <button class="palace-gold-btn" onclick="sendGvEntry(this)">Onaya Gönder 👑</button>
+                    <div id="gvNotificationsList" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
 
+                <!-- SAHNE YORUMLARI -->
                 <div class="palace-card">
-                    <div class="palace-card-title">💬 Sahne Yorumları</div>
-                    <div class="palace-muted" id="gvCommentsLockNote" style="margin-bottom:6px;">Yorum durumu kontrol ediliyor...</div>
-                    <div id="gvCommentsList" style="display:flex; flex-direction:column; gap:5px; max-height:130px; overflow-y:auto; margin-bottom:8px;"></div>
+                    <div class="palace-card-header">
+                        <div class="palace-card-title">💬 Sahne Yorumları</div>
+                        <span style="font-size:9px; font-weight:800; color:#ffd166;" id="gvCommentsLockNote">Kontrol ediliyor</span>
+                    </div>
+                    <div id="gvCommentsList" style="display:flex; flex-direction:column; gap:6px; max-height:160px; overflow-y:auto; margin-bottom:10px;"></div>
                     <div style="display:flex; gap:6px;">
-                        <select class="gv-select" id="gvCommentTargetSelect" style="margin-bottom:0; max-width:120px;"></select>
-                        <input class="gv-input" id="gvCommentInput" placeholder="Yorum yaz..." style="margin-bottom:0;">
-                        <button class="palace-gold-btn" style="width:auto; padding:8px 12px;" onclick="sendGvComment(this)">Gönder</button>
+                        <select class="gv-select" id="gvCommentTargetSelect" style="margin-bottom:0; max-width:115px; min-height:42px; padding:8px;"></select>
+                        <input class="gv-input" id="gvCommentInput" placeholder="Yorum yaz..." style="margin-bottom:0; min-height:42px;">
+                        <button class="palace-gold-btn" style="width:auto; min-height:42px; padding:8px 14px;" onclick="sendGvComment(this)">Gönder</button>
                     </div>
                 </div>
             </div>
 
+            <!-- TAB 2: ŞARKILAR -->
             <div class="gv-panel" id="panel-sarkilar">
                 <div class="palace-card">
-                    <div class="palace-card-title">🎧 GOLDENVISION ŞARKI LİSTESİ</div>
-                    <div class="palace-muted">Onaylanan şarkı satırına dokunarak uygulama içinden dinleyebilirsin.</div>
+                    <div class="palace-card-title">🎧 GOLDENVISION SAHNE LİSTESİ</div>
+                    <div class="palace-muted">Bir parçaya dokunduğunda alttaki mini oynatıcı aktif olur.</div>
                 </div>
-                <div id="gvPlaylistContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <div id="gvPlaylistContainer" style="display:flex; flex-direction:column; gap:9px;"></div>
             </div>
 
+            <!-- TAB 3: OYLAMA -->
             <div class="gv-panel" id="panel-oylama">
-                <div class="palace-card">
-                    <div class="palace-card-title">🗳️ Eurovision Puan Dağıtımı</div>
-                    <div class="palace-muted" id="gvVotingSubNote">Her puanı yalnızca bir şarkıya verebilirsin.</div>
+                <div class="vote-progress-pill">
+                    <div>
+                        <div style="font-size:11px; font-weight:900; color:#fff6cc;">🗳️ Eurovision 12–1 Oylama</div>
+                        <div style="font-size:9.5px; color:#ffd6de; margin-top:2px;" id="gvVotingSubNote">Her puan tek bir şarkıya verilir.</div>
+                    </div>
+                    <div style="font-size:11px; font-weight:900; color:#240208; background:#ffd166; padding:5px 10px; border-radius:10px;" id="gvVoteCounterBadge">0 / 0</div>
                 </div>
-                <div id="gvVotingListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <div id="gvVotingListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
                 <button class="palace-gold-btn" onclick="sendGvBallot(this)">Oylarımı Mühürle 🏆</button>
             </div>
 
+            <!-- TAB 4: MATRİS & SIRALAMA -->
             <div class="gv-panel" id="panel-tablo">
                 <div class="palace-card">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <div class="palace-card-title" style="margin-bottom:0;">🎆 Şenlik Finali &amp; Puan Matrisi</div>
-                        <button class="palace-gold-btn" style="width:auto; padding:5px 10px; font-size:7.5px;" onclick="startFestivalSequence()">Şenliği İzle</button>
+                    <div class="palace-card-header">
+                        <div class="palace-card-title" style="margin-bottom:0;">🎆 Şenlik Finali &amp; Matris</div>
+                        <button class="palace-gold-btn" style="width:auto; min-height:34px; padding:6px 12px; font-size:9px;" onclick="startFestivalSequence()">Şenliği İzle</button>
                     </div>
                     <div class="matrix-scroll" id="gvMatrixContainer"></div>
                 </div>
                 <div class="palace-card">
                     <div class="palace-card-title">🏆 LİDERLİK VE AÇIK TABLO</div>
-                    <div id="gvRankingContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    <div id="gvRankingContainer" style="display:flex; flex-direction:column; gap:9px;"></div>
                 </div>
             </div>
 
+            <!-- TAB 5: 25 HAFTA -->
             <div class="gv-panel" id="panel-sezon">
                 <div class="palace-card">
                     <div class="palace-card-title">🗓️ 25 Haftalık Sezon Haritası</div>
+                    <div class="palace-muted" style="margin-bottom:10px;">Aktif hafta altın çerçeve ile vurgulanır.</div>
                     <div class="weeks-25-grid" id="gv25WeeksGrid"></div>
                 </div>
             </div>
         </div>
 
+        <!-- FLOATING MINI AUDIO PLAYER -->
         <div class="spotify-dock-player" id="spotifyDockPlayer">
             <div class="spotify-top-row">
                 <div style="min-width:0; flex:1;">
@@ -867,12 +1364,67 @@
             </div>
         </div>
 
+        <!-- NATIVE BOTTOM NAVIGATION BAR -->
+        <nav class="gv-bottom-nav">
+            <button class="gv-tab-item active" id="nav-sahne" onclick="switchGvTab('sahne')">
+                <span class="gv-tab-icon">🎭</span>
+                <span class="gv-tab-label">Sahne</span>
+            </button>
+            <button class="gv-tab-item" id="nav-sarkilar" onclick="switchGvTab('sarkilar')">
+                <span class="gv-tab-icon">🎵</span>
+                <span class="gv-tab-label">Şarkılar</span>
+            </button>
+            <button class="gv-tab-item" id="nav-oylama" onclick="switchGvTab('oylama')">
+                <span class="gv-tab-icon">🗳️</span>
+                <span class="gv-tab-label">12–1 Oy</span>
+            </button>
+            <button class="gv-tab-item" id="nav-tablo" onclick="switchGvTab('tablo')">
+                <span class="gv-tab-icon">📊</span>
+                <span class="gv-tab-label">Matris</span>
+            </button>
+            <button class="gv-tab-item" id="nav-sezon" onclick="switchGvTab('sezon')">
+                <span class="gv-tab-icon">🗓️</span>
+                <span class="gv-tab-label">25 Hafta</span>
+            </button>
+        </nav>
+
+        <!-- BOTTOM SHEET: BAŞVURU FORMU -->
+        <div class="gv-sheet-backdrop" id="gvEntrySheet" onclick="if(event.target===this) closeGvEntrySheet()">
+            <div class="gv-bottom-sheet" id="gvEntrySheetCard">
+                <div class="gv-sheet-handle"></div>
+                <div class="gv-sheet-top">
+                    <div class="gv-sheet-title">🌍 Ülke &amp; Şarkı Bildirimi</div>
+                    <button class="gv-sheet-close" onclick="closeGvEntrySheet()">✕</button>
+                </div>
+                <div class="palace-muted" style="margin-bottom:4px;">Seçimlerin final açıklanana kadar gizli kilit altında tutulur.</div>
+                <input class="gv-input" id="gvCountriesInput" placeholder="3 Ülke Tercihi (Örn: USA UK Gana)">
+                <div class="country-row-grid">
+                    <input class="country-flag-input" id="gvAutoFlagBox" value="🏳️" title="Bayrak ikonu">
+                    <input class="gv-input" id="gvPrimaryCountryInput" placeholder="Ana Ülke Adı (TR veya EN)" style="margin-bottom:0;" oninput="syncAutoFlag()">
+                </div>
+                <input class="gv-input" id="gvArtistInput" placeholder="Şarkıcı / Sanatçı">
+                <input class="gv-input" id="gvSongInput" placeholder="Şarkı Adı">
+                <input class="gv-input" id="gvSongUrlInput" placeholder="🔗 Şarkı Linki (YouTube / Spotify)">
+                <div style="display:grid; grid-template-columns: 1fr 116px; gap:8px;">
+                    <input class="gv-input" type="number" step="0.1" id="gvViewsAmountInput" placeholder="İzlenme (Örn: 42.5)">
+                    <select class="gv-select" id="gvViewsUnitSelect">
+                        <option value="M">Milyon (M)</option>
+                        <option value="B">Milyar (B)</option>
+                        <option value="K">Bin (K)</option>
+                    </select>
+                </div>
+                <input class="gv-input" id="gvPairInput" placeholder="Çift Haftası Partneri (@...)">
+                <button class="palace-gold-btn" onclick="sendGvEntry(this)">Onaya Gönder 👑</button>
+            </div>
+        </div>
+
+        <!-- FESTIVAL REVEAL OVERLAY -->
         <div class="festival-reveal-overlay" id="festivalOverlay">
             <canvas class="firework-canvas" id="fireworkCanvas"></canvas>
             <div class="festival-content-layer">
                 <div class="firework-banner">
                     <div style="font-size:13px; font-weight:900; color:#fff1b8;">🎆 GOLDENVISION FİNAL ŞÖLENİ 🎆</div>
-                    <div style="font-size:8.5px; color:#ffd6de; margin-top:3px;">Sıralama ve bayraklar sahnede • 1. sırada zirve havai fişek şöleni</div>
+                    <div style="font-size:9px; color:#ffd6de; margin-top:3px;">Sıralama ve bayraklar sahnede • 1. sırada zirve havai fişek şöleni</div>
                 </div>
 
                 <div id="festivalSpotlightView">
@@ -884,15 +1436,15 @@
                         <div class="reveal-country-line" id="revCountryLine">Ülke • "Şarkı"</div>
                         <div class="reveal-clip-badge" id="revClipBadge">🎵 Kesit Modu</div>
                         <div class="reveal-pts-big" id="revScore">0 PUAN</div>
-                        <div style="font-size:8px; color:#ffd166; margin-top:6px;" id="revCounter">1 / 1</div>
+                        <div style="font-size:9px; color:#ffd166; margin-top:6px;" id="revCounter">1 / 1</div>
                     </div>
                 </div>
 
                 <div id="festivalOutroView" style="display:none;">
                     <div class="finale-outro-box">
-                        <div style="font-size:30px; margin-bottom:8px;">👑🎉✨</div>
+                        <div style="font-size:32px; margin-bottom:8px;">👑🎉✨</div>
                         <div style="font-size:15px; font-weight:900; color:#fff1b8;">Tebrikler Tüm Yarışmacılara!</div>
-                        <div style="font-size:9px; color:#ffd6de; margin-top:6px; line-height:1.5;">
+                        <div style="font-size:10px; color:#ffd6de; margin-top:6px; line-height:1.5;">
                             Harika bir sahne performansı ve heyecan yaşattınız. Şimdi matlaşma kalkıyor ve açık liderlik tablosu kullanıcı açıklamalarıyla açılıyor!
                         </div>
                         <div class="finale-credit-text">Breskavica ve Golden Ekibi sundu</div>
@@ -997,6 +1549,30 @@
                 showGlitterToast(`${item.icon} ${item.title} Açıldı`);
             }
         }
+
+        /* BOTTOM SHEET CONTROLS */
+        function openGvEntrySheet() {
+            playMlSfx('tap');
+            document.getElementById('gvEntrySheet').classList.add('open');
+        }
+        function closeGvEntrySheet() {
+            playMlSfx('tap');
+            document.getElementById('gvEntrySheet').classList.remove('open');
+        }
+
+        let sheetStartY = 0;
+        const sheetCard = document.getElementById('gvEntrySheetCard');
+        sheetCard.addEventListener('touchstart', (e) => {
+            if (sheetCard.scrollTop <= 0) sheetStartY = e.changedTouches[0].screenY;
+            else sheetStartY = 0;
+        }, { passive: true });
+        sheetCard.addEventListener('touchend', (e) => {
+            if (sheetStartY > 0) {
+                const dy = e.changedTouches[0].screenY - sheetStartY;
+                if (dy > 75) closeGvEntrySheet();
+            }
+            sheetStartY = 0;
+        }, { passive: true });
 
         const COUNTRY_FLAGS = {
             "afganistan": "🇦🇫", "afghanistan": "🇦🇫",
@@ -1180,6 +1756,7 @@
             if (hideDock) {
                 activeTrackIndex = -1;
                 document.getElementById('spotifyDockPlayer').classList.remove('open');
+                document.getElementById('gvScrollBody').classList.remove('has-player');
                 if (gvOverviewData) renderPlaylistPanel(gvOverviewData.entries || []);
             }
         }
@@ -1197,6 +1774,7 @@
             clearClipTimer();
             activeTrackIndex = idx;
             document.getElementById('spotifyDockPlayer').classList.add('open');
+            document.getElementById('gvScrollBody').classList.add('has-player');
             document.getElementById('spNowTitle').innerText = `${track.flag || '🏳️'} ${track.country} — ${track.song}`;
             document.getElementById('spNowSub').innerText = `${track.artist}${options.isClip ? ` • Final Kesit (${options.clipDurationSec || 20}sn)` : ''}`;
             document.getElementById('spPlayPauseBtn').innerText = "⏸";
@@ -1253,6 +1831,7 @@
                 centralAudio.pause();
                 document.getElementById('spPlayPauseBtn').innerText = "▶";
             }
+            if (gvOverviewData) renderPlaylistPanel(gvOverviewData.entries || []);
         }
 
         function playPrevTrack() {
@@ -1298,12 +1877,16 @@
             clearClipTimer();
             document.getElementById('spPlayPauseBtn').innerText = "▶";
             document.getElementById('spProgressFill').style.width = "0%";
+            if (gvOverviewData) renderPlaylistPanel(gvOverviewData.entries || []);
         });
 
         function renderPlaylistPanel(entries) {
             const container = document.getElementById('gvPlaylistContainer');
             if (!container) return;
             activeTrackList = entries || [];
+            const tileCount = document.getElementById('gvTileTrackCount');
+            if (tileCount) tileCount.innerText = `${activeTrackList.length} şarkı sahnede`;
+
             if (!activeTrackList.length) {
                 container.innerHTML = `<div class="palace-card"><div class="palace-muted">Henüz onaylanmış şarkı bulunmuyor.</div></div>`;
                 return;
@@ -1312,17 +1895,20 @@
             container.innerHTML = activeTrackList.map((ev, idx) => {
                 const isCur = idx === activeTrackIndex && !centralAudio.paused;
                 const hasAudio = Boolean(ev.audio_url);
-                const clipInfo = `Kesit: ${ev.clip_start_sec || 0}sn • ${ev.clip_duration_sec || 20}sn`;
+                const clipInfo = `${ev.clip_start_sec || 0}sn • ${ev.clip_duration_sec || 20}sn`;
+                const pillContent = isCur
+                    ? `<span class="eq-bars"><span></span><span></span><span></span></span>ÇALIYOR`
+                    : (hasAudio ? '▶ ÇAL' : 'BEKLİYOR');
                 return `
                     <div class="track-list-row ${idx === activeTrackIndex ? 'is-playing' : ''}" onclick="playSongByIndex(${idx})">
                         <div class="track-left-info">
                             <div class="track-flag-badge">${escapeHtml(ev.flag || '🏳️')}</div>
                             <div class="track-meta-col">
                                 <div class="track-main-title">${escapeHtml(ev.country)} — ${escapeHtml(ev.song)}</div>
-                                <div class="track-sub-line">${escapeHtml(ev.artist)} • ${hasAudio ? `MP3 Hazır (${clipInfo})` : 'MP3 Bekleniyor'}</div>
+                                <div class="track-sub-line">${escapeHtml(ev.artist)} • ${hasAudio ? `MP3 (${clipInfo})` : 'MP3 bekleniyor'}</div>
                             </div>
                         </div>
-                        <div class="track-play-pill">${isCur ? '⏸ ÇALIYOR' : (hasAudio ? '▶ ÇAL' : '—')}</div>
+                        <div class="track-play-pill">${pillContent}</div>
                     </div>
                 `;
             }).join('');
@@ -1361,10 +1947,11 @@
         async function openGoldenVision() {
             playMlSfx('enter');
             document.getElementById('gvStageModal').classList.add('open');
-            await refreshGoldenVision();
+            await refreshGoldenVision(false);
         }
         function closeGoldenVision() {
             playMlSfx('tap');
+            closeGvEntrySheet();
             stopCentralAudio(true);
             document.getElementById('gvStageModal').classList.remove('open');
             document.getElementById('gvStageModal').classList.remove('stage-frosted');
@@ -1375,14 +1962,19 @@
                 document.getElementById('nav-' + k).classList.toggle('active', k === tabKey);
                 document.getElementById('panel-' + k).classList.toggle('active', k === tabKey);
             });
-            refreshGoldenVision();
+            document.getElementById('gvScrollBody').scrollTop = 0;
+            refreshGoldenVision(false);
         }
 
-        async function refreshGoldenVision() {
+        async function refreshGoldenVision(notify = false) {
             try {
                 const res = await fetch(`/api/goldenvision/overview?user_id=${memberUser.id}`);
                 gvOverviewData = await res.json();
                 renderGoldenVision(gvOverviewData);
+                if (notify) {
+                    playMlSfx('tap');
+                    showGlitterToast("✨ Sahne verileri güncellendi");
+                }
             } catch (e) {}
         }
 
@@ -1392,43 +1984,49 @@
             const wk = data.active_week || {};
             const st = data.state || {};
 
-            document.getElementById('gvHeaderTitle').innerText = `👑 GOLDENVISION • SEZON ${season}`;
+            document.getElementById('gvHeaderTitle').innerText = `GOLDENVISION • S${season}`;
             document.getElementById('gvHeaderWeek').innerText = `Hafta ${week} • ${wk.week_type || 'NORMAL HAFTA'}`;
+            document.getElementById('gvHeroWeekBadge').innerText = `HAFTA ${week}`;
+            document.getElementById('gvHeroLimitBadge').innerText = wk.no_view_limit
+                ? "LİMİTSİZ"
+                : `${st.max_views_million || 75}M / ${st.special_country_limit_million || 50}M`;
+            document.getElementById('gvHeroDurBadge').innerText = `${st.song_duration_sec || 120} SN`;
             document.getElementById('gvConceptTitle').innerText = `${wk.week_type || 'HAFTA'} — ${wk.concept || ''}`;
-
-            const limitText = wk.no_view_limit
-                ? "Konsept Haftası: İzlenme sınırı yok"
-                : `Genel ${st.max_views_million || 75}M • ABD & TR ${st.special_country_limit_million || 50}M`;
-            document.getElementById('gvRuleNote').innerText = `${wk.rule_note || ''} • Süre: ${st.song_duration_sec || 120} sn • ${limitText}`;
+            document.getElementById('gvRuleNote').innerText = wk.rule_note || '';
 
             const notifs = data.my_notifications || [];
             const notifCard = document.getElementById('gvNotificationsCard');
             if (notifs.length > 0) {
                 notifCard.style.display = 'block';
                 document.getElementById('gvNotificationsList').innerHTML = notifs.map(n =>
-                    `<div style="background:rgba(24,2,7,0.85); border:1px solid rgba(255,209,102,0.4); border-radius:8px; padding:7px 9px; font-size:8px;">
+                    `<div style="background:rgba(20,2,6,0.85); border:1px solid rgba(255,209,102,0.38); border-radius:12px; padding:9px 11px; font-size:10px; line-height:1.4;">
                         <b style="color:#ffd166;">${escapeHtml(n.title)}</b> — ${escapeHtml(n.message)}
                     </div>`
                 ).join('');
             } else notifCard.style.display = 'none';
 
+            const lockIcon = document.getElementById('gvLockIcon');
             if (data.ban_info && data.ban_info.banned) {
-                document.getElementById('gvMyEntrySummary').innerText = `⛔ ${data.ban_info.reason}`;
+                lockIcon.innerText = "⛔";
+                document.getElementById('gvMyEntrySummary').innerText = data.ban_info.reason;
             } else if (data.my_entry) {
                 const me = data.my_entry;
-                document.getElementById('gvMyEntrySummary').innerText = `✅ ONAYLANDI: ${me.flag} ${me.country} — "${me.song}" (${me.artist}) • ${me.views_m}M`;
+                lockIcon.innerText = me.flag || "✅";
+                document.getElementById('gvMyEntrySummary').innerText = `ONAYLANDI: ${me.country} — "${me.song}" (${me.artist}) • ${me.views_m}M`;
             } else if (data.my_pending) {
                 const mp = data.my_pending;
-                document.getElementById('gvMyEntrySummary').innerText = `⏳ ONAY BEKLENİYOR: ${mp.flag} ${mp.country} — "${mp.song}" (${mp.artist}) • ${mp.views_m}M`;
+                lockIcon.innerText = "⏳";
+                document.getElementById('gvMyEntrySummary').innerText = `ONAY BEKLİYOR: ${mp.flag} ${mp.country} — "${mp.song}" (${mp.artist}) • ${mp.views_m}M`;
             } else {
-                document.getElementById('gvMyEntrySummary').innerText = `Seçimlerin sonuç açıklanana kadar gizli kalır; sızdırmanın cezası 3 hafta yarışma banıdır (tekrarda gruptan/yarışmadan ban).`;
+                lockIcon.innerText = "🔒";
+                document.getElementById('gvMyEntrySummary').innerText = "Henüz kaydın yok. Dokun ve şarkını gizli kilide gönder.";
             }
 
             const commentsOpen = Boolean(st.comments_open);
-            document.getElementById('gvCommentsLockNote').innerText = commentsOpen ? "🟢 Yorumlar açık." : "🔒 Yorumlar kapalı.";
+            document.getElementById('gvCommentsLockNote').innerText = commentsOpen ? "🟢 Açık" : "🔒 Kapalı";
             document.getElementById('gvCommentTargetSelect').innerHTML = (data.entries || []).map(e => `<option value="${e.entry_id}">${escapeHtml(e.flag)} ${escapeHtml(e.country)}</option>`).join('') || `<option value="0">Genel</option>`;
             document.getElementById('gvCommentsList').innerHTML = (data.comments || []).map(c =>
-                `<div style="background:rgba(24,2,7,0.8); padding:6px 8px; border-radius:8px; font-size:8px;"><b style="color:#ffd166;">@${escapeHtml(c.username)}</b>: ${escapeHtml(c.text)}</div>`
+                `<div style="background:rgba(20,2,6,0.82); padding:8px 10px; border-radius:11px; font-size:10px; line-height:1.4;"><b style="color:#ffd166;">@${escapeHtml(c.username)}</b>: ${escapeHtml(c.text)}</div>`
             ).join('') || `<div class="palace-muted">Henüz yorum yok.</div>`;
 
             renderPlaylistPanel(data.entries || []);
@@ -1436,29 +2034,46 @@
             const votingContainer = document.getElementById('gvVotingListContainer');
             const entries = data.entries || [];
             if (!entries.length) {
+                document.getElementById('gvVoteCounterBadge').innerText = "0 / 0";
                 votingContainer.innerHTML = `<div class="palace-card"><div class="palace-muted">Onaylanmış yarışan şarkı bulunmuyor.</div></div>`;
             } else {
                 const fullScale = [12, 10, 8, 7, 6, 5, 4, 3, 2, 1];
                 const votableCount = entries.filter(e => Number(e.user_id) !== Number(memberUser.id)).length;
                 const activeScale = votableCount > 0 ? fullScale.slice(0, Math.min(fullScale.length, votableCount)) : fullScale;
-                document.getElementById('gvVotingSubNote').innerText = `Aktif Puan Skalası: ${activeScale.join(' • ')} (Her puan tek şarkıya verilir)`;
+                const assignedCount = Object.keys(draftAllocations).length;
+                document.getElementById('gvVoteCounterBadge').innerText = `${assignedCount} / ${activeScale.length}`;
+                document.getElementById('gvVotingSubNote').innerText = `Aktif Skala: ${activeScale.join(' • ')}`;
 
                 votingContainer.innerHTML = entries.map(ev => {
                     const isOwn = Number(ev.user_id) === Number(memberUser.id);
                     const currentPts = draftAllocations[ev.entry_id] || 0;
                     const chips = activeScale.map(p => {
                         const sel = currentPts === p ? 'selected' : '';
-                        const dis = isOwn ? 'disabled style="opacity:0.35;"' : '';
+                        const dis = isOwn ? 'disabled style="opacity:0.3;"' : '';
                         return `<button class="pts-chip ${sel}" ${dis} onclick="pickBallotPoints(${ev.entry_id}, ${p})">${p}</button>`;
                     }).join('');
-                    return `<div class="vote-entry-card"><div class="vote-entry-top"><div><div class="vote-song-title">${escapeHtml(ev.flag)} ${escapeHtml(ev.country)} — ${escapeHtml(ev.song)} ${isOwn ? '(Senin Şarkın)' : ''}</div><div class="vote-artist-sub">${escapeHtml(ev.artist)}</div></div><div style="font-size:9px; font-weight:900; color:#ffd166;">${currentPts ? currentPts + ' PUAN' : '-'}</div></div><div class="pts-chip-row">${chips}</div></div>`;
+                    return `
+                        <div class="vote-entry-card ${currentPts ? 'has-points' : ''}">
+                            <div class="vote-entry-top">
+                                <div>
+                                    <div class="vote-song-title">${escapeHtml(ev.flag)} ${escapeHtml(ev.country)} — ${escapeHtml(ev.song)} ${isOwn ? '(Senin Şarkın)' : ''}</div>
+                                    <div class="vote-artist-sub">${escapeHtml(ev.artist)}</div>
+                                </div>
+                                <div class="vote-assigned-badge">${currentPts ? currentPts + ' PUAN' : 'SEÇİLMEDİ'}</div>
+                            </div>
+                            <div class="pts-chip-row">${chips}</div>
+                        </div>
+                    `;
                 }).join('');
             }
 
             renderScoreMatrixAndRanking(data.ranking || [], data.comments || []);
 
             document.getElementById('gv25WeeksGrid').innerHTML = (data.weeks || []).map(w =>
-                `<div class="week-mini-box ${Number(w.week) === Number(week) ? 'is-current' : ''}"><div class="week-mini-num">H${w.week}</div><div class="week-mini-type">${escapeHtml(w.week_type)}</div></div>`
+                `<div class="week-mini-box ${Number(w.week) === Number(week) ? 'is-current' : ''}">
+                    <div class="week-mini-num">Hafta ${w.week}</div>
+                    <div class="week-mini-type">${escapeHtml(w.week_type)}</div>
+                </div>`
             ).join('');
 
             if (st.grand_finale_triggered && !festivalAutoShown && (data.ranking || []).length > 0) {
@@ -1501,8 +2116,9 @@
                 const d = await res.json();
                 if (!d.success) { playMlSfx('error'); return alert(d.error || 'Katılım reddedildi.'); }
                 playMlSfx('seal');
-                showGlitterToast("✔ DB Kaydedildi: Başvurun Host Onayında!");
-                await refreshGoldenVision();
+                closeGvEntrySheet();
+                showGlitterToast("✔ Başvurun Host Onayına Gönderildi!");
+                await refreshGoldenVision(false);
             } finally {
                 if (btn) btn.disabled = false;
             }
@@ -1523,8 +2139,8 @@
                 const d = await res.json();
                 if (!d.success) { playMlSfx('error'); return alert(d.error || 'Oylar kaydedilemedi.'); }
                 playMlSfx('twelve');
-                showGlitterToast("✔ DB Kaydedildi: Oyların Mühürlendi!");
-                await refreshGoldenVision();
+                showGlitterToast("✔ Oyların Başarıyla Mühürlendi!");
+                await refreshGoldenVision(false);
             } finally {
                 if (btn) btn.disabled = false;
             }
@@ -1545,8 +2161,8 @@
                 const d = await res.json();
                 if (!d.success) { playMlSfx('error'); return alert(d.error || 'Yorum gönderilemedi.'); }
                 document.getElementById('gvCommentInput').value = '';
-                showGlitterToast("✔ DB Kaydedildi: Yorum Eklendi!");
-                await refreshGoldenVision();
+                showGlitterToast("✔ Sahne Yorumun Eklendi!");
+                await refreshGoldenVision(false);
             } finally {
                 if (btn) btn.disabled = false;
             }
@@ -1556,7 +2172,7 @@
             const matrixEl = document.getElementById('gvMatrixContainer');
             const rankEl = document.getElementById('gvRankingContainer');
             if (!ranking.length) {
-                matrixEl.innerHTML = `<div style="padding:12px; font-size:8.5px; color:#f3c6cf;">Henüz puan tablosu oluşmadı.</div>`;
+                matrixEl.innerHTML = `<div style="padding:14px; font-size:10px; color:#f3c6cf;">Henüz puan tablosu oluşmadı.</div>`;
                 rankEl.innerHTML = `<div class="palace-muted">Sıralama bekleniyor...</div>`;
                 return;
             }
@@ -1582,7 +2198,7 @@
                 const notesHtml = (voteDetails || commentLines)
                     ? `<div class="rank-notes-box">
                         ${voteDetails ? `<div>🗳️ <b>Oylar:</b> ${voteDetails}</div>` : ''}
-                        ${commentLines ? `<div style="margin-top:3px;">${commentLines}</div>` : ''}
+                        ${commentLines ? `<div style="margin-top:4px;">${commentLines}</div>` : ''}
                        </div>`
                     : `<div class="rank-notes-box">Henüz kullanıcı açıklaması veya yorum eklenmedi.</div>`;
 
@@ -1590,9 +2206,9 @@
                 return `
                     <div class="rank-card-block">
                         <div class="rank-row">
-                            <div>
+                            <div style="min-width:0;">
                                 <span class="rank-pos">#${idx + 1}</span>
-                                <b>${escapeHtml(row.flag)} ${escapeHtml(row.country)}</b> — ${escapeHtml(row.song)} <span style="color:#ffd6de; font-size:7.5px;">(${ownerTag})</span>
+                                <b>${escapeHtml(row.flag)} ${escapeHtml(row.country)}</b> — ${escapeHtml(row.song)} <span style="color:#ffd6de; font-size:9px;">(${ownerTag})</span>
                             </div>
                             <div class="rank-score">${row.total} PUAN</div>
                         </div>
