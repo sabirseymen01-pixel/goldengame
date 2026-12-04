@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>GAMESTAFF YT | GoldenVision &amp; Mini Legends Yönetimi</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>GAMESTAFF | GoldenVision &amp; Mini Legends Yönetimi</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --obsidian: #050302;
@@ -19,22 +22,61 @@
             --text-main: #f5f6fa;
             --text-muted: #c9bfa7;
             --border-gold: rgba(212, 175, 55, 0.52);
+            --font-display: "Cinzel", Georgia, serif;
+            --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --spring-tactile: cubic-bezier(0.22, 1.35, 0.36, 1);
+            --spring-smooth: cubic-bezier(0.22, 1, 0.36, 1);
         }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: var(--font-body);
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }
+
         html, body {
             height: 100vh;
             width: 100vw;
             overflow: hidden;
             background-color: var(--obsidian);
             color: var(--text-main);
+            user-select: none;
+            -webkit-user-select: none;
         }
+
+        input, select, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .num-tab {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* TACTILE RIPPLE */
+        .tactile-surface {
+            position: relative;
+            overflow: hidden;
+        }
+        .gold-ripple-wave {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0);
+            background: radial-gradient(circle, rgba(248, 236, 190, 0.5) 0%, rgba(212, 175, 55, 0.2) 45%, transparent 72%);
+            animation: goldRippleExpand 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            z-index: 5;
+        }
+        @keyframes goldRippleExpand {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0.9; }
+            100% { transform: translate(-50%, -50%) scale(2.8); opacity: 0; }
+        }
+
         body {
             background:
                 radial-gradient(circle at 50% 12%, rgba(212, 175, 55, 0.28) 0%, transparent 58%),
@@ -42,39 +84,50 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 12px;
+            padding: calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
         }
+
         .spring-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 14px;
+            padding: 11px 14px;
             background: var(--glass-panel);
-            border-radius: 14px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 16px;
             border: 1.5px solid var(--border-gold);
             flex-shrink: 0;
             gap: 8px;
         }
-        .brand-title { font-size: 11px; font-weight: 900; color: var(--gold-light); letter-spacing: 2px; }
+        .brand-title {
+            font-family: var(--font-display);
+            font-size: 12.5px;
+            font-weight: 800;
+            color: var(--gold-light);
+            letter-spacing: 1.4px;
+        }
         .header-right { display: flex; align-items: center; gap: 6px; }
         .sound-btn {
             background: rgba(212, 175, 55, 0.18);
             color: var(--gold-light);
             border: 1px solid var(--border-gold);
-            border-radius: 8px;
-            padding: 5px 8px;
-            font-size: 8px;
-            font-weight: 900;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 9px;
+            font-weight: 800;
             cursor: pointer;
+            transition: transform 0.12s var(--spring-tactile);
         }
+        .sound-btn:active { transform: scale(0.9); }
         .user-badge {
             background: var(--gold-dim);
             color: var(--gold-light);
-            padding: 5px 10px;
-            border-radius: 8px;
-            font-size: 8px;
+            padding: 6px 11px;
+            border-radius: 10px;
+            font-size: 9px;
             border: 1px solid var(--border-gold);
-            font-weight: 900;
+            font-weight: 800;
         }
 
         .homescreen-container {
@@ -93,15 +146,21 @@
             max-width: 390px;
             background: var(--glass-panel);
             border: 1.5px solid var(--border-gold);
-            border-radius: 14px;
-            padding: 11px 14px;
+            border-radius: 18px;
+            padding: 12px 15px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-shrink: 0;
         }
-        .widget-info h3 { font-size: 10px; color: var(--gold-light); font-weight: 900; text-transform: uppercase; }
-        .widget-info p { font-size: 8px; color: var(--text-muted); margin-top: 2px; }
+        .widget-info h3 {
+            font-family: var(--font-display);
+            font-size: 11px;
+            color: var(--gold-light);
+            font-weight: 800;
+            letter-spacing: 0.4px;
+        }
+        .widget-info p { font-size: 9.5px; color: var(--text-muted); margin-top: 2px; }
         .widget-status-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success); }
 
         .pager-viewport {
@@ -118,7 +177,7 @@
             display: flex;
             width: 100%;
             height: 100%;
-            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.26s var(--spring-smooth);
             will-change: transform;
         }
         .spring-page {
@@ -132,27 +191,35 @@
             justify-items: center;
             padding: 4px;
         }
-        .app-icon-card { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; width: 100%; transition: transform 0.12s ease; }
-        .app-icon-card:active { transform: scale(0.92); }
+        .app-icon-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.14s var(--spring-tactile);
+        }
+        .app-icon-card:active { transform: scale(0.88); }
         .app-icon-box {
-            width: 56px;
-            height: 56px;
+            width: 60px;
+            height: 60px;
             background: var(--glass-icon);
-            border-radius: 15px;
+            border-radius: 18px;
             border: 1.5px solid var(--border-gold);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 22px;
+            font-size: 24px;
         }
-        .app-icon-box.gv-studio-icon { background: linear-gradient(145deg, #69091c, #29030a); border-color: #ffd166; box-shadow: 0 0 14px rgba(255, 209, 102, 0.28); }
-        .app-icon-box.ml-yt-icon { background: linear-gradient(145deg, #2a1047, #120621); border-color: #c084fc; box-shadow: 0 0 14px rgba(192, 132, 252, 0.25); }
+        .app-icon-box.gv-studio-icon { background: linear-gradient(145deg, #69091c, #29030a); border-color: #ffd166; box-shadow: 0 8px 20px rgba(255, 209, 102, 0.24); }
+        .app-icon-box.ml-yt-icon { background: linear-gradient(145deg, #2a1047, #120621); border-color: #c084fc; box-shadow: 0 8px 20px rgba(192, 132, 252, 0.22); }
 
-        .empty-plus-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; pointer-events: none; }
+        .empty-plus-card { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; pointer-events: none; }
         .empty-plus-box {
-            width: 56px;
-            height: 56px;
-            border-radius: 15px;
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
             background: rgba(212, 175, 55, 0.05);
             border: 1.5px dashed rgba(212, 175, 55, 0.3);
             display: flex;
@@ -162,14 +229,14 @@
             font-weight: 300;
             color: rgba(248, 236, 190, 0.45);
         }
-        .app-label { font-size: 8px; font-weight: 800; color: var(--text-main); text-align: center; max-width: 92px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .app-label { font-size: 9px; font-weight: 700; color: var(--text-main); text-align: center; max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         .home-dock {
             width: 100%;
             max-width: 390px;
-            height: 34px;
+            height: 36px;
             background: rgba(28, 20, 7, 0.82);
-            border-radius: 17px;
+            border-radius: 18px;
             border: 1.5px solid var(--border-gold);
             margin: 0 auto;
             display: flex;
@@ -198,163 +265,249 @@
             display: none;
             flex-direction: column;
             overflow: hidden;
+            animation: portEnter 0.24s var(--spring-smooth);
         }
         .fullpage-port.open { display: flex; }
+        @keyframes portEnter {
+            from { opacity: 0; transform: translateY(14px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
         .fullpage-header {
-            padding: 12px 16px;
+            padding: calc(12px + var(--safe-top)) 16px 12px;
             background: linear-gradient(90deg, rgba(42, 29, 8, 0.96), rgba(24, 16, 5, 0.98));
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 2px solid var(--gold-base);
+            border-bottom: 1.5px solid var(--gold-base);
             flex-shrink: 0;
             gap: 8px;
         }
-        .fullpage-title { font-size: 10.5px; font-weight: 900; color: var(--gold-light); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .fullpage-title {
+            font-family: var(--font-display);
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--gold-light);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
         .fullpage-exit-btn {
             background: linear-gradient(135deg, var(--gold-light), var(--gold-base));
             color: #120b02;
             border: none;
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 8px;
-            font-weight: 900;
+            padding: 7px 13px;
+            border-radius: 10px;
+            font-size: 9px;
+            font-weight: 800;
             text-transform: uppercase;
             cursor: pointer;
             flex-shrink: 0;
+            transition: transform 0.12s var(--spring-tactile);
         }
-        .fullpage-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+        .fullpage-exit-btn:active { transform: scale(0.92); }
+        .fullpage-body { flex: 1; overflow-y: auto; padding: 14px 14px calc(24px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
 
         input, select, textarea {
             width: 100%;
+            min-height: 40px;
             background: linear-gradient(145deg, rgba(44, 30, 9, 0.92), rgba(25, 17, 5, 0.96));
-            border: 1.5px solid rgba(212, 175, 55, 0.62);
-            border-radius: 10px;
+            border: 1.5px solid rgba(212, 175, 55, 0.58);
+            border-radius: 12px;
             padding: 10px 12px;
             color: var(--gold-light);
-            font-size: 9px;
-            font-weight: 700;
+            font-size: 11px;
+            font-weight: 600;
             outline: none;
-            margin-bottom: 6px;
-            box-shadow: inset 0 1px 0 rgba(248, 236, 190, 0.18);
+            margin-bottom: 7px;
+            box-shadow: inset 0 1px 0 rgba(248, 236, 190, 0.16);
         }
+        input:focus, select:focus, textarea:focus { border-color: var(--gold-light); }
         input::placeholder, textarea::placeholder { color: rgba(248, 236, 190, 0.48); font-weight: 500; }
         select option { background: #221706; color: var(--gold-light); }
 
         .gold-btn {
             width: 100%;
-            background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold-base) 100%);
+            min-height: 40px;
+            background: linear-gradient(180deg, var(--gold-light) 0%, var(--gold-base) 100%);
             color: #140d02;
             border: none;
-            padding: 10px 12px;
-            border-radius: 10px;
-            font-weight: 900;
-            font-size: 8.5px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 10px;
             cursor: pointer;
-            text-transform: uppercase;
-            transition: transform 0.1s ease, opacity 0.12s ease;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            transition: transform 0.12s var(--spring-tactile), opacity 0.12s ease;
         }
-        .gold-btn:active { transform: scale(0.97); }
+        .gold-btn:active { transform: scale(0.95); }
         .gold-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        .modal-tabs { display: flex; gap: 5px; overflow-x: auto; flex-shrink: 0; }
+        .modal-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; flex-shrink: 0; }
         .modal-tab {
-            flex: 1;
             background: rgba(36, 25, 8, 0.85);
-            border: 1.5px solid rgba(212, 175, 55, 0.42);
+            border: 1px solid rgba(212, 175, 55, 0.4);
             color: var(--text-muted);
-            padding: 7px 6px;
-            font-size: 7px;
-            font-weight: 800;
-            border-radius: 8px;
+            padding: 9px 4px;
+            font-size: 9px;
+            font-weight: 700;
+            border-radius: 11px;
             text-align: center;
             cursor: pointer;
-            text-transform: uppercase;
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: transform 0.12s var(--spring-tactile);
         }
-        .modal-tab.active { background: linear-gradient(135deg, rgba(212,175,55,0.35), rgba(140,108,24,0.28)); color: var(--gold-light); border-color: var(--gold-light); }
-        .modal-tab-content { display: none; flex-direction: column; gap: 8px; }
+        .modal-tab:active { transform: scale(0.92); }
+        .modal-tab.active {
+            background: linear-gradient(135deg, rgba(212,175,55,0.36), rgba(140,108,24,0.32));
+            color: var(--gold-light);
+            border-color: var(--gold-light);
+            font-weight: 800;
+        }
+        .modal-tab-content { display: none; flex-direction: column; gap: 9px; }
         .modal-tab-content.active { display: flex; }
 
         .staff-card-box {
             background: linear-gradient(145deg, rgba(36, 25, 8, 0.92), rgba(20, 14, 4, 0.96));
             border: 1.5px solid var(--border-gold);
-            border-radius: 12px;
-            padding: 11px;
+            border-radius: 15px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
         .staff-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .staff-card-name { font-size: 9.5px; font-weight: 900; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .staff-card-sub { font-size: 7.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .status-pill-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 7.5px; font-weight: 800; }
-        .status-chip { padding: 4px 8px; border-radius: 7px; border: 1px solid rgba(212,175,55,0.4); background: rgba(24,17,5,0.9); font-size: 7.5px; font-weight: 800; }
+        .staff-card-name { font-size: 11px; font-weight: 800; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .staff-card-sub { font-size: 9.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .status-chip { padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(212,175,55,0.4); background: rgba(24,17,5,0.9); font-size: 9px; font-weight: 800; }
         .status-chip.on { color: var(--success); border-color: rgba(46,213,115,0.55); }
         .status-chip.off { color: var(--danger); border-color: rgba(255,71,87,0.55); }
-        .host-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .host-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 
-        .pending-card { background: rgba(34, 24, 8, 0.94); border: 1.5px solid var(--border-gold); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 8.5px; }
-        .pending-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-        .flag-edit-row { display: flex; align-items: center; gap: 6px; }
-        .flag-mini-input { width: 56px !important; text-align: center; font-size: 16px !important; padding: 6px !important; margin-bottom: 0 !important; }
-        .media-box { background: rgba(20, 14, 4, 0.85); border: 1px dashed rgba(212, 175, 55, 0.45); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
-        .media-grid-3 { display: grid; grid-template-columns: 1fr 1fr 86px; gap: 6px; }
-        .log-item { background: rgba(26, 18, 6, 0.92); border-left: 3px solid var(--gold-base); padding: 8px 10px; border-radius: 8px; font-size: 8px; border: 1px solid rgba(212,175,55,0.35); display: flex; flex-direction: column; gap: 3px; cursor: pointer; }
-        .approved-song-card {
-            position: relative;
-            background: rgba(26, 18, 6, 0.92);
-            border: 1px solid rgba(212,175,55,0.35);
-            border-left: 3px solid var(--gold-base);
-            border-radius: 10px;
-            padding: 10px;
-            padding-top: 30px;
-            font-size: 8px;
+        .pending-card {
+            background: rgba(34, 24, 8, 0.94);
+            border: 1.5px solid var(--border-gold);
+            border-radius: 15px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
+            gap: 8px;
+            font-size: 10.5px;
+        }
+        .pending-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+        .flag-edit-row { display: flex; align-items: center; gap: 8px; }
+        .flag-mini-input { width: 58px !important; text-align: center; font-size: 18px !important; padding: 6px !important; margin-bottom: 0 !important; }
+        .media-preview-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 11px;
+            border: 1px solid var(--border-gold);
+            background: rgba(18, 12, 3, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .media-preview-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+        .media-box { background: rgba(20, 14, 4, 0.85); border: 1px dashed rgba(212, 175, 55, 0.45); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+        .media-grid-3 { display: grid; grid-template-columns: 1fr 1fr 94px; gap: 6px; }
+        .log-item { background: rgba(26, 18, 6, 0.92); border-left: 3px solid var(--gold-base); padding: 10px 12px; border-radius: 11px; font-size: 10px; border: 1px solid rgba(212,175,55,0.35); display: flex; flex-direction: column; gap: 4px; }
+
+        .approved-song-card {
+            position: relative;
+            background: rgba(26, 18, 6, 0.94);
+            border: 1px solid rgba(212,175,55,0.38);
+            border-left: 3px solid var(--gold-base);
+            border-radius: 14px;
+            padding: 12px;
+            font-size: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: transform 0.16s var(--spring-smooth), box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+        .approved-song-card.is-dragging {
+            z-index: 25;
+            border: 1.5px solid var(--gold-light);
+            background: rgba(48, 34, 11, 0.98);
+            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.78);
+            transition: none;
+        }
+        .approved-card-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .order-pill-badge {
+            padding: 4px 9px;
+            border-radius: 8px;
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            color: var(--gold-light);
+            font-size: 9.5px;
+            font-weight: 800;
+        }
+        .approved-top-actions {
+            display: flex;
+            align-items: center;
             gap: 6px;
         }
+        .song-drag-grip {
+            width: 34px;
+            height: 30px;
+            border-radius: 8px;
+            background: rgba(212, 175, 55, 0.16);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            color: var(--gold-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            touch-action: none;
+        }
+        .song-drag-grip:active { cursor: grabbing; background: rgba(212, 175, 55, 0.3); }
         .song-corner-del-btn {
-            position: absolute;
-            top: 7px;
-            right: 7px;
             background: var(--danger);
             color: #ffffff;
             border: none;
-            border-radius: 7px;
-            padding: 4px 8px;
-            font-size: 7px;
-            font-weight: 900;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 9px;
+            font-weight: 800;
             cursor: pointer;
-            text-transform: uppercase;
-            z-index: 2;
         }
         .song-corner-del-btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .studio-report-box {
             background: rgba(46, 213, 115, 0.12);
             border: 1px solid rgba(46, 213, 115, 0.55);
             color: var(--gold-light);
-            border-radius: 10px;
-            padding: 8px 10px;
-            font-size: 8px;
-            line-height: 1.45;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 10px;
+            line-height: 1.5;
             display: none;
         }
 
         .toast-popup {
             position: fixed;
-            top: 16px;
+            top: calc(16px + var(--safe-top));
             left: 50%;
             transform: translateX(-50%) translateY(-60px);
             background: linear-gradient(135deg, var(--gold-light), var(--gold-base));
             color: #120b02;
-            padding: 9px 18px;
-            border-radius: 10px;
-            font-size: 8.5px;
-            font-weight: 900;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
             z-index: 1000;
             opacity: 0;
-            transition: all 0.22s ease;
+            transition: all 0.22s var(--spring-tactile);
             pointer-events: none;
             box-shadow: 0 8px 24px rgba(0,0,0,0.7);
             max-width: 92vw;
@@ -365,20 +518,20 @@
 </head>
 <body>
 
-    <div class="toast-popup" id="toastPopup">⚜️ İŞLEM ONAYLANDI</div>
+    <div class="toast-popup" id="toastPopup">İŞLEM ONAYLANDI</div>
 
     <header class="spring-header">
-        <div class="brand-title">GAMESTAFF YT</div>
+        <div class="brand-title">GAMESTAFF</div>
         <div class="header-right">
-            <button class="sound-btn" id="staffSoundBtn" onclick="toggleStaffSound()">🔊</button>
-            <div class="user-badge" id="userRole">Kraljica 👑</div>
+            <button class="sound-btn tactile-surface" id="staffSoundBtn" onclick="toggleStaffSound()">SES AÇIK</button>
+            <div class="user-badge" id="userRole">Kraljica</div>
         </div>
     </header>
 
     <main class="homescreen-container">
         <div class="system-widget">
             <div class="widget-info">
-                <h3>GoldenVision &amp; Mini Legends YT</h3>
+                <h3>GoldenVision &amp; Mini Legends Yönetimi</h3>
                 <p id="widgetStatusText">Hazır</p>
             </div>
             <div class="widget-status-dot"></div>
@@ -391,37 +544,42 @@
         <div class="home-dock" id="staffPagerDots"></div>
     </main>
 
-    <!-- 👑 TAM SAYFA GOLDENVISION YT MASASI -->
+    <!-- TAM SAYFA GOLDENVISION YÖNETİM MASASI -->
     <div class="fullpage-port" id="gvStudioModal">
         <div class="fullpage-header">
-            <div class="fullpage-title" id="gvStudioHeader">👑 GOLDENVISION YT MASASI</div>
-            <button class="fullpage-exit-btn" onclick="closePort('gvStudioModal')">ÇIKIŞ</button>
+            <div class="fullpage-title" id="gvStudioHeader">GoldenVision Yönetim Masası</div>
+            <button class="fullpage-exit-btn tactile-surface" onclick="closePort('gvStudioModal')">ÇIKIŞ</button>
         </div>
         <div class="fullpage-body">
             <div class="modal-tabs">
-                <div class="modal-tab active" onclick="switchStudioTab('onay', event)">Onay &amp; MP3</div>
-                <div class="modal-tab" onclick="switchStudioTab('kontrol', event)">Kontrol &amp; Bitir</div>
-                <div class="modal-tab" onclick="switchStudioTab('haftalar', event)">25 Hafta Konsept</div>
-                <div class="modal-tab" onclick="switchStudioTab('yetki', event)">Host &amp; Ceza</div>
+                <div class="modal-tab active tactile-surface" onclick="switchStudioTab('onay', event)">Onay &amp; Medya</div>
+                <div class="modal-tab tactile-surface" onclick="switchStudioTab('kontrol', event)">Kontrol &amp; Final</div>
+                <div class="modal-tab tactile-surface" onclick="switchStudioTab('haftalar', event)">25 Hafta</div>
+                <div class="modal-tab tactile-surface" onclick="switchStudioTab('yetki', event)">Host &amp; Ceza</div>
             </div>
 
             <div id="studio-tab-onay" class="modal-tab-content active">
                 <input type="text" id="stRejectReasonInput" placeholder="Red sebebi (Reddet butonuna basınca üyeye iletilir)">
-                <div id="stPendingCardsContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <div id="stPendingCardsContainer" style="display:flex; flex-direction:column; gap:9px;"></div>
                 <div id="stSongActionReport" class="studio-report-box"></div>
-                <div style="font-size:8px; color:var(--gold-light); font-weight:900; margin-top:6px;">Onaylanan Yarışan Liste (Bayrak &amp; MP3 / Kesit Ayarı Açık)</div>
-                <div id="stApprovedListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:6px;">
+                    <div style="font-size:10.5px; color:var(--gold-light); font-weight:800;">Sahne Sırası &amp; Medya Yönetimi</div>
+                    <button type="button" class="gold-btn tactile-surface" style="width:auto; min-height:34px; padding:6px 12px; font-size:9px;" onclick="saveApprovedOrder(this)">Sırayı Kaydet</button>
+                </div>
+                <div style="font-size:9.5px; color:var(--text-muted);">Sağ üstteki tutamacı yukarı/aşağı sürükleyerek şarkıların sahne sırasını değiştirebilirsin.</div>
+                <div id="stApprovedListContainer" style="display:flex; flex-direction:column; gap:9px;"></div>
             </div>
 
             <div id="studio-tab-kontrol" class="modal-tab-content">
-                <div class="log-item" id="gvStudioSummary" style="cursor:default;">Yükleniyor...</div>
+                <div class="log-item" id="gvStudioSummary">Yükleniyor...</div>
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
                     <select id="stWeekSelect"></select>
-                    <input type="number" id="stDurationInput" placeholder="Şarkı Süresi (sn)" value="120">
+                    <input type="number" class="num-tab" id="stDurationInput" placeholder="Şarkı Süresi (sn)" value="120">
                 </div>
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-                    <input type="number" id="stGenLimitInput" placeholder="Genel Limit (Milyon)" value="75">
-                    <input type="number" id="stSpecialLimitInput" placeholder="ABD &amp; TR Limit (Milyon)" value="50">
+                    <input type="number" class="num-tab" id="stGenLimitInput" placeholder="Genel Limit (Milyon)" value="75">
+                    <input type="number" class="num-tab" id="stSpecialLimitInput" placeholder="ABD &amp; TR Limit (Milyon)" value="50">
                 </div>
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
                     <select id="stSubmissionsOpen">
@@ -443,20 +601,20 @@
                         <option value="true">Akış: DURAKLATILDI</option>
                     </select>
                 </div>
-                <button class="gold-btn" onclick="saveGvStudioState(this)">Ayarları Mühürle 💾</button>
-                <button class="gold-btn" style="background:linear-gradient(135deg,#ff4757,#ffd166); color:#120b02;" onclick="triggerFinaleBtn(this)">
-                    🎆 BİTİR • OYLARI TOPLA &amp; ŞENLİK FİNALİNİ BAŞLAT
+                <button class="gold-btn tactile-surface" onclick="saveGvStudioState(this)">Ayarları Mühürle</button>
+                <button class="gold-btn tactile-surface" style="background:linear-gradient(135deg,#ff4757,#ffd166); color:#120b02;" onclick="triggerFinaleBtn(this)">
+                    Bitir • Oyları Topla &amp; Şenlik Finalini Başlat
                 </button>
-                <button class="gold-btn" style="background:#c0392b; color:#fff;" onclick="clearWeekSongsAndAudioBtn(this)">
-                    🗑️ BU HAFTANIN ŞARKI LİSTESİNİ &amp; MP3 KAYITLARINI SİL
+                <button class="gold-btn tactile-surface" style="background:#c0392b; color:#fff;" onclick="clearWeekSongsAndAudioBtn(this)">
+                    Bu Haftanın Şarkı Listesini &amp; MP3 Kayıtlarını Sil
                 </button>
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-                    <button class="gold-btn" style="background:#e67e22; color:#fff;" onclick="gvStudioAction('restart_week', this)">Aktif Haftayı Baştan Al</button>
-                    <button class="gold-btn" style="background:#9b59b6; color:#fff;" onclick="gvStudioAction('next_season', this)">Yeni Sezona Direkt Atla</button>
+                    <button class="gold-btn tactile-surface" style="background:#e67e22; color:#fff;" onclick="gvStudioAction('restart_week', this)">Haftayı Baştan Al</button>
+                    <button class="gold-btn tactile-surface" style="background:#9b59b6; color:#fff;" onclick="gvStudioAction('next_season', this)">Yeni Sezona Atla</button>
                 </div>
                 <div style="display:flex; gap:6px;">
-                    <input type="number" id="stJumpSeasonInput" placeholder="Geçilecek Sezon No" style="margin-bottom:0;">
-                    <button class="gold-btn" style="width:auto; padding:8px 12px;" onclick="gvStudioAction('jump_season', this)">Sezona Geç</button>
+                    <input type="number" class="num-tab" id="stJumpSeasonInput" placeholder="Geçilecek Sezon No" style="margin-bottom:0;">
+                    <button class="gold-btn tactile-surface" style="width:auto; padding:8px 14px;" onclick="gvStudioAction('jump_season', this)">Sezona Geç</button>
                 </div>
             </div>
 
@@ -475,63 +633,63 @@
                     <option value="false">İzlenme Sınırı: Aktif (75M / ABD-TR 50M)</option>
                     <option value="true">İzlenme Sınırı: Sınırsız</option>
                 </select>
-                <button class="gold-btn" onclick="saveGvWeekEdit(this)">Hafta Konseptini Güncelle ✨</button>
-                <div id="stWeeksOverviewList" style="display:flex; flex-direction:column; gap:4px; max-height:170px; overflow-y:auto;"></div>
+                <button class="gold-btn tactile-surface" onclick="saveGvWeekEdit(this)">Hafta Konseptini Güncelle</button>
+                <div id="stWeeksOverviewList" style="display:flex; flex-direction:column; gap:5px; max-height:190px; overflow-y:auto;"></div>
             </div>
 
             <div id="studio-tab-yetki" class="modal-tab-content">
                 <div class="staff-card-box">
-                    <div class="staff-card-name">👑 Güncel Yetkili Admin &amp; Host Listesi</div>
+                    <div class="staff-card-name">Güncel Yetkili Admin &amp; Host Listesi</div>
                     <div style="display:flex; gap:6px;">
                         <input type="text" id="stHostUserInput" placeholder="Telegram ID veya @kullaniciadi" style="margin-bottom:0;">
-                        <button class="gold-btn" style="width:auto; padding:8px 12px;" onclick="setGvHostFromInput('stHostUserInput', true, this)">Ekle / Aç</button>
-                        <button class="gold-btn" style="width:auto; padding:8px 12px; background:var(--danger); color:#fff;" onclick="removeGvHostFromInput('stHostUserInput', this)">Çıkar</button>
+                        <button class="gold-btn tactile-surface" style="width:auto; padding:8px 12px;" onclick="setGvHostFromInput('stHostUserInput', true, this)">Ekle</button>
+                        <button class="gold-btn tactile-surface" style="width:auto; padding:8px 12px; background:var(--danger); color:#fff;" onclick="removeGvHostFromInput('stHostUserInput', this)">Çıkar</button>
                     </div>
                     <div id="stHostsList" style="display:flex; flex-direction:column; gap:6px;"></div>
                 </div>
 
                 <div class="staff-card-box">
-                    <div class="staff-card-name">⛔ Gizlilik / Sızdırma Cezası</div>
+                    <div class="staff-card-name">Gizlilik / Sızdırma Cezası</div>
                     <input type="text" id="stPenaltyUserInput" placeholder="Telegram ID veya @kullaniciadi" style="margin-bottom:0;">
                     <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px;">
-                        <button class="gold-btn" style="background:#e67e22; color:#fff; font-size:7px;" onclick="applyGvPenalty('leak_first', this)">3 Hafta Ban</button>
-                        <button class="gold-btn" style="background:var(--danger); color:#fff; font-size:7px;" onclick="applyGvPenalty('leak_repeat', this)">Tam Ban</button>
-                        <button class="gold-btn" style="background:var(--success); color:#120b02; font-size:7px;" onclick="applyGvPenalty('clear', this)">Temizle</button>
+                        <button class="gold-btn tactile-surface" style="background:#e67e22; color:#fff; font-size:9px;" onclick="applyGvPenalty('leak_first', this)">3 Hafta Ban</button>
+                        <button class="gold-btn tactile-surface" style="background:var(--danger); color:#fff; font-size:9px;" onclick="applyGvPenalty('leak_repeat', this)">Tam Ban</button>
+                        <button class="gold-btn tactile-surface" style="background:var(--success); color:#120b02; font-size:9px;" onclick="applyGvPenalty('clear', this)">Temizle</button>
                     </div>
-                    <div id="stBansList" style="font-size:8px; color:#ffb3bf;"></div>
+                    <div id="stBansList" style="font-size:9.5px; color:#ffb3bf;"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ⚜️ TAM SAYFA YT YETKİ MATRİSİ PORTU -->
+    <!-- TAM SAYFA YETKİ MATRİSİ PORTU -->
     <div class="fullpage-port" id="staffModal">
         <div class="fullpage-header">
-            <div class="fullpage-title">⚜️ Yetkili Admin &amp; Host Yönetimi</div>
-            <button class="fullpage-exit-btn" onclick="closePort('staffModal')">ÇIKIŞ</button>
+            <div class="fullpage-title">Yetkili Admin &amp; Host Yönetimi</div>
+            <button class="fullpage-exit-btn tactile-surface" onclick="closePort('staffModal')">ÇIKIŞ</button>
         </div>
         <div class="fullpage-body">
             <div class="staff-card-box">
                 <div class="staff-card-name">Yetkili Admin Ekle / Çıkar (ID veya @kullaniciadi)</div>
-                <input type="text" id="ytQuickUserInput" placeholder="Telegram ID veya @kullaniciadi (Örn: @breskavica veya 8245373459)">
+                <input type="text" id="ytQuickUserInput" placeholder="Telegram ID veya @kullaniciadi">
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-                    <button class="gold-btn" onclick="setGvHostFromInput('ytQuickUserInput', true, this)">Admin Ekle / Aç ✅</button>
-                    <button class="gold-btn" style="background:var(--danger); color:#fff;" onclick="removeGvHostFromInput('ytQuickUserInput', this)">Admin Çıkar 🗑️</button>
+                    <button class="gold-btn tactile-surface" onclick="setGvHostFromInput('ytQuickUserInput', true, this)">Admin Ekle / Aç</button>
+                    <button class="gold-btn tactile-surface" style="background:var(--danger); color:#fff;" onclick="removeGvHostFromInput('ytQuickUserInput', this)">Admin Çıkar</button>
                 </div>
-                <div id="permLastActionBanner" style="font-size:8px; color:var(--success); font-weight:800;">
+                <div id="permLastActionBanner" style="font-size:9.5px; color:var(--success); font-weight:700;">
                     Durum: Hazır — Yetki listesi ilgili ekran açıldığında okunur.
                 </div>
             </div>
-            <div style="font-size:8.5px; color:var(--gold-light); font-weight:900;">📋 GÜNCEL YETKİLİ ADMİN LİSTESİ</div>
+            <div style="font-size:10px; color:var(--gold-light); font-weight:800;">Güncel Yetkili Admin Listesi</div>
             <div id="staffListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
     </div>
 
-    <!-- 📜 TAM SAYFA LOGLAR PORTU -->
+    <!-- TAM SAYFA LOGLAR PORTU -->
     <div class="fullpage-port" id="logsModal">
         <div class="fullpage-header">
-            <div class="fullpage-title">📜 Canlı Portal Logları</div>
-            <button class="fullpage-exit-btn" onclick="closePort('logsModal')">ÇIKIŞ</button>
+            <div class="fullpage-title">Canlı Portal Logları</div>
+            <button class="fullpage-exit-btn tactile-surface" onclick="closePort('logsModal')">ÇIKIŞ</button>
         </div>
         <div class="fullpage-body" id="globalLogsContainer"></div>
     </div>
@@ -539,6 +697,32 @@
     <script>
         const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
         try { if (tg) { tg.ready(); tg.expand(); } } catch(e) {}
+
+        function triggerHaptic(kind = 'light') {
+            try {
+                if (!tg || !tg.HapticFeedback) return;
+                if (kind === 'success') tg.HapticFeedback.notificationOccurred('success');
+                else if (kind === 'error') tg.HapticFeedback.notificationOccurred('error');
+                else if (kind === 'heavy') tg.HapticFeedback.impactOccurred('heavy');
+                else if (kind === 'medium') tg.HapticFeedback.impactOccurred('medium');
+                else if (kind === 'selection') tg.HapticFeedback.selectionChanged();
+                else tg.HapticFeedback.impactOccurred('light');
+            } catch (e) {}
+        }
+
+        document.addEventListener('pointerdown', (e) => {
+            const target = e.target.closest('.tactile-surface');
+            if (!target) return;
+            const rect = target.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const ripple = document.createElement('span');
+            ripple.className = 'gold-ripple-wave';
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${e.clientX - rect.left}px`;
+            ripple.style.top = `${e.clientY - rect.top}px`;
+            target.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 580);
+        }, { passive: true });
 
         let user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user)
             ? tg.initDataUnsafe.user
@@ -550,6 +734,25 @@
         let knownUsersDirectory = {};
         let isVerifyingAccess = false;
         let directoryLoaded = false;
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function getEntryMediaUrl(item) {
+            if (!item) return "";
+            return String(item.cover_image || item.image_url || item.artist_image || item.gif_url || "").trim();
+        }
+
+        function renderThumbHtml(item) {
+            const url = getEntryMediaUrl(item);
+            if (url) return `<img src="${escapeHtml(url)}" alt="" onerror="this.remove();">`;
+            return escapeHtml((item && item.flag) || '🏳️');
+        }
 
         function rememberUserInfo(uid, username, fullName = "") {
             const numId = Number(uid || 0);
@@ -589,13 +792,14 @@
         }
         function toggleStaffSound() {
             staffSoundOn = !staffSoundOn;
-            document.getElementById('staffSoundBtn').innerText = staffSoundOn ? "🔊" : "🔇";
+            triggerHaptic('selection');
+            document.getElementById('staffSoundBtn').innerText = staffSoundOn ? "SES AÇIK" : "SESSİZ";
             if (staffSoundOn) playStaffSfx('tap');
         }
 
-        function openMiniLegendsYt() {
+        function openMiniLegendsStaff() {
             if (!isFounder && !canGvStudio) {
-                alert("⛔ Mini Legends YT Paneline erişim yetkiniz yok!");
+                alert("Mini Legends Yönetim Paneline erişim yetkiniz yok!");
                 return;
             }
             window.location.href = './yt_panel.html';
@@ -603,10 +807,10 @@
 
         const STAFF_APPS = [
             { id: 'gv', icon: '👑', label: 'GOLDENVISION', special: true, boxClass: 'gv-studio-icon', action: () => openGvStudio() },
-            { id: 'ml_yt', icon: '⚔️', label: 'Mini Legends YT', boxClass: 'ml-yt-icon', action: () => openMiniLegendsYt() },
+            { id: 'ml_yt', icon: '⚔️', label: 'Mini Legends', boxClass: 'ml-yt-icon', action: () => openMiniLegendsStaff() },
             { id: 'staff', icon: '⚜️', label: 'Yetkili Adminler', action: () => openPort('staffModal') },
             { id: 'logs', icon: '📜', label: 'Loglar', action: () => openPort('logsModal') },
-            { id: 'sync', icon: '🔄', label: 'Yenile', action: () => { directoryLoaded = false; verifyAccess(true); showToast("🔄 Güncellendi"); } }
+            { id: 'sync', icon: '🔄', label: 'Yenile', action: () => { directoryLoaded = false; verifyAccess(true); showToast("Güncellendi"); } }
         ];
 
         function buildStaffPages() {
@@ -646,6 +850,7 @@
         }
 
         function runStaffApp(index) {
+            triggerHaptic('light');
             playStaffSfx('tap');
             const item = STAFF_APPS[index];
             if (item && typeof item.action === 'function') item.action();
@@ -677,17 +882,20 @@
         }
 
         function openPort(id) {
+            triggerHaptic('light');
             playStaffSfx('tap');
             document.getElementById(id).classList.add('open');
             if (id === 'staffModal') loadStudioHostsAndBans();
             if (id === 'logsModal') loadGlobalLogs();
         }
         function closePort(id) {
+            triggerHaptic('light');
             playStaffSfx('tap');
             document.getElementById(id).classList.remove('open');
         }
 
         function switchStudioTab(tabKey, evt) {
+            triggerHaptic('selection');
             playStaffSfx('tap');
             ['onay', 'kontrol', 'haftalar', 'yetki'].forEach(k => {
                 document.getElementById('studio-tab-' + k).classList.remove('active');
@@ -746,11 +954,11 @@
                 const data = await res.json();
                 isFounder = String(user.id) === "8245373459" || Boolean(data.is_founder);
                 canGvStudio = isFounder || Boolean(data.can_gv_studio);
-                document.getElementById('userRole').innerText = (user.first_name || 'Admin') + (isFounder ? " Kraljica 👑" : (canGvStudio ? " 🛡️" : " 🔒"));
+                document.getElementById('userRole').innerText = (user.first_name || 'Admin') + (isFounder ? " Kraljica" : (canGvStudio ? " Yetkili" : " Kilitli"));
                 if (updateStatusLabel) {
                     document.getElementById('widgetStatusText').innerText = canGvStudio
-                        ? "GoldenVision & Mini Legends YT Masaları Aktif"
-                        : "Yetkisiz Hesap (YT Erişimi Kapalı)";
+                        ? "GoldenVision & Mini Legends Masaları Aktif"
+                        : "Yetkisiz Hesap (Erişim Kapalı)";
                 }
             } catch (e) {
                 if (updateStatusLabel) {
@@ -763,7 +971,7 @@
 
         async function openGvStudio() {
             if (!canGvStudio) {
-                alert("⛔ GOLDENVISION YT Masasına erişim yetkiniz yok! Kurucu (Founder) tarafından yetki açılmalıdır.");
+                alert("GoldenVision Yönetim Masasına erişim yetkiniz yok! Kurucu tarafından yetki açılmalıdır.");
                 return;
             }
             document.getElementById('gvStudioModal').classList.add('open');
@@ -776,7 +984,7 @@
             canGvStudio = isFounder || Boolean(studioDataCache.can_gv_studio);
             if (!canGvStudio) {
                 closePort('gvStudioModal');
-                return alert("⛔ Yetkiniz bulunmuyor.");
+                return alert("Yetkiniz bulunmuyor.");
             }
 
             (studioDataCache.pending_entries || []).forEach(p => rememberUserInfo(p.user_id, p.username, p.full_name));
@@ -785,7 +993,7 @@
             const s = studioDataCache.season || 3;
             const w = studioDataCache.current_week || 1;
             const st = studioDataCache.state || {};
-            document.getElementById('gvStudioHeader').innerText = `👑 GOLDENVISION YT MASASI • SEZON ${s}`;
+            document.getElementById('gvStudioHeader').innerText = `GoldenVision Yönetim Masası • Sezon ${s}`;
             document.getElementById('gvStudioSummary').innerText =
                 `Sezon ${s} • Hafta ${w} (${studioDataCache.active_week?.week_type || ''}) • Onay Bekleyen: ${studioDataCache.pending_entries?.length || 0} • Onaylı: ${studioDataCache.entries?.length || 0}`;
 
@@ -807,26 +1015,28 @@
             document.getElementById('stPendingCardsContainer').innerHTML = pendingList.map(p => `
                 <div class="pending-card">
                     <div class="flag-edit-row">
-                        <input class="flag-mini-input" id="pendingFlag_${p.pending_id}" value="${p.flag || '🏳️'}" title="Host Bayrak Seçimi">
-                        <div style="flex:1;"><b style="color:var(--gold-light);">${p.country}</b> — <b>${p.song}</b> (${p.artist})</div>
+                        <div class="media-preview-thumb">${renderThumbHtml(p)}</div>
+                        <input class="flag-mini-input" id="pendingFlag_${p.pending_id}" value="${escapeHtml(p.flag || '🏳️')}" title="Host Bayrak Seçimi">
+                        <div style="flex:1; min-width:0;"><b style="color:var(--gold-light);">${escapeHtml(p.country)}</b> — <b>${escapeHtml(p.song)}</b> (${escapeHtml(p.artist)})</div>
                     </div>
-                    <div>Üye: @${p.username || p.user_id} (ID: ${p.user_id}) • İzlenme: <b>${p.views_m} Milyon</b></div>
-                    <div>Şarkı Linki: ${p.song_url ? `<a href="${p.song_url}" target="_blank" style="color:#ffd166;">${p.song_url}</a>` : 'Yok'}</div>
+                    <div>Üye: @${escapeHtml(p.username || p.user_id)} (ID: ${p.user_id}) • İzlenme: <b>${p.views_m} Milyon</b></div>
+                    <div>Şarkı Linki: ${p.song_url ? `<a href="${escapeHtml(p.song_url)}" target="_blank" style="color:#ffd166;">${escapeHtml(p.song_url)}</a>` : 'Yok'}</div>
+                    <input type="text" id="pendingCover_${p.pending_id}" placeholder="Sanatçı / Şarkı Görseli veya GIF URL" value="${escapeHtml(getEntryMediaUrl(p))}" style="margin-bottom:0;">
                     <div class="media-box">
-                        <div style="font-size:7.5px; color:var(--gold-light); font-weight:800;">🎵 Opsiyonel MP3 / Doküman &amp; Final Kesit Süresi (Max 15 MB)</div>
+                        <div style="font-size:9px; color:var(--gold-light); font-weight:700;">MP3 Dosyası &amp; Final Kesit Süresi (Max 15 MB)</div>
                         <div style="display:flex; align-items:center; gap:6px;">
-                            <button type="button" class="gold-btn" style="width:auto; padding:7px 10px; font-size:7.5px; touch-action:auto;" onclick="triggerMp3Picker('pendingMp3_${p.pending_id}')">
-                                📁 MP3 Seç
+                            <button type="button" class="gold-btn tactile-surface" style="width:auto; min-height:34px; padding:6px 12px; font-size:9px; touch-action:auto;" onclick="triggerMp3Picker('pendingMp3_${p.pending_id}')">
+                                MP3 Seç
                             </button>
-                            <span id="pendingMp3Name_${p.pending_id}" style="font-size:7.5px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">
-                                ${p.doc_name || 'Dosya seçilmedi'}
+                            <span id="pendingMp3Name_${p.pending_id}" style="font-size:9px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">
+                                ${escapeHtml(p.doc_name || 'Dosya seçilmedi')}
                             </span>
                         </div>
                         <input type="file" id="pendingMp3_${p.pending_id}" accept="audio/*,.mp3" style="display:none; touch-action:auto;" onchange="onMp3FilePicked(this, 'pendingMp3Name_${p.pending_id}')">
-                        <input type="text" id="pendingDoc_${p.pending_id}" placeholder="Doküman / Not adı (opsiyonel)" value="${p.doc_name || ''}" style="margin-bottom:0; padding:7px 9px;">
+                        <input type="text" id="pendingDoc_${p.pending_id}" placeholder="Doküman / Not adı (opsiyonel)" value="${escapeHtml(p.doc_name || '')}" style="margin-bottom:0; padding:7px 9px;">
                         <div class="media-grid-3">
-                            <input type="number" id="pendingStart_${p.pending_id}" placeholder="Başlangıç sn" value="${p.clip_start_sec || 0}" style="margin-bottom:0; padding:7px 9px;">
-                            <input type="number" id="pendingDurVal_${p.pending_id}" placeholder="Kesit süresi" value="${p.clip_duration_sec || 20}" style="margin-bottom:0; padding:7px 9px;">
+                            <input type="number" class="num-tab" id="pendingStart_${p.pending_id}" placeholder="Başlangıç sn" value="${p.clip_start_sec || 0}" style="margin-bottom:0; padding:7px 9px;">
+                            <input type="number" class="num-tab" id="pendingDurVal_${p.pending_id}" placeholder="Kesit süresi" value="${p.clip_duration_sec || 20}" style="margin-bottom:0; padding:7px 9px;">
                             <select id="pendingDurUnit_${p.pending_id}" style="margin-bottom:0; padding:7px 6px;">
                                 <option value="sec">Saniye</option>
                                 <option value="min">Dakika</option>
@@ -834,47 +1044,145 @@
                         </div>
                     </div>
                     <div class="pending-actions">
-                        <button class="gold-btn" style="background:var(--success); color:#120b02;" onclick="reviewPending(${p.pending_id}, true, this)">Onayla ✅</button>
-                        <button class="gold-btn" style="background:var(--danger); color:#fff;" onclick="reviewPending(${p.pending_id}, false, this)">Reddet ❌</button>
+                        <button class="gold-btn tactile-surface" style="background:var(--success); color:#120b02;" onclick="reviewPending(${p.pending_id}, true, this)">Onayla</button>
+                        <button class="gold-btn tactile-surface" style="background:var(--danger); color:#fff;" onclick="reviewPending(${p.pending_id}, false, this)">Reddet</button>
                     </div>
                 </div>
-            `).join('') || `<div class="log-item" style="cursor:default;">Onay bekleyen kart bulunmuyor.</div>`;
+            `).join('') || `<div class="log-item">Onay bekleyen kart bulunmuyor.</div>`;
 
             const approvedList = studioDataCache.entries || [];
-            document.getElementById('stApprovedListContainer').innerHTML = approvedList.map(e => `
-                <div class="approved-song-card">
-                    <button type="button" class="song-corner-del-btn" onclick="deleteApprovedSong(${e.entry_id}, this)">🗑️ Sil</button>
-                    <div class="flag-edit-row">
-                        <input class="flag-mini-input" id="approvedFlag_${e.entry_id}" value="${e.flag || '🏳️'}">
-                        <div style="flex:1;"><b>${e.country} — ${e.song} (${e.artist})</b></div>
-                        <button class="gold-btn" style="width:auto; padding:6px 10px; font-size:7.5px;" onclick="updateEntryFlag(${e.entry_id}, this)">Bayrak Kaydet</button>
+            const approvedContainer = document.getElementById('stApprovedListContainer');
+            approvedContainer.innerHTML = approvedList.map((e, idx) => `
+                <div class="approved-song-card" data-entry-id="${e.entry_id}">
+                    <div class="approved-card-top-bar">
+                        <span class="order-pill-badge num-tab">Sıra #${idx + 1}</span>
+                        <div class="approved-top-actions">
+                            <div class="song-drag-grip" title="Sürükleyerek sırayı değiştir">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                                    <line x1="5" y1="8" x2="19" y2="8"/><line x1="5" y1="12" x2="19" y2="12"/><line x1="5" y1="16" x2="19" y2="16"/>
+                                </svg>
+                            </div>
+                            <button type="button" class="song-corner-del-btn tactile-surface" onclick="deleteApprovedSong(${e.entry_id}, this)">Sil</button>
+                        </div>
                     </div>
-                    <span>@${e.username || e.user_id} • ${e.views_m}M • MP3: ${e.audio_url ? '✅ Yüklü' : 'Yok'} • Kesit: ${e.clip_start_sec || 0}sn / ${e.clip_duration_sec || 20}sn</span>
+                    <div class="flag-edit-row">
+                        <div class="media-preview-thumb">${renderThumbHtml(e)}</div>
+                        <input class="flag-mini-input" id="approvedFlag_${e.entry_id}" value="${escapeHtml(e.flag || '🏳️')}">
+                        <div style="flex:1; min-width:0;"><b>${escapeHtml(e.country)} — ${escapeHtml(e.song)}</b><div style="font-size:9px; color:var(--text-muted);">${escapeHtml(e.artist)}</div></div>
+                        <button class="gold-btn tactile-surface" style="width:auto; min-height:36px; padding:6px 10px; font-size:9px;" onclick="updateEntryFlagAndMedia(${e.entry_id}, this)">Görsel Kaydet</button>
+                    </div>
+                    <input type="text" id="approvedCover_${e.entry_id}" placeholder="Sanatçı / Şarkı Görseli veya GIF URL" value="${escapeHtml(getEntryMediaUrl(e))}" style="margin-bottom:0;">
+                    <span>@${escapeHtml(e.username || e.user_id)} • ${e.views_m}M • MP3: ${e.audio_url ? 'Yüklü' : 'Yok'} • Kesit: ${e.clip_start_sec || 0}sn / ${e.clip_duration_sec || 20}sn</span>
                     <div class="media-box">
                         <div style="display:flex; align-items:center; gap:6px;">
-                            <button type="button" class="gold-btn" style="width:auto; padding:7px 10px; font-size:7.5px; touch-action:auto;" onclick="triggerMp3Picker('approvedMp3_${e.entry_id}')">
-                                📁 MP3 Seç
+                            <button type="button" class="gold-btn tactile-surface" style="width:auto; min-height:34px; padding:6px 12px; font-size:9px; touch-action:auto;" onclick="triggerMp3Picker('approvedMp3_${e.entry_id}')">
+                                MP3 Seç
                             </button>
-                            <span id="approvedMp3Name_${e.entry_id}" style="font-size:7.5px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">
-                                ${e.doc_name || (e.audio_url ? 'Yüklü MP3 mevcut' : 'Dosya seçilmedi')}
+                            <span id="approvedMp3Name_${e.entry_id}" style="font-size:9px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">
+                                ${escapeHtml(e.doc_name || (e.audio_url ? 'Yüklü MP3 mevcut' : 'Dosya seçilmedi'))}
                             </span>
                         </div>
                         <input type="file" id="approvedMp3_${e.entry_id}" accept="audio/*,.mp3" style="display:none; touch-action:auto;" onchange="onMp3FilePicked(this, 'approvedMp3Name_${e.entry_id}')">
-                        <input type="text" id="approvedDoc_${e.entry_id}" placeholder="Doküman adı (opsiyonel)" value="${e.doc_name || ''}" style="margin-bottom:0; padding:7px 9px;">
+                        <input type="text" id="approvedDoc_${e.entry_id}" placeholder="Doküman adı (opsiyonel)" value="${escapeHtml(e.doc_name || '')}" style="margin-bottom:0; padding:7px 9px;">
                         <div class="media-grid-3">
-                            <input type="number" id="approvedStart_${e.entry_id}" placeholder="Başlangıç sn" value="${e.clip_start_sec || 0}" style="margin-bottom:0; padding:7px 9px;">
-                            <input type="number" id="approvedDurVal_${e.entry_id}" placeholder="Kesit süresi" value="${e.clip_duration_sec || 20}" style="margin-bottom:0; padding:7px 9px;">
+                            <input type="number" class="num-tab" id="approvedStart_${e.entry_id}" placeholder="Başlangıç sn" value="${e.clip_start_sec || 0}" style="margin-bottom:0; padding:7px 9px;">
+                            <input type="number" class="num-tab" id="approvedDurVal_${e.entry_id}" placeholder="Kesit süresi" value="${e.clip_duration_sec || 20}" style="margin-bottom:0; padding:7px 9px;">
                             <select id="approvedDurUnit_${e.entry_id}" style="margin-bottom:0; padding:7px 6px;">
                                 <option value="sec">Saniye</option>
                                 <option value="min">Dakika</option>
                             </select>
                         </div>
-                        <button class="gold-btn" style="padding:7px 10px; font-size:7.5px;" onclick="saveApprovedMedia(${e.entry_id}, this)">MP3 &amp; Kesit Süresini Kaydet 🎵</button>
+                        <button class="gold-btn tactile-surface" style="min-height:36px; padding:7px 10px; font-size:9px;" onclick="saveApprovedMedia(${e.entry_id}, this)">MP3 &amp; Kesit Süresini Kaydet</button>
                     </div>
                 </div>
-            `).join('') || `<div class="log-item" style="cursor:default;">Henüz onaylanmış şarkı yok.</div>`;
+            `).join('') || `<div class="log-item">Henüz onaylanmış şarkı yok.</div>`;
 
+            attachHostSlipDragHandlers(approvedContainer);
             loadWeekFormFromCache();
+        }
+
+        function attachHostSlipDragHandlers(containerEl) {
+            if (!containerEl) return;
+            const grips = containerEl.querySelectorAll('.song-drag-grip');
+            grips.forEach((grip) => {
+                grip.addEventListener('pointerdown', (startEvt) => {
+                    startEvt.stopPropagation();
+                    const cardEl = grip.closest('.approved-song-card');
+                    if (!cardEl) return;
+                    triggerHaptic('medium');
+                    const startY = startEvt.clientY;
+                    const cardHeight = cardEl.getBoundingClientRect().height + 9;
+                    cardEl.classList.add('is-dragging');
+                    grip.setPointerCapture(startEvt.pointerId);
+
+                    const onMove = (moveEvt) => {
+                        const dy = moveEvt.clientY - startY;
+                        cardEl.style.transform = `translateY(${dy}px) scale(1.015)`;
+                        const siblings = Array.from(containerEl.querySelectorAll('.approved-song-card'));
+                        const curIdx = siblings.indexOf(cardEl);
+                        if (dy > cardHeight * 0.45 && curIdx < siblings.length - 1) {
+                            containerEl.insertBefore(siblings[curIdx + 1], cardEl);
+                            updateOrderBadges(containerEl);
+                            triggerHaptic('selection');
+                        } else if (dy < -cardHeight * 0.45 && curIdx > 0) {
+                            containerEl.insertBefore(cardEl, siblings[curIdx - 1]);
+                            updateOrderBadges(containerEl);
+                            triggerHaptic('selection');
+                        }
+                    };
+
+                    const onEnd = () => {
+                        grip.removeEventListener('pointermove', onMove);
+                        grip.removeEventListener('pointerup', onEnd);
+                        grip.removeEventListener('pointercancel', onEnd);
+                        cardEl.classList.remove('is-dragging');
+                        cardEl.style.transform = '';
+                        updateOrderBadges(containerEl);
+                        triggerHaptic('success');
+                        showToast("Yeni sıralama hazır — Sırayı Kaydet'e bas");
+                    };
+
+                    grip.addEventListener('pointermove', onMove);
+                    grip.addEventListener('pointerup', onEnd);
+                    grip.addEventListener('pointercancel', onEnd);
+                });
+            });
+        }
+
+        function updateOrderBadges(containerEl) {
+            Array.from(containerEl.querySelectorAll('.approved-song-card')).forEach((el, idx) => {
+                const badge = el.querySelector('.order-pill-badge');
+                if (badge) badge.innerText = `Sıra #${idx + 1}`;
+            });
+        }
+
+        async function saveApprovedOrder(btn) {
+            const containerEl = document.getElementById('stApprovedListContainer');
+            const orderIds = Array.from(containerEl.querySelectorAll('.approved-song-card')).map(el => Number(el.dataset.entryId));
+            if (!orderIds.length) return showToast("Sıralanacak şarkı bulunmuyor.");
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch('/api/goldenvision/studio/reorder', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: user.id,
+                        season: studioDataCache?.season || 3,
+                        week: studioDataCache?.current_week || 1,
+                        entry_ids: orderIds
+                    })
+                });
+                const d = await res.json();
+                if (d.success) {
+                    triggerHaptic('success');
+                    playStaffSfx('ok');
+                    showToast("Sahne şarkı sırası kaydedildi");
+                    await refreshGvStudio();
+                } else {
+                    alert(d.error || "Sıralama kaydedilemedi.");
+                }
+            } finally {
+                if (btn) btn.disabled = false;
+            }
         }
 
         async function deleteApprovedSong(entryId, btn) {
@@ -889,17 +1197,18 @@
                 const d = await res.json();
                 const repBox = document.getElementById('stSongActionReport');
                 if (d.success) {
+                    triggerHaptic('success');
                     playStaffSfx('ok');
                     const r = d.report || {};
                     if (repBox) {
                         repBox.style.display = 'block';
                         repBox.innerHTML =
-                            `<b>📋 İŞLEM RAPORU (${r.timestamp || ''})</b><br>` +
-                            `Durum: <b>Başarıyla Silindi ✅</b> • Sezon ${r.season} / Hafta ${r.week}<br>` +
-                            `Şarkı: <b>${r.flag || ''} ${r.country || ''} — ${r.song || ''}</b> (${r.artist || ''})<br>` +
+                            `<b>İŞLEM RAPORU (${escapeHtml(r.timestamp || '')})</b><br>` +
+                            `Durum: <b>Başarıyla Silindi</b> • Sezon ${r.season} / Hafta ${r.week}<br>` +
+                            `Şarkı: <b>${escapeHtml(r.flag || '')} ${escapeHtml(r.country || '')} — ${escapeHtml(r.song || '')}</b> (${escapeHtml(r.artist || '')})<br>` +
                             `MP3 Dosyası: ${r.audio_deleted ? 'Diskten silindi' : 'Dosya yoktu / silinmedi'}`;
                     }
-                    showToast("✔ Onaylı şarkı silindi ve raporlandı!");
+                    showToast("Onaylı şarkı silindi ve raporlandı");
                     await refreshGvStudio();
                 } else alert(d.error || "Şarkı silinemedi!");
             } finally {
@@ -908,6 +1217,7 @@
         }
 
         function triggerMp3Picker(inputId) {
+            triggerHaptic('light');
             playStaffSfx('tap');
             const el = document.getElementById(inputId);
             if (!el) return;
@@ -927,24 +1237,33 @@
                 if (lbl) lbl.innerText = "Dosya seçilmedi";
                 return;
             }
-            if (lbl) lbl.innerText = `🎵 ${f.name}`;
-            showToast(`🎵 Dosya hazır: ${f.name}`);
+            if (lbl) lbl.innerText = f.name;
+            showToast(`Dosya hazır: ${f.name}`);
         }
 
-        async function updateEntryFlag(entryId, btn) {
+        async function updateEntryFlagAndMedia(entryId, btn) {
             if (btn) btn.disabled = true;
             try {
                 const new_flag = (document.getElementById('approvedFlag_' + entryId)?.value.trim() || '🏳️');
+                const cover_image = (document.getElementById('approvedCover_' + entryId)?.value.trim() || '');
                 const res = await fetch('/api/goldenvision/studio/flag', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: user.id, season: studioDataCache?.season || 3, week: studioDataCache?.current_week || 1, entry_id: entryId, flag: new_flag })
+                    body: JSON.stringify({
+                        user_id: user.id,
+                        season: studioDataCache?.season || 3,
+                        week: studioDataCache?.current_week || 1,
+                        entry_id: entryId,
+                        flag: new_flag,
+                        cover_image
+                    })
                 });
                 const d = await res.json();
                 if (d.success) {
+                    triggerHaptic('success');
                     playStaffSfx('ok');
-                    showToast(`✔ Bayrak Güncellendi: ${new_flag}`);
+                    showToast(`Bayrak ve Görsel Güncellendi: ${new_flag}`);
                     await refreshGvStudio();
-                } else alert(d.error || "Bayrak güncellenemedi!");
+                } else alert(d.error || "Güncellenemedi!");
             } finally { if (btn) btn.disabled = false; }
         }
 
@@ -976,8 +1295,9 @@
                 const durUnit = document.getElementById('approvedDurUnit_' + entryId)?.value || 'sec';
                 const d = await uploadMediaForm({ entryId, fileInput, docName, startSec, durVal, durUnit });
                 if (d.success) {
+                    triggerHaptic('success');
                     playStaffSfx('ok');
-                    showToast("✔ DB Kaydedildi: MP3 & Kesit Ayarı Güncellendi!");
+                    showToast("MP3 ve Kesit Süresi Kaydedildi");
                     await refreshGvStudio();
                 } else alert(d.error || "Medya kaydedilemedi!");
             } finally { if (btn) { btn.disabled = false; btn.innerText = origText; } }
@@ -989,6 +1309,7 @@
             try {
                 const reject_reason = document.getElementById('stRejectReasonInput').value.trim();
                 const custom_flag = document.getElementById('pendingFlag_' + pendingId)?.value.trim() || '';
+                const cover_image = document.getElementById('pendingCover_' + pendingId)?.value.trim() || '';
                 const fileInput = document.getElementById('pendingMp3_' + pendingId);
                 const hasMp3File = Boolean(fileInput && fileInput.files && fileInput.files[0]);
                 const docNameVal = document.getElementById('pendingDoc_' + pendingId)?.value.trim() || '';
@@ -1009,19 +1330,30 @@
 
                 const res = await fetch('/api/goldenvision/studio/review', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: user.id, season: studioDataCache?.season || 3, week: studioDataCache?.current_week || 1, pending_id: pendingId, approve, reject_reason, custom_flag, ...mediaInfo })
+                    body: JSON.stringify({
+                        user_id: user.id,
+                        season: studioDataCache?.season || 3,
+                        week: studioDataCache?.current_week || 1,
+                        pending_id: pendingId,
+                        approve,
+                        reject_reason,
+                        custom_flag,
+                        cover_image,
+                        ...mediaInfo
+                    })
                 });
                 const d = await res.json();
                 if (d.success) {
+                    triggerHaptic('success');
                     playStaffSfx('ok');
-                    showToast(approve ? "✔ DB Kaydedildi: Başvuru Onaylandı!" : "✔ DB Kaydedildi: Başvuru Reddedildi!");
+                    showToast(approve ? "Başvuru Onaylandı" : "Başvuru Reddedildi");
                     await refreshGvStudio();
                 } else alert(d.error || "İşlem başarısız!");
             } finally { if (btn) { btn.disabled = false; btn.innerText = origText; } }
         }
 
         async function triggerFinaleBtn(btn) {
-            if (!confirm("Haftayı BİTİRİP oyları toplamak ve şenlik finalini başlatmak istiyor musunuz?")) return;
+            if (!confirm("Haftayı bitirip oyları toplamak ve şenlik finalini başlatmak istiyor musunuz?")) return;
             if (btn) btn.disabled = true;
             try {
                 const res = await fetch('/api/goldenvision/studio/finale', {
@@ -1029,7 +1361,7 @@
                     body: JSON.stringify({ user_id: user.id, season: studioDataCache?.season || 3, week: studioDataCache?.current_week || 1 })
                 });
                 const d = await res.json();
-                if (d.success) { playStaffSfx('ok'); showToast("✔ Şenlik Finali Başlatıldı!"); await refreshGvStudio(); }
+                if (d.success) { triggerHaptic('success'); playStaffSfx('ok'); showToast("Şenlik Finali Başlatıldı"); await refreshGvStudio(); }
             } finally { if (btn) btn.disabled = false; }
         }
 
@@ -1044,7 +1376,7 @@
                     body: JSON.stringify({ user_id: user.id, season: s, week: w })
                 });
                 const d = await res.json();
-                if (d.success) { playStaffSfx('ok'); showToast("✔ Şarkı Listesi ve MP3 Silindi!"); await refreshGvStudio(); }
+                if (d.success) { triggerHaptic('success'); playStaffSfx('ok'); showToast("Şarkı Listesi ve MP3 Silindi"); await refreshGvStudio(); }
             } finally { if (btn) btn.disabled = false; }
         }
 
@@ -1057,7 +1389,7 @@
             document.getElementById('stEditRuleNote').value = wk.rule_note || '';
             document.getElementById('stEditNoViewLimit').value = String(Boolean(wk.no_view_limit));
             document.getElementById('stWeeksOverviewList').innerHTML = (studioDataCache.weeks || []).map(x =>
-                `<div class="log-item" style="cursor:default;"><b style="color:var(--gold-light);">H${x.week}</b><span>[${x.week_type}] — ${x.concept || ''} ${x.no_view_limit ? '• Sınırsız İzlenme' : ''}</span></div>`
+                `<div class="log-item"><b style="color:var(--gold-light);">Hafta ${x.week}</b><span>[${escapeHtml(x.week_type)}] — ${escapeHtml(x.concept || '')} ${x.no_view_limit ? '• Sınırsız İzlenme' : ''}</span></div>`
             ).join('');
         }
 
@@ -1080,7 +1412,7 @@
                     body: JSON.stringify({ user_id: user.id, season, action: 'update', updates })
                 });
                 const d = await res.json();
-                if (d.success) { playStaffSfx('ok'); showToast("✔ Ayarlar Mühürlendi!"); await refreshGvStudio(); }
+                if (d.success) { triggerHaptic('success'); playStaffSfx('ok'); showToast("Ayarlar Mühürlendi"); await refreshGvStudio(); }
             } finally { if (btn) btn.disabled = false; }
         }
 
@@ -1095,7 +1427,7 @@
                     body: JSON.stringify({ user_id: user.id, season, week, action, target_season })
                 });
                 const d = await res.json();
-                if (d.success) { playStaffSfx('ok'); showToast("✔ Geçiş Tamamlandı!"); await refreshGvStudio(); }
+                if (d.success) { triggerHaptic('success'); playStaffSfx('ok'); showToast("Geçiş Tamamlandı"); await refreshGvStudio(); }
             } finally { if (btn) btn.disabled = false; }
         }
 
@@ -1115,7 +1447,7 @@
                     body: JSON.stringify({ user_id: user.id, season, week, updates })
                 });
                 const d = await res.json();
-                if (d.success) { playStaffSfx('ok'); showToast(`✔ Hafta ${week} Güncellendi!`); await refreshGvStudio(); }
+                if (d.success) { triggerHaptic('success'); playStaffSfx('ok'); showToast(`Hafta ${week} Güncellendi`); await refreshGvStudio(); }
             } finally { if (btn) btn.disabled = false; }
         }
 
@@ -1131,7 +1463,7 @@
         function renderHostCardsHTML(hostsList) {
             const list = Array.isArray(hostsList) ? hostsList : [];
             if (!list.length) {
-                return `<div class="log-item" style="cursor:default;">Henüz eklenmiş ek YT Admin/Host yok. (Kurucu: @breskavica • ID: 8245373459 her zaman yetkilidir.)</div>`;
+                return `<div class="log-item">Henüz eklenmiş ek Admin/Host yok. (Kurucu: @breskavica • ID: 8245373459 her zaman yetkilidir.)</div>`;
             }
             return list.map(h => {
                 const info = formatHostDisplay(h);
@@ -1140,18 +1472,18 @@
                     <div class="staff-card-box">
                         <div class="staff-card-top">
                             <div style="min-width:0; flex:1;">
-                                <div class="staff-card-name">${info.title}</div>
-                                <div class="staff-card-sub">Telegram ID: ${info.uid}${info.fullName ? ` • ${info.fullName}` : ''}</div>
+                                <div class="staff-card-name">${escapeHtml(info.title)}</div>
+                                <div class="staff-card-sub">Telegram ID: ${info.uid}${info.fullName ? ` • ${escapeHtml(info.fullName)}` : ''}</div>
                             </div>
-                            <span class="status-chip ${ytOn ? 'on' : 'off'}">${ytOn ? 'YT AÇIK ✅' : 'YT KAPALI ❌'}</span>
+                            <span class="status-chip ${ytOn ? 'on' : 'off'}">${ytOn ? 'YETKİ AÇIK' : 'YETKİ KAPALI'}</span>
                         </div>
                         ${isFounder ? `
                             <div class="host-card-actions">
-                                <button class="gold-btn" style="padding:7px 8px; font-size:7.5px;" onclick="setGvHostDirect(${info.uid}, '${info.uname}', ${!ytOn}, this)">
-                                    ${ytOn ? 'Yetkiyi Kapat ⏸️' : 'Yetkiyi Aç ✅'}
+                                <button class="gold-btn tactile-surface" style="min-height:36px; padding:7px 8px; font-size:9px;" onclick="setGvHostDirect(${info.uid}, '${escapeHtml(info.uname)}', ${!ytOn}, this)">
+                                    ${ytOn ? 'Yetkiyi Kapat' : 'Yetkiyi Aç'}
                                 </button>
-                                <button class="gold-btn" style="padding:7px 8px; font-size:7.5px; background:var(--danger); color:#fff;" onclick="removeGvHostDirect(${info.uid}, '${info.uname}', this)">
-                                    Listeden Çıkar 🗑️
+                                <button class="gold-btn tactile-surface" style="min-height:36px; padding:7px 8px; font-size:9px; background:var(--danger); color:#fff;" onclick="removeGvHostDirect(${info.uid}, '${escapeHtml(info.uname)}', this)">
+                                    Listeden Çıkar
                                 </button>
                             </div>
                         ` : ''}
@@ -1163,8 +1495,8 @@
         async function loadStudioHostsAndBans() {
             const stHostsEl = document.getElementById('stHostsList');
             const staffListEl = document.getElementById('staffListContainer');
-            if (stHostsEl) stHostsEl.innerHTML = `<div class="log-item" style="cursor:default;">⏳ Yetkili listesi yükleniyor...</div>`;
-            if (staffListEl) staffListEl.innerHTML = `<div class="log-item" style="cursor:default;">⏳ Yetkili listesi yükleniyor...</div>`;
+            if (stHostsEl) stHostsEl.innerHTML = `<div class="log-item">Yetkili listesi yükleniyor...</div>`;
+            if (staffListEl) staffListEl.innerHTML = `<div class="log-item">Yetkili listesi yükleniyor...</div>`;
 
             await hydrateUsersDirectory(false);
             try {
@@ -1174,7 +1506,7 @@
                 });
                 const d = await res.json();
                 if (!d.success) {
-                    const errHtml = `<div class="log-item" style="cursor:default; color:#ff4757;">⚠️ ${d.error || 'Yetkili listesi alınamadı (FOUNDER_ID kontrol edin).'}</div>`;
+                    const errHtml = `<div class="log-item" style="color:#ff4757;">${escapeHtml(d.error || 'Yetkili listesi alınamadı.')}</div>`;
                     if (stHostsEl) stHostsEl.innerHTML = errHtml;
                     if (staffListEl) staffListEl.innerHTML = errHtml;
                     return;
@@ -1189,11 +1521,11 @@
                 if (stBansEl) {
                     stBansEl.innerHTML = (d.bans || []).map(b => {
                         const info = formatHostDisplay(b);
-                        return `<div>⛔ ${info.title} (ID: ${info.uid}): ${b.reason}</div>`;
+                        return `<div>${escapeHtml(info.title)} (ID: ${info.uid}): ${escapeHtml(b.reason)}</div>`;
                     }).join('') || '<div>Aktif ceza yok.</div>';
                 }
             } catch (err) {
-                const netErr = `<div class="log-item" style="cursor:default; color:#ff4757;">⚠️ Bağlantı hatası: Liste yüklenemedi.</div>`;
+                const netErr = `<div class="log-item" style="color:#ff4757;">Bağlantı hatası: Liste yüklenemedi.</div>`;
                 if (stHostsEl) stHostsEl.innerHTML = netErr;
                 if (staffListEl) staffListEl.innerHTML = netErr;
             }
@@ -1236,9 +1568,10 @@
                 });
                 const d = await res.json();
                 if (d.success) {
+                    triggerHaptic('success');
                     playStaffSfx('ok');
                     const label = target_username ? `@${target_username}` : `ID ${target_user_id}`;
-                    const msg = `✔ DB İşlendi: ${label} için YT yetkisi ${can_manage ? 'AÇIK ✅' : 'KAPALI ❌'}.`;
+                    const msg = `${label} için yetki ${can_manage ? 'AÇIK' : 'KAPALI'} olarak güncellendi.`;
                     const banner = document.getElementById('permLastActionBanner');
                     if (banner) banner.innerText = msg;
                     showToast(msg);
@@ -1265,8 +1598,9 @@
                 });
                 const d = await res.json();
                 if (d.success) {
+                    triggerHaptic('success');
                     playStaffSfx('ok');
-                    const msg = `✔ DB İşlendi: ${label} yetkili listesinden çıkarıldı 🗑️`;
+                    const msg = `${label} yetkili listesinden çıkarıldı.`;
                     const banner = document.getElementById('permLastActionBanner');
                     if (banner) banner.innerText = msg;
                     showToast(msg);
@@ -1294,8 +1628,9 @@
                 });
                 const d = await res.json();
                 if (d.success) {
+                    triggerHaptic('success');
                     playStaffSfx('ok');
-                    showToast("✔ DB Kaydedildi: Ceza Güncellendi");
+                    showToast("Ceza durumu güncellendi");
                     document.getElementById('stPenaltyUserInput').value = "";
                     await loadStudioHostsAndBans();
                 } else alert(d.error || "Ceza uygulanamadı.");
@@ -1308,8 +1643,8 @@
             (logs || []).forEach(l => rememberUserInfo(l.user_id, l.username));
             directoryLoaded = true;
             document.getElementById('globalLogsContainer').innerHTML = (logs || []).map(l =>
-                `<div class="log-item" style="cursor:default;"><b>[${l.action_type}]</b><span>@${l.username} • ${l.details || ''}</span></div>`
-            ).join('') || '<div class="log-item" style="cursor:default;">Log yok.</div>';
+                `<div class="log-item"><b>[${escapeHtml(l.action_type)}]</b><span>@${escapeHtml(l.username)} • ${escapeHtml(l.details || '')}</span></div>`
+            ).join('') || '<div class="log-item">Log yok.</div>';
         }
 
         buildStaffPages();
