@@ -8,7 +8,7 @@
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --obsidian: #050302;
@@ -22,8 +22,7 @@
             --text-main: #f5f6fa;
             --text-muted: #c9bfa7;
             --border-gold: rgba(212, 175, 55, 0.52);
-            --font-display: "Cinzel", Georgia, serif;
-            --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             --safe-top: env(safe-area-inset-top, 0px);
             --safe-bottom: env(safe-area-inset-bottom, 0px);
             --spring-tactile: cubic-bezier(0.22, 1.35, 0.36, 1);
@@ -34,7 +33,7 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: var(--font-body);
+            font-family: var(--font-sans);
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }
@@ -43,6 +42,7 @@
             height: 100vh;
             width: 100vw;
             overflow: hidden;
+            overscroll-behavior: none;
             background-color: var(--obsidian);
             color: var(--text-main);
             user-select: none;
@@ -58,7 +58,6 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* TACTILE RIPPLE */
         .tactile-surface {
             position: relative;
             overflow: hidden;
@@ -101,11 +100,10 @@
             gap: 8px;
         }
         .brand-title {
-            font-family: var(--font-display);
-            font-size: 12.5px;
+            font-size: 13px;
             font-weight: 800;
             color: var(--gold-light);
-            letter-spacing: 1.4px;
+            letter-spacing: 1px;
         }
         .header-right { display: flex; align-items: center; gap: 6px; }
         .sound-btn {
@@ -114,8 +112,8 @@
             border: 1px solid var(--border-gold);
             border-radius: 10px;
             padding: 6px 10px;
-            font-size: 9px;
-            font-weight: 800;
+            font-size: 9.5px;
+            font-weight: 700;
             cursor: pointer;
             transition: transform 0.12s var(--spring-tactile);
         }
@@ -125,9 +123,9 @@
             color: var(--gold-light);
             padding: 6px 11px;
             border-radius: 10px;
-            font-size: 9px;
+            font-size: 9.5px;
             border: 1px solid var(--border-gold);
-            font-weight: 800;
+            font-weight: 700;
         }
 
         .homescreen-container {
@@ -154,13 +152,11 @@
             flex-shrink: 0;
         }
         .widget-info h3 {
-            font-family: var(--font-display);
-            font-size: 11px;
+            font-size: 12px;
             color: var(--gold-light);
             font-weight: 800;
-            letter-spacing: 0.4px;
         }
-        .widget-info p { font-size: 9.5px; color: var(--text-muted); margin-top: 2px; }
+        .widget-info p { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
         .widget-status-dot { width: 8px; height: 8px; background: var(--success); border-radius: 50%; box-shadow: 0 0 10px var(--success); }
 
         .pager-viewport {
@@ -229,7 +225,7 @@
             font-weight: 300;
             color: rgba(248, 236, 190, 0.45);
         }
-        .app-label { font-size: 9px; font-weight: 700; color: var(--text-main); text-align: center; max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .app-label { font-size: 9.5px; font-weight: 700; color: var(--text-main); text-align: center; max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         .home-dock {
             width: 100%;
@@ -283,8 +279,7 @@
             gap: 8px;
         }
         .fullpage-title {
-            font-family: var(--font-display);
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 800;
             color: var(--gold-light);
             white-space: nowrap;
@@ -297,15 +292,14 @@
             border: none;
             padding: 7px 13px;
             border-radius: 10px;
-            font-size: 9px;
+            font-size: 9.5px;
             font-weight: 800;
-            text-transform: uppercase;
             cursor: pointer;
             flex-shrink: 0;
             transition: transform 0.12s var(--spring-tactile);
         }
         .fullpage-exit-btn:active { transform: scale(0.92); }
-        .fullpage-body { flex: 1; overflow-y: auto; padding: 14px 14px calc(24px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
+        .fullpage-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px calc(24px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 10px; -webkit-overflow-scrolling: touch; }
 
         input, select, textarea {
             width: 100%;
@@ -315,7 +309,7 @@
             border-radius: 12px;
             padding: 10px 12px;
             color: var(--gold-light);
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 600;
             outline: none;
             margin-bottom: 7px;
@@ -334,9 +328,8 @@
             padding: 10px 14px;
             border-radius: 12px;
             font-weight: 800;
-            font-size: 10px;
+            font-size: 10.5px;
             cursor: pointer;
-            letter-spacing: 0.3px;
             white-space: nowrap;
             transition: transform 0.12s var(--spring-tactile), opacity 0.12s ease;
         }
@@ -349,7 +342,7 @@
             border: 1px solid rgba(212, 175, 55, 0.4);
             color: var(--text-muted);
             padding: 9px 4px;
-            font-size: 9px;
+            font-size: 9.5px;
             font-weight: 700;
             border-radius: 11px;
             text-align: center;
@@ -379,8 +372,8 @@
             gap: 8px;
         }
         .staff-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .staff-card-name { font-size: 11px; font-weight: 800; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .staff-card-sub { font-size: 9.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .staff-card-name { font-size: 11.5px; font-weight: 800; color: var(--gold-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .staff-card-sub { font-size: 10px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .status-chip { padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(212,175,55,0.4); background: rgba(24,17,5,0.9); font-size: 9px; font-weight: 800; }
         .status-chip.on { color: var(--success); border-color: rgba(46,213,115,0.55); }
         .status-chip.off { color: var(--danger); border-color: rgba(255,71,87,0.55); }
@@ -394,29 +387,47 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            font-size: 10.5px;
+            font-size: 11px;
         }
         .pending-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
         .flag-edit-row { display: flex; align-items: center; gap: 8px; }
         .flag-mini-input { width: 58px !important; text-align: center; font-size: 18px !important; padding: 6px !important; margin-bottom: 0 !important; }
         .media-preview-thumb {
-            width: 44px;
-            height: 44px;
-            border-radius: 11px;
-            border: 1px solid var(--border-gold);
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            border: 1.5px solid var(--border-gold);
             background: rgba(18, 12, 3, 0.9);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
+            font-size: 22px;
             overflow: hidden;
             flex-shrink: 0;
         }
         .media-preview-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
+        .file-picker-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(18, 12, 3, 0.78);
+            border: 1px solid rgba(212, 175, 55, 0.36);
+            border-radius: 11px;
+            padding: 6px 8px;
+        }
+        .file-picker-name {
+            font-size: 9.5px;
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
         .media-box { background: rgba(20, 14, 4, 0.85); border: 1px dashed rgba(212, 175, 55, 0.45); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
         .media-grid-3 { display: grid; grid-template-columns: 1fr 1fr 94px; gap: 6px; }
-        .log-item { background: rgba(26, 18, 6, 0.92); border-left: 3px solid var(--gold-base); padding: 10px 12px; border-radius: 11px; font-size: 10px; border: 1px solid rgba(212,175,55,0.35); display: flex; flex-direction: column; gap: 4px; }
+        .log-item { background: rgba(26, 18, 6, 0.92); border-left: 3px solid var(--gold-base); padding: 10px 12px; border-radius: 11px; font-size: 10.5px; border: 1px solid rgba(212,175,55,0.35); display: flex; flex-direction: column; gap: 4px; }
 
         .approved-song-card {
             position: relative;
@@ -425,7 +436,7 @@
             border-left: 3px solid var(--gold-base);
             border-radius: 14px;
             padding: 12px;
-            font-size: 10px;
+            font-size: 10.5px;
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -478,7 +489,7 @@
             border: none;
             border-radius: 8px;
             padding: 6px 10px;
-            font-size: 9px;
+            font-size: 9.5px;
             font-weight: 800;
             cursor: pointer;
         }
@@ -503,7 +514,7 @@
             color: #120b02;
             padding: 10px 18px;
             border-radius: 999px;
-            font-size: 10px;
+            font-size: 10.5px;
             font-weight: 800;
             z-index: 1000;
             opacity: 0;
@@ -548,7 +559,7 @@
     <div class="fullpage-port" id="gvStudioModal">
         <div class="fullpage-header">
             <div class="fullpage-title" id="gvStudioHeader">GoldenVision Yönetim Masası</div>
-            <button class="fullpage-exit-btn tactile-surface" onclick="closePort('gvStudioModal')">ÇIKIŞ</button>
+            <button class="fullpage-exit-btn tactile-surface" onclick="closePort('gvStudioModal')">Çıkış</button>
         </div>
         <div class="fullpage-body">
             <div class="modal-tabs">
@@ -564,10 +575,10 @@
                 <div id="stSongActionReport" class="studio-report-box"></div>
 
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:6px;">
-                    <div style="font-size:10.5px; color:var(--gold-light); font-weight:800;">Sahne Sırası &amp; Medya Yönetimi</div>
-                    <button type="button" class="gold-btn tactile-surface" style="width:auto; min-height:34px; padding:6px 12px; font-size:9px;" onclick="saveApprovedOrder(this)">Sırayı Kaydet</button>
+                    <div style="font-size:11px; color:var(--gold-light); font-weight:800;">Sahne Sırası, Görsel &amp; MP3 Yönetimi</div>
+                    <button type="button" class="gold-btn tactile-surface" style="width:auto; min-height:34px; padding:6px 12px; font-size:9.5px;" onclick="saveApprovedOrder(this)">Sırayı Kaydet</button>
                 </div>
-                <div style="font-size:9.5px; color:var(--text-muted);">Sağ üstteki tutamacı yukarı/aşağı sürükleyerek şarkıların sahne sırasını değiştirebilirsin.</div>
+                <div style="font-size:10px; color:var(--text-muted);">Sağ üstteki tutamacı yukarı/aşağı sürükleyerek sırayı değiştirebilir, dosyalardan resim veya MP3 yükleyebilirsin.</div>
                 <div id="stApprovedListContainer" style="display:flex; flex-direction:column; gap:9px;"></div>
             </div>
 
@@ -652,11 +663,11 @@
                     <div class="staff-card-name">Gizlilik / Sızdırma Cezası</div>
                     <input type="text" id="stPenaltyUserInput" placeholder="Telegram ID veya @kullaniciadi" style="margin-bottom:0;">
                     <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px;">
-                        <button class="gold-btn tactile-surface" style="background:#e67e22; color:#fff; font-size:9px;" onclick="applyGvPenalty('leak_first', this)">3 Hafta Ban</button>
-                        <button class="gold-btn tactile-surface" style="background:var(--danger); color:#fff; font-size:9px;" onclick="applyGvPenalty('leak_repeat', this)">Tam Ban</button>
-                        <button class="gold-btn tactile-surface" style="background:var(--success); color:#120b02; font-size:9px;" onclick="applyGvPenalty('clear', this)">Temizle</button>
+                        <button class="gold-btn tactile-surface" style="background:#e67e22; color:#fff; font-size:9.5px;" onclick="applyGvPenalty('leak_first', this)">3 Hafta Ban</button>
+                        <button class="gold-btn tactile-surface" style="background:var(--danger); color:#fff; font-size:9.5px;" onclick="applyGvPenalty('leak_repeat', this)">Tam Ban</button>
+                        <button class="gold-btn tactile-surface" style="background:var(--success); color:#120b02; font-size:9.5px;" onclick="applyGvPenalty('clear', this)">Temizle</button>
                     </div>
-                    <div id="stBansList" style="font-size:9.5px; color:#ffb3bf;"></div>
+                    <div id="stBansList" style="font-size:10px; color:#ffb3bf;"></div>
                 </div>
             </div>
         </div>
@@ -666,7 +677,7 @@
     <div class="fullpage-port" id="staffModal">
         <div class="fullpage-header">
             <div class="fullpage-title">Yetkili Admin &amp; Host Yönetimi</div>
-            <button class="fullpage-exit-btn tactile-surface" onclick="closePort('staffModal')">ÇIKIŞ</button>
+            <button class="fullpage-exit-btn tactile-surface" onclick="closePort('staffModal')">Çıkış</button>
         </div>
         <div class="fullpage-body">
             <div class="staff-card-box">
@@ -676,11 +687,11 @@
                     <button class="gold-btn tactile-surface" onclick="setGvHostFromInput('ytQuickUserInput', true, this)">Admin Ekle / Aç</button>
                     <button class="gold-btn tactile-surface" style="background:var(--danger); color:#fff;" onclick="removeGvHostFromInput('ytQuickUserInput', this)">Admin Çıkar</button>
                 </div>
-                <div id="permLastActionBanner" style="font-size:9.5px; color:var(--success); font-weight:700;">
+                <div id="permLastActionBanner" style="font-size:10px; color:var(--success); font-weight:700;">
                     Durum: Hazır — Yetki listesi ilgili ekran açıldığında okunur.
                 </div>
             </div>
-            <div style="font-size:10px; color:var(--gold-light); font-weight:800;">Güncel Yetkili Admin Listesi</div>
+            <div style="font-size:10.5px; color:var(--gold-light); font-weight:800;">Güncel Yetkili Admin Listesi</div>
             <div id="staffListContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
     </div>
@@ -689,7 +700,7 @@
     <div class="fullpage-port" id="logsModal">
         <div class="fullpage-header">
             <div class="fullpage-title">Canlı Portal Logları</div>
-            <button class="fullpage-exit-btn tactile-surface" onclick="closePort('logsModal')">ÇIKIŞ</button>
+            <button class="fullpage-exit-btn tactile-surface" onclick="closePort('logsModal')">Çıkış</button>
         </div>
         <div class="fullpage-body" id="globalLogsContainer"></div>
     </div>
@@ -1015,20 +1026,34 @@
             document.getElementById('stPendingCardsContainer').innerHTML = pendingList.map(p => `
                 <div class="pending-card">
                     <div class="flag-edit-row">
-                        <div class="media-preview-thumb">${renderThumbHtml(p)}</div>
+                        <div class="media-preview-thumb" id="pendingThumb_${p.pending_id}">${renderThumbHtml(p)}</div>
                         <input class="flag-mini-input" id="pendingFlag_${p.pending_id}" value="${escapeHtml(p.flag || '🏳️')}" title="Host Bayrak Seçimi">
                         <div style="flex:1; min-width:0;"><b style="color:var(--gold-light);">${escapeHtml(p.country)}</b> — <b>${escapeHtml(p.song)}</b> (${escapeHtml(p.artist)})</div>
                     </div>
                     <div>Üye: @${escapeHtml(p.username || p.user_id)} (ID: ${p.user_id}) • İzlenme: <b>${p.views_m} Milyon</b></div>
                     <div>Şarkı Linki: ${p.song_url ? `<a href="${escapeHtml(p.song_url)}" target="_blank" style="color:#ffd166;">${escapeHtml(p.song_url)}</a>` : 'Yok'}</div>
-                    <input type="text" id="pendingCover_${p.pending_id}" placeholder="Sanatçı / Şarkı Görseli veya GIF URL" value="${escapeHtml(getEntryMediaUrl(p))}" style="margin-bottom:0;">
+
                     <div class="media-box">
-                        <div style="font-size:9px; color:var(--gold-light); font-weight:700;">MP3 Dosyası &amp; Final Kesit Süresi (Max 15 MB)</div>
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <button type="button" class="gold-btn tactile-surface" style="width:auto; min-height:34px; padding:6px 12px; font-size:9px; touch-action:auto;" onclick="triggerMp3Picker('pendingMp3_${p.pending_id}')">
+                        <div style="font-size:9.5px; color:var(--gold-light); font-weight:700;">Sanatçı / Şarkı Görseli veya GIF (Dosyadan Seç veya URL)</div>
+                        <div class="file-picker-row">
+                            <button type="button" class="gold-btn tactile-surface" style="width:auto; min-height:34px; padding:6px 12px; font-size:9.5px; touch-action:auto;" onclick="triggerFilePicker('pendingImgFile_${p.pending_id}')">
+                                Resim Seç
+                            </button>
+                            <span id="pendingImgName_${p.pending_id}" class="file-picker-name">
+                                ${getEntryMediaUrl(p) ? 'Kayıtlı görsel mevcut' : 'Dosya seçilmedi'}
+                            </span>
+                        </div>
+                        <input type="file" id="pendingImgFile_${p.pending_id}" accept="image/*,.png,.jpg,.jpeg,.webp,.gif" style="display:none; touch-action:auto;" onchange="onImageFilePicked(this, 'pendingImgName_${p.pending_id}', 'pendingThumb_${p.pending_id}')">
+                        <input type="text" id="pendingCover_${p.pending_id}" placeholder="Veya Görsel / GIF Bağlantısı (URL)" value="${escapeHtml(getEntryMediaUrl(p))}" style="margin-bottom:0; padding:7px 9px;" oninput="onImageUrlTyped(this.value, 'pendingThumb_${p.pending_id}', 'pendingFlag_${p.pending_id}')">
+                    </div>
+
+                    <div class="media-box">
+                        <div style="font-size:9.5px; color:var(--gold-light); font-weight:700;">MP3 Dosyası &amp; Final Kesit Süresi (Max 15 MB)</div>
+                        <div class="file-picker-row">
+                            <button type="button" class="gold-btn tactile-surface" style="width:auto; min-height:34px; padding:6px 12px; font-size:9.5px; touch-action:auto;" onclick="triggerFilePicker('pendingMp3_${p.pending_id}')">
                                 MP3 Seç
                             </button>
-                            <span id="pendingMp3Name_${p.pending_id}" style="font-size:9px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">
+                            <span id="pendingMp3Name_${p.pending_id}" class="file-picker-name">
                                 ${escapeHtml(p.doc_name || 'Dosya seçilmedi')}
                             </span>
                         </div>
@@ -1066,19 +1091,34 @@
                         </div>
                     </div>
                     <div class="flag-edit-row">
-                        <div class="media-preview-thumb">${renderThumbHtml(e)}</div>
+                        <div class="media-preview-thumb" id="approvedThumb_${e.entry_id}">${renderThumbHtml(e)}</div>
                         <input class="flag-mini-input" id="approvedFlag_${e.entry_id}" value="${escapeHtml(e.flag || '🏳️')}">
-                        <div style="flex:1; min-width:0;"><b>${escapeHtml(e.country)} — ${escapeHtml(e.song)}</b><div style="font-size:9px; color:var(--text-muted);">${escapeHtml(e.artist)}</div></div>
-                        <button class="gold-btn tactile-surface" style="width:auto; min-height:36px; padding:6px 10px; font-size:9px;" onclick="updateEntryFlagAndMedia(${e.entry_id}, this)">Görsel Kaydet</button>
+                        <div style="flex:1; min-width:0;"><b>${escapeHtml(e.country)} — ${escapeHtml(e.song)}</b><div style="font-size:9.5px; color:var(--text-muted);">${escapeHtml(e.artist)}</div></div>
                     </div>
-                    <input type="text" id="approvedCover_${e.entry_id}" placeholder="Sanatçı / Şarkı Görseli veya GIF URL" value="${escapeHtml(getEntryMediaUrl(e))}" style="margin-bottom:0;">
+
+                    <div class="media-box">
+                        <div style="font-size:9.5px; color:var(--gold-light); font-weight:700;">Sanatçı / Şarkı Görseli veya GIF Ekle</div>
+                        <div class="file-picker-row">
+                            <button type="button" class="gold-btn tactile-surface" style="width:auto; min-height:34px; padding:6px 12px; font-size:9.5px; touch-action:auto;" onclick="triggerFilePicker('approvedImgFile_${e.entry_id}')">
+                                Resim Seç
+                            </button>
+                            <span id="approvedImgName_${e.entry_id}" class="file-picker-name">
+                                ${getEntryMediaUrl(e) ? 'Kayıtlı görsel mevcut' : 'Dosya seçilmedi'}
+                            </span>
+                        </div>
+                        <input type="file" id="approvedImgFile_${e.entry_id}" accept="image/*,.png,.jpg,.jpeg,.webp,.gif" style="display:none; touch-action:auto;" onchange="onImageFilePicked(this, 'approvedImgName_${e.entry_id}', 'approvedThumb_${e.entry_id}')">
+                        <input type="text" id="approvedCover_${e.entry_id}" placeholder="Veya Görsel / GIF Bağlantısı (URL)" value="${escapeHtml(getEntryMediaUrl(e))}" style="margin-bottom:0; padding:7px 9px;" oninput="onImageUrlTyped(this.value, 'approvedThumb_${e.entry_id}', 'approvedFlag_${e.entry_id}')">
+                        <button type="button" class="gold-btn tactile-surface" style="min-height:36px; padding:7px 10px; font-size:9.5px;" onclick="updateEntryFlagAndMedia(${e.entry_id}, this)">Görsel &amp; Bayrak Kaydet</button>
+                    </div>
+
                     <span>@${escapeHtml(e.username || e.user_id)} • ${e.views_m}M • MP3: ${e.audio_url ? 'Yüklü' : 'Yok'} • Kesit: ${e.clip_start_sec || 0}sn / ${e.clip_duration_sec || 20}sn</span>
                     <div class="media-box">
-                        <div style="display:flex; align-items:center; gap:6px;">
-                            <button type="button" class="gold-btn tactile-surface" style="width:auto; min-height:34px; padding:6px 12px; font-size:9px; touch-action:auto;" onclick="triggerMp3Picker('approvedMp3_${e.entry_id}')">
+                        <div style="font-size:9.5px; color:var(--gold-light); font-weight:700;">MP3 &amp; Kesit Süresi</div>
+                        <div class="file-picker-row">
+                            <button type="button" class="gold-btn tactile-surface" style="width:auto; min-height:34px; padding:6px 12px; font-size:9.5px; touch-action:auto;" onclick="triggerFilePicker('approvedMp3_${e.entry_id}')">
                                 MP3 Seç
                             </button>
-                            <span id="approvedMp3Name_${e.entry_id}" style="font-size:9px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;">
+                            <span id="approvedMp3Name_${e.entry_id}" class="file-picker-name">
                                 ${escapeHtml(e.doc_name || (e.audio_url ? 'Yüklü MP3 mevcut' : 'Dosya seçilmedi'))}
                             </span>
                         </div>
@@ -1092,7 +1132,7 @@
                                 <option value="min">Dakika</option>
                             </select>
                         </div>
-                        <button class="gold-btn tactile-surface" style="min-height:36px; padding:7px 10px; font-size:9px;" onclick="saveApprovedMedia(${e.entry_id}, this)">MP3 &amp; Kesit Süresini Kaydet</button>
+                        <button class="gold-btn tactile-surface" style="min-height:36px; padding:7px 10px; font-size:9.5px;" onclick="saveApprovedMedia(${e.entry_id}, this)">MP3 &amp; Kesit Süresini Kaydet</button>
                     </div>
                 </div>
             `).join('') || `<div class="log-item">Henüz onaylanmış şarkı yok.</div>`;
@@ -1216,12 +1256,52 @@
             }
         }
 
-        function triggerMp3Picker(inputId) {
+        function triggerFilePicker(inputId) {
             triggerHaptic('light');
             playStaffSfx('tap');
             const el = document.getElementById(inputId);
             if (!el) return;
             try { el.value = ""; el.click(); } catch (e) { alert("Dosya seçici açılamadı."); }
+        }
+
+        function onImageFilePicked(inputEl, labelId, thumbId) {
+            const lbl = document.getElementById(labelId);
+            const thumb = document.getElementById(thumbId);
+            if (!inputEl || !inputEl.files || !inputEl.files[0]) {
+                if (lbl) lbl.innerText = "Dosya seçilmedi";
+                return;
+            }
+            const f = inputEl.files[0];
+            if (f.size > 10 * 1024 * 1024) {
+                alert("Seçilen görsel 10 MB sınırını aşıyor!");
+                inputEl.value = "";
+                if (lbl) lbl.innerText = "Dosya seçilmedi";
+                return;
+            }
+            if (lbl) lbl.innerText = f.name;
+            if (thumb) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    if (ev.target && ev.target.result) {
+                        thumb.innerHTML = `<img src="${ev.target.result}" alt="Önizleme">`;
+                    }
+                };
+                reader.readAsDataURL(f);
+            }
+            triggerHaptic('selection');
+            showToast(`Görsel seçildi: ${f.name}`);
+        }
+
+        function onImageUrlTyped(urlVal, thumbId, flagInputId) {
+            const thumb = document.getElementById(thumbId);
+            if (!thumb) return;
+            const cleanUrl = String(urlVal || "").trim();
+            if (cleanUrl) {
+                thumb.innerHTML = `<img src="${escapeHtml(cleanUrl)}" alt="" onerror="this.remove();">`;
+            } else {
+                const flagVal = document.getElementById(flagInputId)?.value || "🏳️";
+                thumb.innerText = flagVal;
+            }
         }
 
         function onMp3FilePicked(inputEl, labelId) {
@@ -1238,36 +1318,54 @@
                 return;
             }
             if (lbl) lbl.innerText = f.name;
-            showToast(`Dosya hazır: ${f.name}`);
+            triggerHaptic('selection');
+            showToast(`MP3 hazır: ${f.name}`);
         }
 
         async function updateEntryFlagAndMedia(entryId, btn) {
-            if (btn) btn.disabled = true;
+            const origText = btn ? btn.innerText : '';
+            if (btn) { btn.disabled = true; btn.innerText = "Kaydediliyor..."; }
             try {
                 const new_flag = (document.getElementById('approvedFlag_' + entryId)?.value.trim() || '🏳️');
                 const cover_image = (document.getElementById('approvedCover_' + entryId)?.value.trim() || '');
-                const res = await fetch('/api/goldenvision/studio/flag', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        user_id: user.id,
-                        season: studioDataCache?.season || 3,
-                        week: studioDataCache?.current_week || 1,
-                        entry_id: entryId,
-                        flag: new_flag,
-                        cover_image
-                    })
-                });
+                const imgInput = document.getElementById('approvedImgFile_' + entryId);
+                const hasImgFile = Boolean(imgInput && imgInput.files && imgInput.files[0]);
+
+                let res;
+                if (hasImgFile) {
+                    const fd = new FormData();
+                    fd.append("user_id", String(user.id));
+                    fd.append("season", String(studioDataCache?.season || 3));
+                    fd.append("week", String(studioDataCache?.current_week || 1));
+                    fd.append("entry_id", String(entryId));
+                    fd.append("flag", new_flag);
+                    fd.append("cover_image", cover_image);
+                    fd.append("cover_file", imgInput.files[0]);
+                    res = await fetch('/api/goldenvision/studio/flag', { method: 'POST', body: fd });
+                } else {
+                    res = await fetch('/api/goldenvision/studio/flag', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            user_id: user.id,
+                            season: studioDataCache?.season || 3,
+                            week: studioDataCache?.current_week || 1,
+                            entry_id: entryId,
+                            flag: new_flag,
+                            cover_image
+                        })
+                    });
+                }
                 const d = await res.json();
                 if (d.success) {
                     triggerHaptic('success');
                     playStaffSfx('ok');
-                    showToast(`Bayrak ve Görsel Güncellendi: ${new_flag}`);
+                    showToast(`Görsel ve Bayrak Kaydedildi: ${new_flag}`);
                     await refreshGvStudio();
                 } else alert(d.error || "Güncellenemedi!");
-            } finally { if (btn) btn.disabled = false; }
+            } finally { if (btn) { btn.disabled = false; btn.innerText = origText; } }
         }
 
-        async function uploadMediaForm({ entryId = 0, pendingId = 0, fileInput, docName, startSec, durVal, durUnit }) {
+        async function uploadMediaForm({ entryId = 0, pendingId = 0, fileInput, imgFileInput, docName, startSec, durVal, durUnit }) {
             const fd = new FormData();
             fd.append("user_id", String(user.id));
             fd.append("season", String(studioDataCache?.season || 3));
@@ -1279,6 +1377,7 @@
             fd.append("clip_duration_value", String(Math.max(1, Number(durVal || 20))));
             fd.append("clip_duration_unit", durUnit || "sec");
             if (fileInput && fileInput.files && fileInput.files[0]) fd.append("mp3_file", fileInput.files[0]);
+            if (imgFileInput && imgFileInput.files && imgFileInput.files[0]) fd.append("cover_file", imgFileInput.files[0]);
             const res = await fetch('/api/goldenvision/studio/media', { method: 'POST', body: fd });
             if (!res.ok) return { success: false, error: `Sunucu hatası (${res.status})` };
             return await res.json();
@@ -1309,22 +1408,25 @@
             try {
                 const reject_reason = document.getElementById('stRejectReasonInput').value.trim();
                 const custom_flag = document.getElementById('pendingFlag_' + pendingId)?.value.trim() || '';
-                const cover_image = document.getElementById('pendingCover_' + pendingId)?.value.trim() || '';
+                let cover_image = document.getElementById('pendingCover_' + pendingId)?.value.trim() || '';
                 const fileInput = document.getElementById('pendingMp3_' + pendingId);
+                const imgFileInput = document.getElementById('pendingImgFile_' + pendingId);
                 const hasMp3File = Boolean(fileInput && fileInput.files && fileInput.files[0]);
+                const hasImgFile = Boolean(imgFileInput && imgFileInput.files && imgFileInput.files[0]);
                 const docNameVal = document.getElementById('pendingDoc_' + pendingId)?.value.trim() || '';
                 const startSecVal = Number(document.getElementById('pendingStart_' + pendingId)?.value || 0);
                 const durValNum = Number(document.getElementById('pendingDurVal_' + pendingId)?.value || 20);
                 const durUnitVal = document.getElementById('pendingDurUnit_' + pendingId)?.value || 'sec';
 
                 let mediaInfo = { audio_url: '', audio_filename: '', doc_name: docNameVal, clip_start_sec: startSecVal, clip_duration_value: durValNum, clip_duration_unit: durUnitVal };
-                if (approve && hasMp3File) {
-                    const mRes = await uploadMediaForm({ pendingId, fileInput, docName: docNameVal, startSec: startSecVal, durVal: durValNum, durUnit: durUnitVal });
-                    if (!mRes || !mRes.success) { alert(mRes?.error || "MP3 dosyası yüklenemedi!"); return; }
+                if (approve && (hasMp3File || hasImgFile)) {
+                    const mRes = await uploadMediaForm({ pendingId, fileInput, imgFileInput, docName: docNameVal, startSec: startSecVal, durVal: durValNum, durUnit: durUnitVal });
+                    if (!mRes || !mRes.success) { alert(mRes?.error || "Dosya yüklenemedi!"); return; }
                     if (mRes.media) {
                         mediaInfo.audio_url = mRes.media.audio_url || '';
                         mediaInfo.audio_filename = mRes.media.audio_filename || '';
                         mediaInfo.doc_name = mRes.media.doc_name || docNameVal;
+                        if (mRes.media.cover_image) cover_image = mRes.media.cover_image;
                     }
                 }
 
