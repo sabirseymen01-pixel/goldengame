@@ -723,6 +723,51 @@ def normalize_views_to_millions(amount: float, unit: str) -> float:
     return round(val, 3)
 
 
+def _sort_entries_by_saved_order(st: dict, week: int, entries: list) -> list:
+    order_map = st.get("stage_order") if isinstance(st.get("stage_order"), dict) else {}
+    saved_ids = order_map.get(str(week))
+    if not isinstance(saved_ids, list) or not saved_ids:
+        return entries
+    pos_map = {int(eid): idx for idx, eid in enumerate(saved_ids) if str(eid).isdigit()}
+    return sorted(entries, key=lambda e: pos_map.get(int(e.get("entry_id", 0) or 0), 99999))
+
+
+def reorder_gv_entries(season: int, week: int, entry_ids: list):
+    s = int(season)
+    w = int(week)
+    ensure_season_initialized(s)
+    clean_ids = [int(x) for x in (entry_ids or []) if str(x).isdigit()]
+    gv_state_col.update_one(
+        {"season": s},
+        {"$set": {f"stage_order.{w}": clean_ids, "updated_at": _now_str()}},
+        upsert=True
+    )
+
+
+def set_gv_pending_cover_image(season: int, week: int, pending_id: int, cover_image: str):
+    if not pending_id:
+        return
+    clean_img = (cover_image or "").strip()
+    gv_pending_col.update_one(
+        {"season": int(season), "week": int(week), "pending_id": int(pending_id)},
+        {"$set": {"cover_image": clean_img}}
+    )
+
+
+def set_gv_entry_cover_image(season: int, week: int, entry_id: int = 0, pending_id: int = 0, cover_image: str = ""):
+    clean_img = (cover_image or "").strip()
+    if entry_id:
+        gv_entries_col.update_one(
+            {"season": int(season), "week": int(week), "entry_id": int(entry_id)},
+            {"$set": {"cover_image": clean_img}}
+        )
+    if pending_id:
+        gv_pending_col.update_one(
+            {"season": int(season), "week": int(week), "pending_id": int(pending_id)},
+            {"$set": {"cover_image": clean_img}}
+        )
+
+
 def get_gv_overview(season: int = None, user_id: int = 0):
     s = int(season) if season else get_active_season_number()
     ensure_season_initialized(s)
@@ -731,7 +776,8 @@ def get_gv_overview(season: int = None, user_id: int = 0):
     weeks = list(gv_weeks_col.find({"season": s}, {"_id": 0}).sort("week", 1))
     active_week_obj = next((w for w in weeks if int(w.get("week", 1)) == cur_week), weeks[0] if weeks else {})
 
-    entries = list(gv_entries_col.find({"season": s, "week": cur_week}, {"_id": 0}))
+    raw_entries = list(gv_entries_col.find({"season": s, "week": cur_week}, {"_id": 0}))
+    entries = _sort_entries_by_saved_order(st, cur_week, raw_entries)
     pending_entries = list(gv_pending_col.find({"season": s, "week": cur_week}, {"_id": 0}))
     ballots = list(gv_ballots_col.find({"season": s, "week": cur_week}, {"_id": 0}))
     comments = list(gv_comments_col.find({"season": s, "week": cur_week}, {"_id": 0}).sort("_id", -1).limit(50))
@@ -743,6 +789,7 @@ def get_gv_overview(season: int = None, user_id: int = 0):
             "entry_id": eid,
             "country": e.get("country", ""),
             "flag": e.get("flag", "🏳️"),
+            "cover_image": e.get("cover_image", ""),
             "song": e.get("song", ""),
             "artist": e.get("artist", ""),
             "song_url": e.get("song_url", ""),
@@ -789,6 +836,7 @@ def get_gv_overview(season: int = None, user_id: int = 0):
             "entry_id": r["entry_id"],
             "country": r["country"],
             "flag": r["flag"],
+            "cover_image": r.get("cover_image", ""),
             "song": r["song"],
             "artist": r["artist"],
             "audio_url": r.get("audio_url", ""),
@@ -1195,6 +1243,7 @@ def submit_gv_entry(
         "countries": clean_countries[:3],
         "country": primary_country,
         "flag": (flag or "🏳️").strip(),
+        "cover_image": "",
         "artist": artist.strip(),
         "song": song.strip(),
         "song_url": (song_url or "").strip(),
@@ -1247,6 +1296,7 @@ def review_gv_pending_entry(
             "countries": p_doc.get("countries", []),
             "country": p_doc.get("country", ""),
             "flag": p_doc.get("flag", "🏳️"),
+            "cover_image": p_doc.get("cover_image", ""),
             "artist": p_doc.get("artist", ""),
             "song": p_doc.get("song", ""),
             "song_url": p_doc.get("song_url", ""),
