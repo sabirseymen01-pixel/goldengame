@@ -51,6 +51,7 @@ HEROES_DIR = os.path.join(PUBLIC_DIR, "heroes")
 SCENES_DIR = os.path.join(PUBLIC_DIR, "scenes")
 GV_AUDIO_DIR = (os.environ.get("GV_AUDIO_DIR") or "/tmp/gv_audio").strip()
 GW_AUDIO_DIR = (os.environ.get("GW_AUDIO_DIR") or "/tmp/gw_audio").strip()
+GV_COVER_DIR = (os.environ.get("GV_COVER_DIR") or "/tmp/gv_cover").strip()
 
 tg_application = None
 _ml_state_lock = asyncio.Lock()
@@ -84,6 +85,31 @@ def _safe_audio_filename(raw_name: str) -> str:
     if not cleaned.lower().endswith(".mp3"):
         cleaned = f"{cleaned or 'song'}.mp3"
     return cleaned
+
+
+def _safe_image_filename(raw_name: str) -> str:
+    base = os.path.basename(raw_name or "cover.jpg")
+    cleaned = re.sub(r"[^A-Za-z0-9._-]", "_", base)
+    _, ext = os.path.splitext(cleaned.lower())
+    if ext not in {".jpg", ".jpeg", ".png", ".webp", ".gif"}:
+        cleaned = f"{cleaned or 'cover'}.jpg"
+    return cleaned
+
+
+def _resolve_cover_file_path(filename: str) -> Optional[str]:
+    safe_name = _safe_image_filename(filename)
+    candidate_dirs = [
+        GV_COVER_DIR,
+        os.path.join(BASE_DIR, "public", "gv_cover"),
+        os.path.join("public", "gv_cover"),
+        "/tmp/gv_cover",
+    ]
+    for d in candidate_dirs:
+        base_abs = os.path.abspath(d)
+        full_path = os.path.abspath(os.path.join(base_abs, safe_name))
+        if full_path.startswith(base_abs) and os.path.isfile(full_path):
+            return full_path
+    return None
 
 
 def _resolve_audio_file_path(filename: str) -> Optional[str]:
@@ -194,6 +220,7 @@ async def lifespan(app: FastAPI):
         logger.warning("edge_tts yüklü değil; /api/ml/tts aktif olmayacak.")
     os.makedirs(GV_AUDIO_DIR, exist_ok=True)
     os.makedirs(GW_AUDIO_DIR, exist_ok=True)
+    os.makedirs(GV_COVER_DIR, exist_ok=True)
     try:
         await asyncio.to_thread(database.init_db)
         async with _ml_state_lock:
@@ -787,6 +814,31 @@ async def api_gv_overview(season: Optional[int] = None, user_id: int = 0):
         }
 
 
+@app.get("/api/goldenvision/cover/{filename}")
+async def api_gv_cover_stream(filename: str):
+    try:
+        safe_name = _safe_image_filename(filename)
+        full_path = await asyncio.to_thread(_resolve_cover_file_path, safe_name)
+        if not full_path:
+            return Response(status_code=404)
+        _, ext = os.path.splitext(full_path.lower())
+        media_map = {
+            ".png": "image/png",
+            ".webp": "image/webp",
+            ".gif": "image/gif",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+        }
+        return FileResponse(
+            full_path,
+            media_type=media_map.get(ext, "image/jpeg"),
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
+    except Exception as e:
+        logger.error(f"api_gv_cover_stream hatası: {e}")
+        return Response(status_code=500)
+
+
 @app.get("/api/goldenvision/audio/{filename}")
 async def api_gv_audio_stream(filename: str, request: Request):
     try:
@@ -823,6 +875,19 @@ async def api_gv_audio_stream(filename: str, request: Request):
         return Response(status_code=500)
 
 
+async def _save_uploaded_cover_bytes(s: int, w: int, raw_img: bytes, img_filename: str) -> str:
+    if not raw_img or not img_filename:
+        return ""
+    os.makedirs(GV_COVER_DIR, exist_ok=True)
+    ts_prefix = int(datetime.now().timestamp() * 1000)
+    clean_orig = _safe_image_filename(img_filename)
+    stored_img = f"cov_s{s}_w{w}_{ts_prefix}_{clean_orig}"
+    save_path = os.path.join(GV_COVER_DIR, stored_img)
+    with open(save_path, "wb") as out_f:
+        out_f.write(raw_img)
+    return f"/api/goldenvision/cover/{stored_img}"
+
+
 @app.post("/api/goldenvision/studio/media")
 async def api_gv_studio_media(request: Request):
     content_type = (request.headers.get("content-type") or "").lower()
@@ -837,6 +902,8 @@ async def api_gv_studio_media(request: Request):
     unit_norm = "sec"
     raw_bytes = b""
     upload_filename = ""
+    raw_img_bytes = b""
+    upload_img_filename = ""
 
     try:
         s = await asyncio.to_thread(database.get_active_season_number)
@@ -883,6 +950,11 @@ async def api_gv_studio_media(request: Request):
             if mp3_item is not None and getattr(mp3_item, "filename", ""):
                 upload_filename = mp3_item.filename
                 raw_bytes = await mp3_item.read()
+
+            cover_item = form.get("cover_file")
+            if cover_item is not None and getattr(cover_item, "filename", ""):
+                upload_img_filename = cover_item.filename
+                raw_img_bytes = await cover_item.read()
     except Exception as e:
         logger.error(f"Medya isteği okunamadı: {e}")
         return {"success": False, "error": "Dosya/form verisi okunurken hata oluştu."}
@@ -895,6 +967,17 @@ async def api_gv_studio_media(request: Request):
         max_bytes = 15 * 1024 * 1024
         if raw_bytes and len(raw_bytes) > max_bytes:
             return {"success": False, "error": "MP3 dosyası 15 MB sınırını aşıyor."}
+        if raw_img_bytes and len(raw_img_bytes) > 10 * 1024 * 1024:
+            return {"success": False, "error": "Görsel dosyası 10 MB sınırını aşıyor."}
+
+        cover_url = ""
+        if raw_img_bytes and upload_img_filename:
+            cover_url = await asyncio.to_thread(_save_uploaded_cover_bytes, s, w, raw_img_bytes, upload_img_filename)
+            if cover_url and hasattr(database, "set_gv_entry_cover_image"):
+                try:
+                    await asyncio.to_thread(database.set_gv_entry_cover_image, s, w, entry_id, pending_id, cover_url)
+                except Exception:
+                    pass
 
         dur_sec = max(1, int(round(dur_val * 60.0 if unit_norm in ["min", "dk", "dakika"] else dur_val)))
         audio_url = ""
@@ -926,11 +1009,13 @@ async def api_gv_studio_media(request: Request):
             raw_bytes if raw_bytes else None,
         )
         resolved_audio_url = media_doc.get("audio_url") or audio_url
+        if cover_url:
+            media_doc["cover_image"] = cover_url
         try:
             asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_MEDIA_SAVE", uid, "GameStaff", f"Sezon {s} H{w} medya kaydı ({start_sec}sn / {dur_sec}sn)."))
         except Exception:
             pass
-        return {"success": True, "media": media_doc, "audio_url": resolved_audio_url}
+        return {"success": True, "media": media_doc, "audio_url": resolved_audio_url, "cover_image": cover_url}
     except Exception as e:
         logger.error(f"api_gv_studio_media hatası: {e}")
         return {"success": False, "error": f"Medya kaydı sırasında veritabanı hatası: {e}"}
@@ -1084,20 +1169,63 @@ async def api_gv_entry(request: Request):
 
 @app.post("/api/goldenvision/studio/flag")
 async def api_gv_studio_flag(request: Request):
+    content_type = (request.headers.get("content-type") or "").lower()
+    uid = 0
+    season = 3
+    week = 1
+    entry_id = 0
+    pending_id = 0
+    new_flag = "🏳️"
+    cover_image = ""
+    raw_img_bytes = b""
+    upload_img_filename = ""
+
     try:
-        data = await request.json()
-        user_id = int(data.get("user_id", 0) or 0)
-        can_access = await asyncio.to_thread(database.can_access_gv_studio, user_id, FOUNDER_ID)
+        season = await asyncio.to_thread(database.get_active_season_number)
+    except Exception:
+        season = 3
+
+    try:
+        if "application/json" in content_type:
+            data = await request.json()
+            uid = int(data.get("user_id", 0) or 0)
+            season = int(data.get("season") or season)
+            overview = await asyncio.to_thread(database.get_gv_overview, season, uid)
+            week = int(data.get("week") or overview.get("current_week", 1))
+            entry_id = int(data.get("entry_id", 0) or 0)
+            pending_id = int(data.get("pending_id", 0) or 0)
+            new_flag = str(data.get("flag", "🏳️")).strip() or "🏳️"
+            cover_image = str(data.get("cover_image", "") or "").strip()
+        else:
+            form = await request.form()
+            uid = int(str(form.get("user_id", "0") or "0").strip() or 0)
+            raw_s = str(form.get("season") or "").strip()
+            season = int(raw_s) if raw_s.isdigit() else season
+            overview = await asyncio.to_thread(database.get_gv_overview, season, uid)
+            raw_w = str(form.get("week") or "").strip()
+            week = int(raw_w) if raw_w.isdigit() else int(overview.get("current_week", 1))
+            entry_id = int(str(form.get("entry_id", "0") or "0").strip() or 0)
+            pending_id = int(str(form.get("pending_id", "0") or "0").strip() or 0)
+            new_flag = str(form.get("flag", "🏳️") or "🏳️").strip() or "🏳️"
+            cover_image = str(form.get("cover_image", "") or "").strip()
+            cover_item = form.get("cover_file")
+            if cover_item is not None and getattr(cover_item, "filename", ""):
+                upload_img_filename = cover_item.filename
+                raw_img_bytes = await cover_item.read()
+    except Exception as e:
+        logger.error(f"api_gv_studio_flag istek okuma hatası: {e}")
+        return {"success": False, "error": str(e)}
+
+    try:
+        can_access = await asyncio.to_thread(database.can_access_gv_studio, uid, FOUNDER_ID)
         if not can_access:
             return {"success": False, "error": "Bu masaya erişim yetkiniz yok!"}
 
-        season = int(data.get("season") or await asyncio.to_thread(database.get_active_season_number))
-        overview = await asyncio.to_thread(database.get_gv_overview, season, user_id)
-        week = int(data.get("week") or overview.get("current_week", 1))
-        entry_id = int(data.get("entry_id", 0) or 0)
-        pending_id = int(data.get("pending_id", 0) or 0)
-        new_flag = str(data.get("flag", "🏳️")).strip() or "🏳️"
-        cover_image = str(data.get("cover_image", "") or "").strip()
+        if raw_img_bytes and len(raw_img_bytes) > 10 * 1024 * 1024:
+            return {"success": False, "error": "Görsel dosyası 10 MB sınırını aşıyor."}
+
+        if raw_img_bytes and upload_img_filename:
+            cover_image = await asyncio.to_thread(_save_uploaded_cover_bytes, season, week, raw_img_bytes, upload_img_filename)
 
         res = await asyncio.to_thread(database.update_gv_entry_flag, season, week, entry_id, pending_id, new_flag)
         if not res.get("ok"):
@@ -1110,7 +1238,7 @@ async def api_gv_studio_flag(request: Request):
                 pass
 
         try:
-            asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_FLAG_SET", user_id, "GameStaff", f"Bayrak/Görsel güncellendi: {new_flag}"))
+            asyncio.create_task(asyncio.to_thread(database.log_action, 0, "GV_FLAG_SET", uid, "GameStaff", f"Bayrak/Görsel güncellendi: {new_flag}"))
         except Exception:
             pass
         return {"success": True, "flag": res["flag"], "cover_image": cover_image}
