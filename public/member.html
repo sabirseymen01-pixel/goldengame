@@ -19,7 +19,7 @@
             --gold-bright: #fff4c2;
             --gold-deep: #c99322;
             --crimson-velvet: #2c030e;
-            --gv-glass: rgba(30, 3, 10, 0.86);
+            --gv-glass: rgba(30, 3, 10, 0.88);
             --gv-glass-border: rgba(255, 209, 102, 0.34);
             --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
             --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -314,9 +314,9 @@
             height: 100vh;
             perspective: 1150px;
             background:
-                radial-gradient(circle at 50% -10%, rgba(255, 209, 102, 0.32) 0%, transparent 48%),
-                radial-gradient(circle at 12% 35%, rgba(215, 24, 66, 0.28) 0%, transparent 52%),
-                radial-gradient(circle at 88% 74%, rgba(212, 175, 55, 0.2) 0%, transparent 52%),
+                radial-gradient(circle at 50% -10%, rgba(255, 209, 102, 0.34) 0%, transparent 50%),
+                radial-gradient(circle at 12% 35%, rgba(215, 24, 66, 0.3) 0%, transparent 54%),
+                radial-gradient(circle at 88% 74%, rgba(212, 175, 55, 0.22) 0%, transparent 54%),
                 linear-gradient(175deg, #27030c 0%, #130105 54%, #080002 100%);
             z-index: 300;
             display: none;
@@ -337,7 +337,7 @@
             pointer-events: none;
         }
 
-        /* SLOW REALISTIC VELVET CURTAIN ENTRANCE (1.85s SMOOTH GATHER & PART) */
+        /* HIGH-CRAFT VELVET CURTAIN ENTRANCE (1.95s SMOOTH GATHER & PART) */
         .gv-curtain-stage {
             position: fixed;
             inset: 0;
@@ -350,30 +350,40 @@
         .gv-curtain-beam {
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at 50% 42%, rgba(255, 236, 179, 0.5) 0%, rgba(255, 209, 102, 0.14) 38%, transparent 70%);
-            animation: stageBeamSlow 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            background: radial-gradient(circle at 50% 42%, rgba(255, 240, 185, 0.56) 0%, rgba(255, 209, 102, 0.16) 40%, transparent 72%);
+            animation: stageBeamSlow 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         @keyframes stageBeamSlow {
-            0% { opacity: 0.95; transform: scale(0.65); }
-            65% { opacity: 0.85; transform: scale(1.08); }
-            100% { opacity: 0; transform: scale(1.25); }
+            0% { opacity: 0.95; transform: scale(0.68); }
+            65% { opacity: 0.88; transform: scale(1.06); }
+            100% { opacity: 0; transform: scale(1.22); }
         }
         .gv-curtain-pelmet {
             position: absolute;
             top: 0;
             left: -4%;
             right: -4%;
-            height: 52px;
-            background: radial-gradient(circle at 50% 100%, transparent 15px, #590517 16px, #29020a 100%);
-            background-size: 38px 52px;
-            border-bottom: 2px solid #ffd166;
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+            height: 54px;
+            background:
+                linear-gradient(180deg, rgba(125, 8, 33, 0.98) 0%, rgba(46, 2, 12, 0.99) 100%);
+            border-bottom: 1.5px solid rgba(255, 209, 102, 0.85);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.85), inset 0 -4px 12px rgba(0, 0, 0, 0.65);
             z-index: 3;
-            animation: pelmetLiftSlow 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: pelmetLiftSlow 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .gv-curtain-pelmet::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -7px;
+            height: 7px;
+            background-image: radial-gradient(circle at 4.5px 0, rgba(255, 224, 130, 0.9) 2.2px, transparent 2.6px);
+            background-size: 9px 7px;
         }
         @keyframes pelmetLiftSlow {
-            0%, 62% { transform: translateY(0); opacity: 1; }
-            100% { transform: translateY(-112%); opacity: 0; }
+            0%, 60% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-115%); opacity: 0; }
         }
         .gv-curtain-left, .gv-curtain-right {
             position: absolute;
@@ -381,52 +391,46 @@
             bottom: 0;
             width: 53vw;
             background:
-                repeating-linear-gradient(
-                    90deg,
-                    rgba(10, 1, 3, 0.72) 0px,
-                    rgba(142, 12, 39, 0.26) 15px,
-                    rgba(225, 29, 72, 0.18) 26px,
-                    rgba(16, 1, 5, 0.76) 40px
-                ),
-                linear-gradient(180deg, #7d0821 0%, #440311 52%, #190106 100%);
-            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.88), 0 0 40px rgba(0, 0, 0, 0.9);
+                linear-gradient(90deg, rgba(10, 1, 3, 0.55) 0%, rgba(168, 16, 46, 0.22) 22%, rgba(20, 2, 6, 0.45) 52%, rgba(168, 16, 46, 0.24) 80%, rgba(8, 1, 3, 0.75) 100%),
+                linear-gradient(180deg, #7d0821 0%, #420210 52%, #170105 100%);
+            box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.88), 0 0 42px rgba(0, 0, 0, 0.9);
             z-index: 2;
             will-change: transform, opacity;
         }
         .gv-curtain-left {
             left: 0;
-            border-right: 3px solid #ffd166;
+            border-right: 1.5px solid rgba(255, 224, 130, 0.82);
             transform-origin: top left;
-            animation: velvetSweepLeftSlow 1.85s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
+            animation: velvetSweepLeftSlow 1.92s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
         }
         .gv-curtain-right {
             right: 0;
-            border-left: 3px solid #ffd166;
+            border-left: 1.5px solid rgba(255, 224, 130, 0.82);
             transform-origin: top right;
-            animation: velvetSweepRightSlow 1.85s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
+            animation: velvetSweepRightSlow 1.92s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
         }
         .gv-curtain-tassel {
             position: absolute;
             top: 46%;
-            width: 16px;
-            height: 58px;
+            width: 12px;
+            height: 54px;
             border-radius: 999px;
-            background: linear-gradient(180deg, #fff4c2, #ffd166, #b7791f);
-            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.7);
+            background: linear-gradient(180deg, #fff6cc 0%, #ffd166 55%, #9e6b12 100%);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.65);
         }
-        .gv-curtain-left .gv-curtain-tassel { right: 10px; }
-        .gv-curtain-right .gv-curtain-tassel { left: 10px; }
+        .gv-curtain-left .gv-curtain-tassel { right: 9px; }
+        .gv-curtain-right .gv-curtain-tassel { left: 9px; }
         @keyframes velvetSweepLeftSlow {
             0% { transform: translateX(0) skewX(0deg) scaleX(1); opacity: 1; }
-            22% { transform: translateX(-5%) skewX(-2deg) scaleX(0.96); opacity: 1; }
-            55% { transform: translateX(-42%) skewX(-4deg) scaleX(0.88); opacity: 1; }
+            24% { transform: translateX(-6%) skewX(-2deg) scaleX(0.96); opacity: 1; }
+            58% { transform: translateX(-45%) skewX(-4deg) scaleX(0.88); opacity: 1; }
             84% { opacity: 1; }
             100% { transform: translateX(-106%) skewX(-6deg) scaleX(0.76); opacity: 0; }
         }
         @keyframes velvetSweepRightSlow {
             0% { transform: translateX(0) skewX(0deg) scaleX(1); opacity: 1; }
-            22% { transform: translateX(5%) skewX(2deg) scaleX(0.96); opacity: 1; }
-            55% { transform: translateX(42%) skewX(4deg) scaleX(0.88); opacity: 1; }
+            24% { transform: translateX(6%) skewX(2deg) scaleX(0.96); opacity: 1; }
+            58% { transform: translateX(45%) skewX(4deg) scaleX(0.88); opacity: 1; }
             84% { opacity: 1; }
             100% { transform: translateX(106%) skewX(6deg) scaleX(0.76); opacity: 0; }
         }
@@ -440,7 +444,7 @@
             background: rgba(24, 2, 8, 0.9);
             backdrop-filter: blur(22px) saturate(145%);
             -webkit-backdrop-filter: blur(22px) saturate(145%);
-            border-bottom: 1px solid rgba(255, 209, 102, 0.28);
+            border-bottom: 1px solid rgba(255, 209, 102, 0.26);
             z-index: 20;
             flex-shrink: 0;
             gap: 10px;
@@ -456,12 +460,12 @@
             height: 38px;
             border-radius: 13px;
             background: linear-gradient(145deg, #e11d48 0%, #7f0921 65%, #3d0310 100%);
-            border: 1.5px solid #ffd166;
+            border: 1px solid rgba(255, 209, 102, 0.8);
             display: flex;
             align-items: center;
             justify-content: center;
             color: #fff6cc;
-            box-shadow: 0 6px 16px rgba(217, 22, 58, 0.45);
+            box-shadow: 0 6px 16px rgba(217, 22, 58, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
             flex-shrink: 0;
         }
         .gv-logo-text {
@@ -505,7 +509,7 @@
             height: 35px;
             border-radius: 12px;
             background: rgba(255, 209, 102, 0.14);
-            border: 1px solid rgba(255, 209, 102, 0.4);
+            border: 1px solid rgba(255, 209, 102, 0.38);
             color: #fff1b8;
             display: flex;
             align-items: center;
@@ -523,6 +527,7 @@
             font-size: 11px;
             font-weight: 800;
             cursor: pointer;
+            box-shadow: 0 6px 16px rgba(255, 209, 102, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.75);
             transition: transform 0.14s var(--spring-tactile);
         }
         .gv-exit-btn:active { transform: scale(0.92); }
@@ -563,8 +568,8 @@
             background:
                 radial-gradient(circle at 86% 16%, rgba(255, 224, 130, 0.34), transparent 46%),
                 linear-gradient(150deg, rgba(146, 12, 41, 0.94) 0%, rgba(62, 4, 17, 0.97) 60%, rgba(24, 2, 7, 0.99) 100%);
-            border: 1.5px solid rgba(255, 209, 102, 0.65);
-            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 209, 102, 0.65);
+            box-shadow: 0 16px 34px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 246, 204, 0.32);
             transform-style: preserve-3d;
             transition: transform 0.16s ease-out;
             overflow: hidden;
@@ -581,7 +586,7 @@
             font-size: 10.5px;
             font-weight: 700;
             background: rgba(255, 209, 102, 0.16);
-            border: 1px solid rgba(255, 209, 102, 0.48);
+            border: 1px solid rgba(255, 209, 102, 0.44);
             color: #fff3b0;
         }
         .gv-hero-chip.hot {
@@ -620,15 +625,15 @@
             justify-content: space-between;
             min-height: 104px;
             cursor: pointer;
-            border: 1.5px solid rgba(255, 209, 102, 0.5);
-            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 209, 102, 0.52);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 246, 204, 0.22);
             transition: transform 0.15s var(--spring-tactile);
             overflow: hidden;
         }
         .gv-action-tile:active { transform: scale(0.95); }
         .gv-action-tile.primary-tile {
             background: linear-gradient(155deg, #bf1234 0%, #5c0617 100%);
-            border-color: #ffd166;
+            border-color: rgba(255, 209, 102, 0.78);
         }
         .gv-action-tile.secondary-tile {
             background: linear-gradient(155deg, rgba(72, 8, 24, 0.94) 0%, rgba(28, 3, 9, 0.98) 100%);
@@ -660,13 +665,13 @@
 
         /* GLASS CARDS */
         .palace-card {
-            background: linear-gradient(160deg, rgba(48, 5, 16, 0.88), rgba(22, 2, 7, 0.94));
+            background: linear-gradient(160deg, rgba(48, 5, 16, 0.9), rgba(22, 2, 7, 0.95));
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid var(--gv-glass-border);
             border-radius: 20px;
             padding: 14px;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 244, 194, 0.14);
         }
         .palace-card-header {
             display: flex;
@@ -689,10 +694,11 @@
             justify-content: space-between;
             gap: 12px;
             background: linear-gradient(145deg, rgba(84, 8, 25, 0.9), rgba(28, 3, 9, 0.96));
-            border: 1.5px solid rgba(255, 209, 102, 0.52);
+            border: 1px solid rgba(255, 209, 102, 0.54);
             border-radius: 20px;
             padding: 14px;
             cursor: pointer;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 244, 194, 0.2);
             transition: transform 0.15s var(--spring-tactile);
         }
         .gv-lock-status-card:active { transform: scale(0.97); }
@@ -733,7 +739,7 @@
             width: 100%;
             min-height: 46px;
             background: rgba(20, 2, 6, 0.94);
-            border: 1.5px solid rgba(255, 209, 102, 0.44);
+            border: 1.5px solid rgba(255, 209, 102, 0.42);
             border-radius: 14px;
             padding: 11px 14px;
             color: #fff6cc;
@@ -781,7 +787,7 @@
             font-weight: 800;
             cursor: pointer;
             white-space: nowrap;
-            box-shadow: 0 8px 20px rgba(255, 209, 102, 0.28);
+            box-shadow: 0 8px 20px rgba(255, 209, 102, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.75);
             transition: transform 0.14s var(--spring-tactile), opacity 0.15s ease;
         }
         .palace-gold-btn:active { transform: scale(0.96); }
@@ -799,11 +805,11 @@
             flex-direction: column;
             justify-content: flex-end;
             padding: 16px;
-            border: 1.5px solid rgba(255, 209, 102, 0.55);
+            border: 1px solid rgba(255, 209, 102, 0.58);
             background:
                 radial-gradient(circle at 75% 22%, rgba(255, 209, 102, 0.35), transparent 55%),
                 linear-gradient(160deg, #7f0921 0%, #380310 55%, #160105 100%);
-            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.52);
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 246, 204, 0.24);
             cursor: pointer;
             transition: transform 0.18s var(--spring-tactile);
         }
@@ -920,7 +926,7 @@
             gap: 12px;
             padding: 11px 13px;
             border-radius: 16px;
-            background: rgba(36, 4, 12, 0.84);
+            background: rgba(36, 4, 12, 0.86);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 209, 102, 0.28);
             cursor: pointer;
@@ -1003,7 +1009,7 @@
             width: 88vw;
             max-width: 410px;
             height: 100%;
-            background: linear-gradient(165deg, rgba(44, 5, 16, 0.62) 0%, rgba(16, 2, 7, 0.72) 100%);
+            background: linear-gradient(165deg, rgba(44, 5, 16, 0.64) 0%, rgba(16, 2, 7, 0.74) 100%);
             backdrop-filter: blur(32px) saturate(165%);
             -webkit-backdrop-filter: blur(32px) saturate(165%);
             border-right: 1px solid rgba(255, 244, 194, 0.36);
@@ -1048,7 +1054,7 @@
             border-radius: 16px;
             background: rgba(255, 255, 255, 0.06);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 244, 194, 0.2);
+            border: 1px solid rgba(255, 244, 194, 0.22);
             transition: transform 0.22s var(--spring-smooth), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
             position: relative;
         }
@@ -1079,7 +1085,7 @@
         }
         .gv-drag-grip:active { cursor: grabbing; background: rgba(255, 209, 102, 0.25); }
 
-        /* RIGHT-TO-LEFT FULL-VIEW NOW PLAYING STAGE (SPOTIFY MOBILE PLAYER STYLE) */
+        /* RIGHT-TO-LEFT FULL-VIEW NOW PLAYING STAGE */
         .gv-full-player-overlay {
             position: fixed;
             inset: 0;
@@ -1284,32 +1290,33 @@
 
         /* LIVE POINT VAULT & TACTILE VOTING CARDS */
         .vote-vault-card {
-            background: linear-gradient(150deg, rgba(116, 11, 31, 0.92), rgba(34, 3, 10, 0.96));
-            border: 1.5px solid rgba(255, 209, 102, 0.58);
+            background: linear-gradient(150deg, rgba(116, 11, 31, 0.94), rgba(34, 3, 10, 0.97));
+            border: 1px solid rgba(255, 209, 102, 0.65);
             border-radius: 20px;
-            padding: 13px 14px;
+            padding: 14px;
+            box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 246, 204, 0.24);
         }
         .vote-vault-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            margin-bottom: 9px;
+            margin-bottom: 10px;
         }
         .vote-vault-chips {
             display: flex;
             flex-wrap: wrap;
-            gap: 5px;
+            gap: 6px;
         }
         .vault-pt-pill {
-            padding: 3px 8px;
-            border-radius: 8px;
+            padding: 4px 9px;
+            border-radius: 9px;
             font-size: 10px;
-            font-weight: 700;
-            background: rgba(20, 2, 6, 0.85);
-            border: 1px solid rgba(255, 209, 102, 0.45);
+            font-weight: 800;
+            background: rgba(20, 2, 6, 0.88);
+            border: 1px solid rgba(255, 209, 102, 0.48);
             color: #ffd166;
-            transition: all 0.16s ease;
+            transition: all 0.18s var(--spring-tactile);
         }
         .vault-pt-pill.used {
             background: rgba(255, 209, 102, 0.12);
@@ -1321,21 +1328,24 @@
         .vote-entry-card {
             background: rgba(36, 4, 12, 0.88);
             backdrop-filter: blur(12px);
-            border: 1.5px solid rgba(255, 209, 102, 0.34);
+            border: 1px solid rgba(255, 209, 102, 0.34);
             border-radius: 19px;
             padding: 13px;
             display: flex;
             flex-direction: column;
             gap: 10px;
-            transition: border-color 0.18s ease, transform 0.16s ease;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.36);
+            transition: border-color 0.18s ease, transform 0.16s var(--spring-tactile), box-shadow 0.18s ease;
         }
         .vote-entry-card.has-points {
             border-color: #ffd166;
-            background: linear-gradient(145deg, rgba(104, 10, 29, 0.92), rgba(34, 3, 9, 0.96));
+            background: linear-gradient(145deg, rgba(112, 11, 31, 0.94), rgba(34, 3, 9, 0.97));
+            box-shadow: 0 14px 28px rgba(255, 209, 102, 0.22), inset 0 1px 0 rgba(255, 246, 204, 0.24);
         }
         .vote-entry-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .vote-song-title { font-size: 13.5px; font-weight: 700; color: #fff6cc; }
-        .vote-artist-sub { font-size: 11px; color: #f3c6cf; margin-top: 2px; }
+        .vote-entry-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+        .vote-song-title { font-size: 13.5px; font-weight: 700; color: #fff6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .vote-artist-sub { font-size: 11px; color: #f3c6cf; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .vote-assigned-badge {
             padding: 5px 10px;
             border-radius: 10px;
@@ -1368,6 +1378,7 @@
             color: #240208;
             font-weight: 800;
             border-color: #fff8d6;
+            box-shadow: 0 6px 14px rgba(255, 209, 102, 0.32);
         }
 
         /* MATRIX & RANKING */
@@ -1437,7 +1448,15 @@
             color: #fff4c2;
         }
 
-        /* 25 WEEKS TIMELINE CARDS */
+        /* 25 WEEKS TIMELINE CARDS + DETAIL INSPECTOR */
+        .week-inspector-card {
+            background: linear-gradient(145deg, rgba(96, 10, 28, 0.92), rgba(28, 3, 9, 0.97));
+            border: 1px solid rgba(255, 209, 102, 0.62);
+            border-radius: 18px;
+            padding: 13px 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 246, 204, 0.22);
+        }
         .weeks-25-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .week-mini-box {
             background: rgba(44, 5, 14, 0.9);
@@ -1445,19 +1464,26 @@
             border-radius: 16px;
             padding: 11px 8px;
             text-align: center;
-            transition: transform 0.14s var(--spring-tactile);
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32);
+            transition: transform 0.14s var(--spring-tactile), border-color 0.16s ease, background 0.16s ease;
         }
         .week-mini-box:active { transform: scale(0.93); }
         .week-mini-box.is-current {
             border: 1.5px solid #fff1b8;
             background: linear-gradient(145deg, rgba(164, 14, 43, 0.95), rgba(66, 6, 18, 0.97));
+            box-shadow: 0 10px 22px rgba(255, 209, 102, 0.26);
+        }
+        .week-mini-box.is-selected:not(.is-current) {
+            border-color: #ffd166;
+            background: rgba(88, 9, 25, 0.95);
         }
         .week-mini-num {
             font-size: 13px;
             font-weight: 800;
             color: #fff6cc;
         }
-        .week-mini-type { font-size: 9.5px; color: #f3c6cf; margin-top: 3px; font-weight: 500; }
+        .week-mini-type { font-size: 9.5px; color: #f3c6cf; margin-top: 3px; font-weight: 600; }
 
         /* CUSTOM GOLD VECTOR SVG BOTTOM NAVIGATION BAR */
         .gv-bottom-nav {
@@ -1669,6 +1695,7 @@
             font-size: 76px;
             line-height: 1;
             display: inline-block;
+            transform-origin: left center;
             animation: royalFlagWave 1.7s ease-in-out infinite;
         }
         @keyframes royalFlagWave {
@@ -1785,7 +1812,7 @@
 
     <!-- GOLDENVISION NATIVE APP -->
     <div class="gv-fullscreen-stage" id="gvStageModal">
-        <!-- SLOW REALISTIC VELVET CURTAIN -->
+        <!-- HIGH-CRAFT VELVET CURTAIN -->
         <div class="gv-curtain-stage" id="gvCurtainStage">
             <div class="gv-curtain-beam"></div>
             <div class="gv-curtain-pelmet"></div>
@@ -1793,7 +1820,7 @@
             <div class="gv-curtain-right"><div class="gv-curtain-tassel"></div></div>
         </div>
 
-        <!-- TOP APP BAR -->
+        <!-- TOP APP HEADER -->
         <div class="gv-app-header">
             <div class="gv-app-identity">
                 <div class="gv-app-emblem">
@@ -1950,7 +1977,15 @@
             <div class="gv-panel" id="panel-sezon">
                 <div class="palace-card">
                     <div class="palace-card-title">25 Haftalık Sezon Takvimi</div>
-                    <div class="palace-muted" style="margin-bottom:10px;">Aktif gala haftası altın çerçeve ile vurgulanır.</div>
+                    <div class="palace-muted" style="margin-bottom:10px;">Bir haftaya dokunarak konseptini ve kurallarını inceleyebilirsin.</div>
+                    <div class="week-inspector-card" id="gvWeekInspectorCard">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                            <span class="num-tab" style="font-size:13px; font-weight:800; color:#fff8d6;" id="gvInspectedWeekTitle">Hafta 1</span>
+                            <span style="font-size:10px; font-weight:700; color:#ffd166; background:rgba(255,209,102,0.16); padding:3px 9px; border-radius:8px; border:1px solid rgba(255,209,102,0.45);" id="gvInspectedWeekBadge">Aktif</span>
+                        </div>
+                        <div style="font-size:12px; font-weight:700; color:#ffd166;" id="gvInspectedWeekConcept">Konsept bilgisi</div>
+                        <div class="palace-muted" style="margin-top:4px;" id="gvInspectedWeekRule">Kural detayı</div>
+                    </div>
                     <div class="weeks-25-grid" id="gv25WeeksGrid"></div>
                 </div>
             </div>
@@ -2235,6 +2270,7 @@
         let festivalAutoShown = false;
         let festivalCompletedLocally = false;
         let customOrderIds = [];
+        let inspectedWeekNumber = null;
 
         function applyCustomTrackOrder(entries) {
             const list = [...(entries || [])];
@@ -3053,8 +3089,8 @@
             stage.classList.add('open');
             setTimeout(() => {
                 triggerHaptic('light');
-            }, 650);
-            setTimeout(() => curtainStage.classList.remove('active'), 1900);
+            }, 680);
+            setTimeout(() => curtainStage.classList.remove('active'), 1950);
             await refreshGoldenVision(false);
         }
         function closeGoldenVision() {
@@ -3099,6 +3135,25 @@
             if (!cp) return wt;
             if (cp.toLowerCase().startsWith(wt.toLowerCase())) return cp;
             return `${wt} • ${cp}`;
+        }
+
+        function inspectWeek(weekNum) {
+            const weeks = (gvOverviewData && gvOverviewData.weeks) || [];
+            const activeWeek = Number((gvOverviewData && gvOverviewData.current_week) || 1);
+            const target = weeks.find(w => Number(w.week) === Number(weekNum)) || { week: weekNum, week_type: 'NORMAL HAFTA', concept: '', rule_note: '' };
+            inspectedWeekNumber = Number(target.week);
+            triggerHaptic('selection');
+            playMlSfx('tap');
+
+            const isCur = inspectedWeekNumber === activeWeek;
+            document.getElementById('gvInspectedWeekTitle').innerText = `Hafta ${inspectedWeekNumber}`;
+            document.getElementById('gvInspectedWeekBadge').innerText = isCur ? "Aktif Sahne" : (target.week_type || "Sezon Haftası");
+            document.getElementById('gvInspectedWeekConcept').innerText = cleanConceptHeading(target.week_type, target.concept);
+            document.getElementById('gvInspectedWeekRule').innerText = target.rule_note || "Bu hafta için ek kural bulunmuyor.";
+
+            document.querySelectorAll('#gv25WeeksGrid .week-mini-box').forEach(box => {
+                box.classList.toggle('is-selected', Number(box.dataset.week) === inspectedWeekNumber);
+            });
         }
 
         function renderGoldenVision(data) {
@@ -3186,9 +3241,12 @@
                     return `
                         <div class="vote-entry-card ${currentPts ? 'has-points' : ''}">
                             <div class="vote-entry-top">
-                                <div>
-                                    <div class="vote-song-title">${escapeHtml(ev.flag)} ${escapeHtml(ev.country)} — ${escapeHtml(ev.song)} ${isOwn ? '(Senin Ülken)' : ''}</div>
-                                    <div class="vote-artist-sub">${escapeHtml(ev.artist)}${sharer ? ` • ${escapeHtml(sharer)}` : ''}</div>
+                                <div class="vote-entry-left">
+                                    <div class="track-flag-badge" style="width:42px;height:42px;">${renderBadgeMediaHtml(ev)}</div>
+                                    <div style="min-width:0; flex:1;">
+                                        <div class="vote-song-title">${escapeHtml(ev.country)} — ${escapeHtml(ev.song)} ${isOwn ? '(Senin Ülken)' : ''}</div>
+                                        <div class="vote-artist-sub">${escapeHtml(ev.artist)}${sharer ? ` • ${escapeHtml(sharer)}` : ''}</div>
+                                    </div>
                                 </div>
                                 <div class="vote-assigned-badge num-tab">${currentPts ? currentPts + ' Puan' : 'Bekliyor'}</div>
                             </div>
@@ -3200,12 +3258,20 @@
 
             renderScoreMatrixAndRanking(data.ranking || [], data.comments || [], revealed);
 
-            document.getElementById('gv25WeeksGrid').innerHTML = (data.weeks || []).map(w =>
-                `<div class="week-mini-box tactile-surface ${Number(w.week) === Number(week) ? 'is-current' : ''}">
-                    <div class="week-mini-num">Hafta ${w.week}</div>
-                    <div class="week-mini-type">${escapeHtml(w.week_type)}</div>
-                </div>`
-            ).join('');
+            const weeksList = data.weeks || [];
+            if (inspectedWeekNumber === null) inspectedWeekNumber = Number(week);
+            document.getElementById('gv25WeeksGrid').innerHTML = weeksList.map(w => {
+                const wNum = Number(w.week);
+                const isCur = wNum === Number(week);
+                const isSel = wNum === Number(inspectedWeekNumber);
+                return `
+                    <div class="week-mini-box tactile-surface ${isCur ? 'is-current' : ''} ${isSel ? 'is-selected' : ''}" data-week="${wNum}" onclick="inspectWeek(${wNum})">
+                        <div class="week-mini-num">Hafta ${wNum}</div>
+                        <div class="week-mini-type">${escapeHtml(w.week_type)}</div>
+                    </div>
+                `;
+            }).join('');
+            inspectWeek(inspectedWeekNumber);
 
             if (st.grand_finale_triggered && !festivalAutoShown && (data.ranking || []).length > 0) {
                 festivalAutoShown = true;
@@ -3217,11 +3283,11 @@
             Object.keys(draftAllocations).forEach(k => { if (Number(draftAllocations[k]) === Number(pts)) delete draftAllocations[k]; });
             if (draftAllocations[entryId] === pts) {
                 delete draftAllocations[entryId];
-                triggerHaptic('light');
+                triggerHaptic('selection');
                 playMlSfx('tap');
             } else {
                 draftAllocations[entryId] = pts;
-                triggerHaptic(pts === 12 ? 'heavy' : 'medium');
+                triggerHaptic(pts === 12 ? 'heavy' : 'selection');
                 playMlSfx(pts === 12 ? 'twelve' : 'tap');
             }
             if (gvOverviewData) renderGoldenVision(gvOverviewData);
