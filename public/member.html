@@ -57,17 +57,33 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* TACTILE GOLD RIPPLE LAYER */
+        /* TACTILE GOLD RIPPLE & SPECULAR SPOTLIGHT */
         .tactile-surface {
             position: relative;
             overflow: hidden;
+            --mx: 50%;
+            --my: 50%;
+        }
+        .tactile-surface::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(150px circle at var(--mx) var(--my), rgba(255, 246, 204, 0.2), transparent 68%);
+            opacity: 0;
+            transition: opacity 0.18s ease;
+            z-index: 3;
+        }
+        .tactile-surface:active::before,
+        .tactile-surface.is-touched::before {
+            opacity: 1;
         }
         .gold-ripple-wave {
             position: absolute;
             border-radius: 50%;
             pointer-events: none;
             transform: translate(-50%, -50%) scale(0);
-            background: radial-gradient(circle, rgba(255, 246, 204, 0.48) 0%, rgba(255, 209, 102, 0.18) 45%, transparent 72%);
+            background: radial-gradient(circle, rgba(255, 246, 204, 0.52) 0%, rgba(255, 209, 102, 0.2) 45%, transparent 72%);
             animation: goldRippleExpand 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             z-index: 5;
         }
@@ -337,7 +353,7 @@
             pointer-events: none;
         }
 
-        /* HIGH-CRAFT VELVET CURTAIN ENTRANCE (1.95s SMOOTH GATHER & PART) */
+        /* FABRIC-TEXTURED ROYAL VELVET CURTAIN ENTRANCE (1.95s GATHER & PART) */
         .gv-curtain-stage {
             position: fixed;
             inset: 0;
@@ -350,7 +366,7 @@
         .gv-curtain-beam {
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at 50% 42%, rgba(255, 240, 185, 0.56) 0%, rgba(255, 209, 102, 0.16) 40%, transparent 72%);
+            background: radial-gradient(circle at 50% 42%, rgba(255, 242, 190, 0.58) 0%, rgba(255, 209, 102, 0.16) 42%, transparent 74%);
             animation: stageBeamSlow 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         @keyframes stageBeamSlow {
@@ -365,10 +381,11 @@
             right: -4%;
             height: 54px;
             background:
-                linear-gradient(180deg, rgba(125, 8, 33, 0.98) 0%, rgba(46, 2, 12, 0.99) 100%);
-            border-bottom: 1.5px solid rgba(255, 209, 102, 0.85);
+                repeating-linear-gradient(90deg, rgba(10, 1, 3, 0.45) 0px, rgba(168, 16, 46, 0.25) 18px, rgba(22, 2, 6, 0.55) 36px),
+                linear-gradient(180deg, #7d0821 0%, #3d020f 100%);
+            border-bottom: 1.5px solid rgba(255, 224, 130, 0.88);
             box-shadow: 0 14px 32px rgba(0, 0, 0, 0.85), inset 0 -4px 12px rgba(0, 0, 0, 0.65);
-            z-index: 3;
+            z-index: 4;
             animation: pelmetLiftSlow 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         .gv-curtain-pelmet::after {
@@ -378,7 +395,7 @@
             right: 0;
             bottom: -7px;
             height: 7px;
-            background-image: radial-gradient(circle at 4.5px 0, rgba(255, 224, 130, 0.9) 2.2px, transparent 2.6px);
+            background-image: radial-gradient(circle at 4.5px 0, rgba(255, 224, 130, 0.92) 2.2px, transparent 2.6px);
             background-size: 9px 7px;
         }
         @keyframes pelmetLiftSlow {
@@ -391,21 +408,35 @@
             bottom: 0;
             width: 53vw;
             background:
-                linear-gradient(90deg, rgba(10, 1, 3, 0.55) 0%, rgba(168, 16, 46, 0.22) 22%, rgba(20, 2, 6, 0.45) 52%, rgba(168, 16, 46, 0.24) 80%, rgba(8, 1, 3, 0.75) 100%),
-                linear-gradient(180deg, #7d0821 0%, #420210 52%, #170105 100%);
-            box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.88), 0 0 42px rgba(0, 0, 0, 0.9);
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(8, 0, 2, 0.72) 0px,
+                    rgba(182, 18, 50, 0.28) 12px,
+                    rgba(255, 214, 222, 0.08) 20px,
+                    rgba(12, 1, 4, 0.78) 34px
+                ),
+                linear-gradient(180deg, #850923 0%, #440311 52%, #170105 100%);
+            box-shadow: inset 0 0 75px rgba(0, 0, 0, 0.9), 0 0 44px rgba(0, 0, 0, 0.9);
             z-index: 2;
             will-change: transform, opacity;
         }
+        .gv-curtain-fabric-weave {
+            position: absolute;
+            inset: 0;
+            opacity: 0.14;
+            mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='64' height='64' filter='url(%23n)' opacity='0.8'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
         .gv-curtain-left {
             left: 0;
-            border-right: 1.5px solid rgba(255, 224, 130, 0.82);
+            border-right: 1.5px solid rgba(255, 224, 130, 0.85);
             transform-origin: top left;
             animation: velvetSweepLeftSlow 1.92s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
         }
         .gv-curtain-right {
             right: 0;
-            border-left: 1.5px solid rgba(255, 224, 130, 0.82);
+            border-left: 1.5px solid rgba(255, 224, 130, 0.85);
             transform-origin: top right;
             animation: velvetSweepRightSlow 1.92s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
         }
@@ -552,11 +583,11 @@
             display: none;
             flex-direction: column;
             gap: 12px;
-            animation: panelSlideSmooth 0.28s var(--spring-smooth);
+            animation: panelSlideSmooth 0.24s var(--spring-smooth);
         }
         .gv-panel.active { display: flex; }
         @keyframes panelSlideSmooth {
-            from { opacity: 0; transform: translateY(10px) scale(0.99); }
+            from { opacity: 0.45; transform: translateY(8px) scale(0.992); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
@@ -579,6 +610,8 @@
             flex-wrap: wrap;
             gap: 6px;
             margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
         }
         .gv-hero-chip {
             padding: 4px 10px;
@@ -602,12 +635,16 @@
             color: #ffffff;
             line-height: 1.3;
             margin-bottom: 6px;
+            position: relative;
+            z-index: 2;
         }
         .gv-hero-desc {
             font-size: 12px;
             color: #f8d4dc;
             line-height: 1.5;
             font-weight: 400;
+            position: relative;
+            z-index: 2;
         }
 
         /* ACTION TILES */
@@ -651,16 +688,22 @@
             font-weight: 700;
             color: #fff4c2;
             margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
         }
         .gv-tile-title {
             font-size: 15px;
             font-weight: 800;
             color: #fff8d6;
+            position: relative;
+            z-index: 2;
         }
         .gv-tile-sub {
             font-size: 11px;
             color: #f3c6cf;
             margin-top: 2px;
+            position: relative;
+            z-index: 2;
         }
 
         /* GLASS CARDS */
@@ -715,6 +758,8 @@
             color: #fff4c2;
             flex-shrink: 0;
             overflow: hidden;
+            position: relative;
+            z-index: 2;
         }
         .gv-lock-badge-icon img {
             width: 100%;
@@ -791,7 +836,37 @@
             transition: transform 0.14s var(--spring-tactile), opacity 0.15s ease;
         }
         .palace-gold-btn:active { transform: scale(0.96); }
-        .palace-gold-btn:disabled { opacity: 0.55; }
+        .palace-gold-btn:disabled { opacity: 0.45; }
+
+        .sheet-media-box {
+            background: rgba(24, 2, 7, 0.86);
+            border: 1px dashed rgba(255, 209, 102, 0.46);
+            border-radius: 16px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .sheet-media-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sheet-media-thumb {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            border: 1px solid rgba(255, 209, 102, 0.55);
+            background: rgba(48, 5, 14, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .sheet-media-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
         /* =====================================================================
            SPOTIFY STAGE HERO + REALISTIC TRANSLUCENT GLASS PLAYLIST DRAWER
@@ -937,7 +1012,7 @@
             background: linear-gradient(135deg, rgba(142, 12, 39, 0.92), rgba(45, 4, 12, 0.96));
             border: 1.5px solid #ffd166;
         }
-        .track-left-info { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+        .track-left-info { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; position: relative; z-index: 2; }
         .track-flag-badge {
             width: 48px;
             height: 48px;
@@ -982,6 +1057,8 @@
             color: #ffd166;
             border: 1px solid rgba(255, 209, 102, 0.42);
             flex-shrink: 0;
+            position: relative;
+            z-index: 2;
         }
         .track-list-row.is-playing .track-play-pill {
             background: linear-gradient(135deg, #fff1b8, #ffd166);
@@ -1248,7 +1325,7 @@
             animation: panelSlideSmooth 0.24s ease;
         }
         .spotify-dock-player.open { display: flex; }
-        .spotify-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .spotify-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; position: relative; z-index: 2; }
         .spotify-now-title { font-size: 12.5px; font-weight: 700; color: #fff6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .spotify-now-sub { font-size: 10.5px; color: #ffd6de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .spotify-ctrl-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -1272,7 +1349,7 @@
             background: linear-gradient(135deg, #fff1b8, #ffd166);
             color: #240208;
         }
-        .sp-progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 10px; color: #ffd166; font-weight: 600; }
+        .sp-progress-wrap { display: flex; align-items: center; gap: 8px; font-size: 10px; color: #ffd166; font-weight: 600; position: relative; z-index: 2; }
         .sp-progress-bar {
             flex: 1;
             height: 6px;
@@ -1288,7 +1365,7 @@
             transition: width 0.15s linear;
         }
 
-        /* LIVE POINT VAULT & TACTILE VOTING CARDS */
+        /* LIVE POINT VAULT & INTERACTIVE VOTING DOCK */
         .vote-vault-card {
             background: linear-gradient(150deg, rgba(116, 11, 31, 0.94), rgba(34, 3, 10, 0.97));
             border: 1px solid rgba(255, 209, 102, 0.65);
@@ -1309,20 +1386,33 @@
             gap: 6px;
         }
         .vault-pt-pill {
-            padding: 4px 9px;
-            border-radius: 9px;
-            font-size: 10px;
+            min-width: 36px;
+            height: 30px;
+            padding: 0 9px;
+            border-radius: 10px;
+            font-size: 11px;
             font-weight: 800;
             background: rgba(20, 2, 6, 0.88);
-            border: 1px solid rgba(255, 209, 102, 0.48);
+            border: 1px solid rgba(255, 209, 102, 0.52);
             color: #ffd166;
-            transition: all 0.18s var(--spring-tactile);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.16s var(--spring-tactile);
+        }
+        .vault-pt-pill:active { transform: scale(0.9); }
+        .vault-pt-pill.armed {
+            background: linear-gradient(180deg, #fff6cc 0%, #ffd166 60%, #d4961e 100%);
+            color: #240208;
+            border-color: #fff8d6;
+            box-shadow: 0 0 14px rgba(255, 209, 102, 0.65);
+            transform: translateY(-1px) scale(1.06);
         }
         .vault-pt-pill.used {
             background: rgba(255, 209, 102, 0.12);
-            border-color: rgba(255, 209, 102, 0.2);
-            color: rgba(255, 214, 222, 0.42);
-            text-decoration: line-through;
+            border-color: rgba(255, 209, 102, 0.22);
+            color: rgba(255, 214, 222, 0.45);
         }
 
         .vote-entry-card {
@@ -1335,14 +1425,18 @@
             flex-direction: column;
             gap: 10px;
             box-shadow: 0 10px 22px rgba(0, 0, 0, 0.36);
-            transition: border-color 0.18s ease, transform 0.16s var(--spring-tactile), box-shadow 0.18s ease;
+            transition: border-color 0.18s ease, transform 0.24s var(--spring-smooth), box-shadow 0.18s ease;
         }
         .vote-entry-card.has-points {
             border-color: #ffd166;
             background: linear-gradient(145deg, rgba(112, 11, 31, 0.94), rgba(34, 3, 9, 0.97));
             box-shadow: 0 14px 28px rgba(255, 209, 102, 0.22), inset 0 1px 0 rgba(255, 246, 204, 0.24);
         }
-        .vote-entry-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .vote-entry-card.can-stamp {
+            border-style: dashed;
+            border-color: rgba(255, 244, 194, 0.78);
+        }
+        .vote-entry-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; position: relative; z-index: 2; }
         .vote-entry-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
         .vote-song-title { font-size: 13.5px; font-weight: 700; color: #fff6cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .vote-artist-sub { font-size: 11px; color: #f3c6cf; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1360,7 +1454,7 @@
             background: linear-gradient(135deg, #fff1b8, #ffd166);
             color: #240208;
         }
-        .pts-chip-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+        .pts-chip-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; position: relative; z-index: 2; }
         .pts-chip {
             min-height: 41px;
             border-radius: 12px;
@@ -1448,42 +1542,79 @@
             color: #fff4c2;
         }
 
-        /* 25 WEEKS TIMELINE CARDS + DETAIL INSPECTOR */
-        .week-inspector-card {
-            background: linear-gradient(145deg, rgba(96, 10, 28, 0.92), rgba(28, 3, 9, 0.97));
-            border: 1px solid rgba(255, 209, 102, 0.62);
-            border-radius: 18px;
-            padding: 13px 14px;
-            margin-bottom: 10px;
-            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 246, 204, 0.22);
+        /* SMART SEASON TIMELINE (FILTER PILLS + HORIZONTAL PILL TRACK + HERO WEEK CARD) */
+        .week-filter-row {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+            scrollbar-width: none;
         }
-        .weeks-25-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .week-mini-box {
-            background: rgba(44, 5, 14, 0.9);
+        .week-filter-row::-webkit-scrollbar { display: none; }
+        .week-filter-chip {
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            background: rgba(255, 209, 102, 0.1);
+            border: 1px solid rgba(255, 209, 102, 0.35);
+            color: #f3c6cf;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.14s var(--spring-tactile);
+        }
+        .week-filter-chip.active {
+            background: linear-gradient(135deg, #fff4c2, #ffd166);
+            color: #240208;
+            border-color: #fff8d6;
+            font-weight: 800;
+        }
+
+        .week-pill-strip {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scroll-snap-type: x proximity;
+            padding: 4px 2px 10px;
+            margin-bottom: 8px;
+        }
+        .week-pill-item {
+            scroll-snap-align: center;
+            min-width: 56px;
+            padding: 8px 10px;
+            border-radius: 14px;
+            background: rgba(36, 4, 12, 0.88);
             border: 1px solid rgba(255, 209, 102, 0.34);
-            border-radius: 16px;
-            padding: 11px 8px;
+            color: #f3c6cf;
             text-align: center;
             cursor: pointer;
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32);
-            transition: transform 0.14s var(--spring-tactile), border-color 0.16s ease, background 0.16s ease;
+            flex-shrink: 0;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 246, 204, 0.12);
+            transition: transform 0.15s var(--spring-tactile), border-color 0.16s ease, background 0.16s ease;
         }
-        .week-mini-box:active { transform: scale(0.93); }
-        .week-mini-box.is-current {
-            border: 1.5px solid #fff1b8;
-            background: linear-gradient(145deg, rgba(164, 14, 43, 0.95), rgba(66, 6, 18, 0.97));
-            box-shadow: 0 10px 22px rgba(255, 209, 102, 0.26);
+        .week-pill-item:active { transform: scale(0.9); }
+        .week-pill-item.is-current {
+            border: 1.5px solid #ffd166;
+            background: linear-gradient(150deg, rgba(164, 14, 43, 0.94), rgba(54, 4, 14, 0.97));
+            color: #fff8d6;
+            transform: scale(1.05);
         }
-        .week-mini-box.is-selected:not(.is-current) {
-            border-color: #ffd166;
-            background: rgba(88, 9, 25, 0.95);
+        .week-pill-item.is-selected:not(.is-current) {
+            border-color: #fff4c2;
+            background: rgba(96, 10, 28, 0.92);
+            color: #fff8d6;
         }
-        .week-mini-num {
-            font-size: 13px;
-            font-weight: 800;
-            color: #fff6cc;
+        .week-pill-num { font-size: 12px; font-weight: 800; }
+        .week-pill-tag { font-size: 8.5px; opacity: 0.8; margin-top: 2px; font-weight: 600; }
+
+        .week-inspector-card {
+            background: linear-gradient(150deg, rgba(112, 11, 31, 0.92), rgba(26, 2, 8, 0.98));
+            border: 1px solid rgba(255, 209, 102, 0.65);
+            border-radius: 22px;
+            padding: 16px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 246, 204, 0.26);
         }
-        .week-mini-type { font-size: 9.5px; color: #f3c6cf; margin-top: 3px; font-weight: 600; }
 
         /* CUSTOM GOLD VECTOR SVG BOTTOM NAVIGATION BAR */
         .gv-bottom-nav {
@@ -1812,12 +1943,12 @@
 
     <!-- GOLDENVISION NATIVE APP -->
     <div class="gv-fullscreen-stage" id="gvStageModal">
-        <!-- HIGH-CRAFT VELVET CURTAIN -->
+        <!-- FABRIC-TEXTURED VELVET CURTAIN -->
         <div class="gv-curtain-stage" id="gvCurtainStage">
             <div class="gv-curtain-beam"></div>
             <div class="gv-curtain-pelmet"></div>
-            <div class="gv-curtain-left"><div class="gv-curtain-tassel"></div></div>
-            <div class="gv-curtain-right"><div class="gv-curtain-tassel"></div></div>
+            <div class="gv-curtain-left"><div class="gv-curtain-fabric-weave"></div><div class="gv-curtain-tassel"></div></div>
+            <div class="gv-curtain-right"><div class="gv-curtain-fabric-weave"></div><div class="gv-curtain-tassel"></div></div>
         </div>
 
         <!-- TOP APP HEADER -->
@@ -1866,11 +1997,11 @@
                     <div class="gv-lock-badge-icon" id="gvLockIcon">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffd166" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     </div>
-                    <div style="flex:1; min-width:0;">
+                    <div style="flex:1; min-width:0; position:relative; z-index:2;">
                         <div style="font-size:14px; font-weight:800; color:#fff6cc;">Haftalık Sahne Seçimin</div>
                         <div class="palace-muted" id="gvMyEntrySummary" style="margin-top:2px;">Sahnedeki yerin hazır — ülkene şarkını seç.</div>
                     </div>
-                    <div style="font-size:18px; color:#ffd166; font-weight:800;">›</div>
+                    <div style="font-size:18px; color:#ffd166; font-weight:800; position:relative; z-index:2;">›</div>
                 </div>
 
                 <!-- AKSİYON KARTLARI -->
@@ -1939,20 +2070,20 @@
                 <div id="gvPlaylistContainer" style="display:flex; flex-direction:column; gap:9px;"></div>
             </div>
 
-            <!-- TAB 3: OYLA -->
+            <!-- TAB 3: OYLA (STICKY POINT DOCK + TWO-STEP STAMP + LIVE BALLOT ORDER) -->
             <div class="gv-panel" id="panel-oylama">
                 <div class="vote-vault-card">
                     <div class="vote-vault-top">
                         <div>
-                            <div class="palace-card-title" style="margin-bottom:2px;">Eurovision Puan Kasası</div>
-                            <div style="font-size:10.5px; color:#ffd6de;" id="gvVotingSubNote">Her puan yalnızca tek bir ülkeye verilir.</div>
+                            <div class="palace-card-title" style="margin-bottom:2px;">Eurovision Puan Tepsisi</div>
+                            <div style="font-size:10.5px; color:#ffd6de;" id="gvVotingSubNote">Puan rozetini seçip karta dokun veya alttan puan ver.</div>
                         </div>
                         <div class="num-tab" style="font-size:11.5px; font-weight:800; color:#240208; background:linear-gradient(135deg,#fff4c2,#ffd166); padding:5px 10px; border-radius:10px;" id="gvVoteCounterBadge">0 / 0</div>
                     </div>
                     <div class="vote-vault-chips num-tab" id="gvVaultRemainingChips"></div>
                 </div>
                 <div id="gvVotingListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
-                <button class="palace-gold-btn tactile-surface" onclick="sendGvBallot(this)">Oylarımı Mühürle</button>
+                <button class="palace-gold-btn tactile-surface" id="gvSealBallotBtn" onclick="sendGvBallot(this)">Oylarımı Mühürle</button>
             </div>
 
             <!-- TAB 4: MATRİS & LİDERLİK -->
@@ -1973,20 +2104,28 @@
                 </div>
             </div>
 
-            <!-- TAB 5: HAFTALAR -->
+            <!-- TAB 5: HAFTALAR (SMART SEASON TIMELINE) -->
             <div class="gv-panel" id="panel-sezon">
                 <div class="palace-card">
-                    <div class="palace-card-title">25 Haftalık Sezon Takvimi</div>
-                    <div class="palace-muted" style="margin-bottom:10px;">Bir haftaya dokunarak konseptini ve kurallarını inceleyebilirsin.</div>
-                    <div class="week-inspector-card" id="gvWeekInspectorCard">
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
-                            <span class="num-tab" style="font-size:13px; font-weight:800; color:#fff8d6;" id="gvInspectedWeekTitle">Hafta 1</span>
-                            <span style="font-size:10px; font-weight:700; color:#ffd166; background:rgba(255,209,102,0.16); padding:3px 9px; border-radius:8px; border:1px solid rgba(255,209,102,0.45);" id="gvInspectedWeekBadge">Aktif</span>
-                        </div>
-                        <div style="font-size:12px; font-weight:700; color:#ffd166;" id="gvInspectedWeekConcept">Konsept bilgisi</div>
-                        <div class="palace-muted" style="margin-top:4px;" id="gvInspectedWeekRule">Kural detayı</div>
+                    <div class="palace-card-title" style="margin-bottom:4px;">25 Haftalık Sezon Yolculuğu</div>
+                    <div class="palace-muted" style="margin-bottom:10px;">Şeritten bir hafta seçerek o haftanın sahne detayını incele.</div>
+
+                    <div class="week-filter-row" id="gvWeekFilterRow">
+                        <button class="week-filter-chip active" data-filter="all" onclick="setWeekFilter('all', this)">Tümü (25)</button>
+                        <button class="week-filter-chip" data-filter="special" onclick="setWeekFilter('special', this)">Özel Haftalar</button>
+                        <button class="week-filter-chip" data-filter="pinned" onclick="setWeekFilter('pinned', this)">Çakılı Haftalar</button>
                     </div>
-                    <div class="weeks-25-grid" id="gv25WeeksGrid"></div>
+
+                    <div class="week-pill-strip num-tab" id="gv25WeeksGrid"></div>
+
+                    <div class="week-inspector-card" id="gvWeekInspectorCard">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+                            <span class="num-tab" style="font-size:15px; font-weight:800; color:#fff8d6;" id="gvInspectedWeekTitle">Hafta 1</span>
+                            <span style="font-size:10.5px; font-weight:700; color:#ffd166; background:rgba(255,209,102,0.16); padding:3px 10px; border-radius:9px; border:1px solid rgba(255,209,102,0.45);" id="gvInspectedWeekBadge">Aktif</span>
+                        </div>
+                        <div style="font-size:13px; font-weight:700; color:#ffd166;" id="gvInspectedWeekConcept">Konsept bilgisi</div>
+                        <div class="palace-muted" style="margin-top:5px;" id="gvInspectedWeekRule">Kural detayı</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2136,7 +2275,20 @@
                 <input class="gv-input" id="gvArtistInput" placeholder="Şarkıcı / Sanatçı">
                 <input class="gv-input" id="gvSongInput" placeholder="Şarkı Adı">
                 <input class="gv-input" id="gvSongUrlInput" placeholder="Şarkı Bağlantısı (YouTube / Spotify)">
-                <input class="gv-input" id="gvCoverImageInput" placeholder="Sanatçı / Şarkı Görseli veya GIF URL (Opsiyonel)">
+
+                <div class="sheet-media-box">
+                    <div style="font-size:11px; font-weight:700; color:#fff4c2;">Sanatçı / Şarkı Görseli veya GIF (Dosya veya URL)</div>
+                    <div class="sheet-media-row">
+                        <div class="sheet-media-thumb" id="gvSheetImgThumb">🏳️</div>
+                        <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:5px;">
+                            <button type="button" class="sp-pill-btn tactile-surface" style="width:fit-content; touch-action:auto;" onclick="triggerSheetImgPicker()">Dosyalardan Resim Seç</button>
+                            <div id="gvSheetImgFileName" style="font-size:10px; color:#f3c6cf; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Dosya seçilmedi</div>
+                        </div>
+                    </div>
+                    <input type="file" id="gvCoverFileInput" accept="image/*,.png,.jpg,.jpeg,.webp,.gif" style="display:none; touch-action:auto;" onchange="onSheetImagePicked(this)">
+                    <input class="gv-input" id="gvCoverImageInput" placeholder="Veya Görsel / GIF URL yapıştır" style="margin-bottom:0;" oninput="onSheetImageUrlTyped(this.value)">
+                </div>
+
                 <div style="display:grid; grid-template-columns: 1fr 118px; gap:8px;">
                     <input class="gv-input num-tab" type="number" step="0.1" id="gvViewsAmountInput" placeholder="İzlenme (Örn: 42.5)">
                     <select class="gv-select" id="gvViewsUnitSelect">
@@ -2212,11 +2364,17 @@
             } catch (e) {}
         }
 
-        /* TACTILE GOLD RIPPLE & 3D TILT PHYSICS */
+        /* TACTILE GOLD RIPPLE + POINTER SPECULAR SPOTLIGHT + 3D TILT */
         document.addEventListener('pointerdown', (e) => {
             const target = e.target.closest('.tactile-surface');
             if (!target) return;
             const rect = target.getBoundingClientRect();
+            const px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+            const py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+            target.style.setProperty('--mx', `${px.toFixed(1)}%`);
+            target.style.setProperty('--my', `${py.toFixed(1)}%`);
+            target.classList.add('is-touched');
+
             const size = Math.max(rect.width, rect.height);
             const ripple = document.createElement('span');
             ripple.className = 'gold-ripple-wave';
@@ -2227,13 +2385,30 @@
             setTimeout(() => ripple.remove(), 600);
         }, { passive: true });
 
+        document.addEventListener('pointermove', (e) => {
+            const target = e.target.closest('.tactile-surface.is-touched');
+            if (!target) return;
+            const rect = target.getBoundingClientRect();
+            const px = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+            const py = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+            target.style.setProperty('--mx', `${px.toFixed(1)}%`);
+            target.style.setProperty('--my', `${py.toFixed(1)}%`);
+        }, { passive: true });
+
+        const clearTouchedState = (e) => {
+            const target = e.target && e.target.closest ? e.target.closest('.tactile-surface.is-touched') : null;
+            if (target) target.classList.remove('is-touched');
+        };
+        document.addEventListener('pointerup', clearTouchedState, { passive: true });
+        document.addEventListener('pointercancel', clearTouchedState, { passive: true });
+
         const heroCardEl = document.getElementById('gvHero3dCard');
         if (heroCardEl) {
             heroCardEl.addEventListener('pointermove', (e) => {
                 const rect = heroCardEl.getBoundingClientRect();
                 const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
                 const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-                heroCardEl.style.transform = `perspective(950px) rotateX(${(-ny * 4).toFixed(2)}deg) rotateY(${(nx * 5).toFixed(2)}deg) scale(0.992)`;
+                heroCardEl.style.transform = `perspective(950px) rotateX(${(-ny * 4.5).toFixed(2)}deg) rotateY(${(nx * 5.5).toFixed(2)}deg) scale(0.992)`;
             }, { passive: true });
             const resetHeroTilt = () => { heroCardEl.style.transform = ''; };
             heroCardEl.addEventListener('pointerup', resetHeroTilt, { passive: true });
@@ -2259,10 +2434,11 @@
 
         function renderBadgeMediaHtml(item) {
             const imgUrl = getEntryMediaUrl(item);
+            const fallbackFlag = escapeHtml((item && item.flag) || '🏳️');
             if (imgUrl) {
-                return `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.country || '')}" onerror="this.remove();">`;
+                return `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.country || '')}" onerror="this.parentElement.textContent='${fallbackFlag}';">`;
             }
-            return escapeHtml((item && item.flag) || '🏳️');
+            return fallbackFlag;
         }
 
         let currentMemberPage = 0;
@@ -2271,6 +2447,8 @@
         let festivalCompletedLocally = false;
         let customOrderIds = [];
         let inspectedWeekNumber = null;
+        let activeWeekFilter = 'all';
+        let armedDockPoints = null;
 
         function applyCustomTrackOrder(entries) {
             const list = [...(entries || [])];
@@ -2395,6 +2573,55 @@
             const sheetCard = document.getElementById('gvEntrySheetCard');
             sheetCard.style.transform = '';
             document.getElementById('gvEntrySheet').classList.remove('open');
+        }
+
+        function triggerSheetImgPicker() {
+            triggerHaptic('light');
+            playMlSfx('tap');
+            const inp = document.getElementById('gvCoverFileInput');
+            if (!inp) return;
+            try { inp.value = ""; inp.click(); } catch (e) {}
+        }
+
+        function onSheetImagePicked(inputEl) {
+            const lbl = document.getElementById('gvSheetImgFileName');
+            const thumb = document.getElementById('gvSheetImgThumb');
+            if (!inputEl || !inputEl.files || !inputEl.files[0]) {
+                if (lbl) lbl.innerText = "Dosya seçilmedi";
+                return;
+            }
+            const f = inputEl.files[0];
+            if (f.size > 10 * 1024 * 1024) {
+                triggerHaptic('error');
+                alert("Seçilen görsel 10 MB sınırını aşıyor!");
+                inputEl.value = "";
+                if (lbl) lbl.innerText = "Dosya seçilmedi";
+                return;
+            }
+            if (lbl) lbl.innerText = f.name;
+            if (thumb) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    if (ev.target && ev.target.result) {
+                        thumb.innerHTML = `<img src="${ev.target.result}" alt="Önizleme">`;
+                    }
+                };
+                reader.readAsDataURL(f);
+            }
+            triggerHaptic('selection');
+            showGlitterToast(`Görsel seçildi: ${f.name}`);
+        }
+
+        function onSheetImageUrlTyped(urlVal) {
+            const thumb = document.getElementById('gvSheetImgThumb');
+            if (!thumb) return;
+            const cleanUrl = String(urlVal || "").trim();
+            const flagVal = document.getElementById('gvAutoFlagBox')?.value || "🏳️";
+            if (cleanUrl) {
+                thumb.innerHTML = `<img src="${escapeHtml(cleanUrl)}" alt="" onerror="this.parentElement.textContent='${escapeHtml(flagVal)}';">`;
+            } else {
+                thumb.textContent = flagVal;
+            }
         }
 
         let sheetStartY = 0;
@@ -2602,9 +2829,10 @@
             const startSec = Math.max(0, Number(track.clip_start_sec || 0));
             const durSec = Math.max(1, Number(track.clip_duration_sec || 20));
             const clipBadge = `<div class="gv-fp-clip-tag num-tab">Kesit: ${startSec} sn → +${durSec} sn</div>`;
+            const fallbackHero = `<div class="gv-fp-flag-hero">${escapeHtml(track.flag || '🏳️')}</div>${clipBadge}`;
             artBox.innerHTML = imgUrl
-                ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(track.country)}">${clipBadge}`
-                : `<div class="gv-fp-flag-hero">${escapeHtml(track.flag || '🏳️')}</div>${clipBadge}`;
+                ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(track.country)}" onerror="this.parentElement.innerHTML='${fallbackHero.replace(/"/g, '&quot;')}';">${clipBadge}`
+                : fallbackHero;
 
             document.getElementById('fpCountryHeader').innerText = `${track.flag || ''} ${track.country}`;
             document.getElementById('fpSongTitle').innerText = track.song || "Şarkı";
@@ -2622,7 +2850,16 @@
             playSongByIndex(idx, { isClip: true, clipDurationSec: Number(track.clip_duration_sec || 20) });
         }
 
-        /* HORIZONTAL TAB SWIPE INSIDE GOLDENVISION */
+        function playEntryClipById(entryId) {
+            const entries = applyCustomTrackOrder((gvOverviewData && gvOverviewData.entries) || []);
+            const idx = entries.findIndex(e => Number(e.entry_id) === Number(entryId));
+            if (idx === -1) return;
+            activeTrackList = entries;
+            const tr = entries[idx];
+            playSongByIndex(idx, { isClip: true, clipDurationSec: Number(tr.clip_duration_sec || 20) });
+        }
+
+        /* HORIZONTAL TAB SWIPE INSIDE GOLDENVISION (NO BLANK FLASH) */
         const GV_TAB_ORDER = ['sahne', 'sarkilar', 'oylama', 'tablo', 'sezon'];
         let currentGvTab = 'sahne';
         let gvSwipeX = 0;
@@ -2752,7 +2989,14 @@
 
         function syncAutoFlag() {
             const val = document.getElementById('gvPrimaryCountryInput').value;
-            document.getElementById('gvAutoFlagBox').value = resolveCountryFlag(val);
+            const flag = resolveCountryFlag(val);
+            document.getElementById('gvAutoFlagBox').value = flag;
+            const urlVal = document.getElementById('gvCoverImageInput')?.value.trim();
+            const fileInp = document.getElementById('gvCoverFileInput');
+            if (!urlVal && (!fileInp || !fileInp.files || !fileInp.files[0])) {
+                const thumb = document.getElementById('gvSheetImgThumb');
+                if (thumb) thumb.textContent = flag;
+            }
         }
 
         let soundEnabled = true;
@@ -2789,7 +3033,12 @@
                 playTone(783.99, 0.55, 'sine', 0.44, 0.13);
             }
             else if (kind === 'seal') { playTone(440, 0.09, 'square', 0, 0.11); playTone(880, 0.2, 'triangle', 0.07, 0.15); }
-            else if (kind === 'twelve') { playTone(587.33, 0.11, 'triangle', 0, 0.15); playTone(783.99, 0.11, 'triangle', 0.07, 0.15); playTone(1046.5, 0.26, 'sine', 0.14, 0.17); }
+            else if (kind === 'twelve') {
+                playTone(587.33, 0.11, 'triangle', 0, 0.15);
+                playTone(783.99, 0.11, 'triangle', 0.07, 0.15);
+                playTone(1046.5, 0.26, 'sine', 0.14, 0.17);
+                setTimeout(() => { triggerHaptic('light'); }, 65);
+            }
             else if (kind === 'tap') { playTone(620, 0.05, 'sine', 0, 0.08); }
             else if (kind === 'error') { playTone(210, 0.14, 'sawtooth', 0, 0.13); playTone(165, 0.18, 'sawtooth', 0.1, 0.13); }
         }
@@ -2866,7 +3115,7 @@
             document.getElementById('spotifyDockPlayer').classList.add('open');
             document.getElementById('gvScrollBody').classList.add('has-player');
             document.getElementById('spNowTitle').innerText = `${track.flag || '🏳️'} ${track.country} — ${track.song}`;
-            document.getElementById('spNowSub').innerText = `${track.artist}${sharer ? ` • ${sharer}` : ''}${options.isClip ? ` • Final Kesiti (${options.clipDurationSec || 20} sn)` : ''}`;
+            document.getElementById('spNowSub').innerText = `${track.artist}${sharer ? ` • ${sharer}` : ''}${options.isClip ? ` • Kesit (${options.clipDurationSec || 20} sn)` : ''}`;
             document.getElementById('spPlayPauseBtn').innerText = "⏸";
             document.getElementById('fpPlayPauseBtn').innerText = "⏸";
 
@@ -3010,6 +3259,7 @@
                     const imgEl = document.createElement('img');
                     imgEl.className = 'sp-editorial-bg-img';
                     imgEl.src = bgUrl;
+                    imgEl.onerror = function() { this.remove(); };
                     heroStage.prepend(imgEl);
                 }
                 document.getElementById('spStageHeroTitle').innerText = `${featured.flag || ''} ${featured.country} — ${featured.song}`;
@@ -3137,6 +3387,15 @@
             return `${wt} • ${cp}`;
         }
 
+        function setWeekFilter(filterKey, btnEl) {
+            activeWeekFilter = filterKey || 'all';
+            triggerHaptic('selection');
+            playMlSfx('tap');
+            document.querySelectorAll('#gvWeekFilterRow .week-filter-chip').forEach(c => c.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderWeeksTimeline();
+        }
+
         function inspectWeek(weekNum) {
             const weeks = (gvOverviewData && gvOverviewData.weeks) || [];
             const activeWeek = Number((gvOverviewData && gvOverviewData.current_week) || 1);
@@ -3146,14 +3405,58 @@
             playMlSfx('tap');
 
             const isCur = inspectedWeekNumber === activeWeek;
+            const isPast = inspectedWeekNumber < activeWeek;
             document.getElementById('gvInspectedWeekTitle').innerText = `Hafta ${inspectedWeekNumber}`;
-            document.getElementById('gvInspectedWeekBadge').innerText = isCur ? "Aktif Sahne" : (target.week_type || "Sezon Haftası");
+            document.getElementById('gvInspectedWeekBadge').innerText = isCur ? "Aktif Hafta" : (isPast ? "Tamamlandı ✓" : (target.week_type || "Sezon"));
             document.getElementById('gvInspectedWeekConcept').innerText = cleanConceptHeading(target.week_type, target.concept);
             document.getElementById('gvInspectedWeekRule').innerText = target.rule_note || "Bu hafta için ek kural bulunmuyor.";
 
-            document.querySelectorAll('#gv25WeeksGrid .week-mini-box').forEach(box => {
-                box.classList.toggle('is-selected', Number(box.dataset.week) === inspectedWeekNumber);
+            document.querySelectorAll('#gv25WeeksGrid .week-pill-item').forEach(pill => {
+                pill.classList.toggle('is-selected', Number(pill.dataset.week) === inspectedWeekNumber);
             });
+        }
+
+        function renderWeeksTimeline() {
+            const weeksList = (gvOverviewData && gvOverviewData.weeks) || [];
+            const activeWeek = Number((gvOverviewData && gvOverviewData.current_week) || 1);
+            if (inspectedWeekNumber === null) inspectedWeekNumber = activeWeek;
+
+            const filtered = weeksList.filter(w => {
+                const wt = String(w.week_type || '').toUpperCase();
+                if (activeWeekFilter === 'special') return wt.includes('ÖZEL') || wt.includes('ÇİFT') || wt.includes('CHANCE');
+                if (activeWeekFilter === 'pinned') return wt.includes('ÇAKILI');
+                return true;
+            });
+
+            const stripEl = document.getElementById('gv25WeeksGrid');
+            stripEl.innerHTML = filtered.map(w => {
+                const wNum = Number(w.week);
+                const isCur = wNum === activeWeek;
+                const isSel = wNum === Number(inspectedWeekNumber);
+                const isPast = wNum < activeWeek;
+                return `
+                    <div class="week-pill-item tactile-surface ${isCur ? 'is-current' : ''} ${isSel ? 'is-selected' : ''}" data-week="${wNum}" onclick="inspectWeek(${wNum})">
+                        <div class="week-pill-num">H${wNum}</div>
+                        <div class="week-pill-tag">${isCur ? 'CANLI' : (isPast ? '✓' : 'SIRADA')}</div>
+                    </div>
+                `;
+            }).join('') || `<div class="palace-muted">Bu filtreye uygun hafta bulunmuyor.</div>`;
+
+            inspectWeek(inspectedWeekNumber);
+        }
+
+        function armDockPoint(pt) {
+            triggerHaptic('selection');
+            playMlSfx('tap');
+            armedDockPoints = (armedDockPoints === Number(pt)) ? null : Number(pt);
+            if (gvOverviewData) renderGoldenVision(gvOverviewData);
+        }
+
+        function onVoteCardSurfaceClick(entryId, isOwn) {
+            if (isOwn || armedDockPoints === null) return;
+            pickBallotPoints(entryId, armedDockPoints);
+            armedDockPoints = null;
+            if (gvOverviewData) renderGoldenVision(gvOverviewData);
         }
 
         function renderGoldenVision(data) {
@@ -3212,66 +3515,64 @@
 
             const votingContainer = document.getElementById('gvVotingListContainer');
             const vaultChipsEl = document.getElementById('gvVaultRemainingChips');
+            const sealBtn = document.getElementById('gvSealBallotBtn');
             const entries = applyCustomTrackOrder(data.entries || []);
             if (!entries.length) {
                 document.getElementById('gvVoteCounterBadge').innerText = "0 / 0";
                 vaultChipsEl.innerHTML = `<span class="vault-pt-pill">Oylama bekleniyor</span>`;
                 votingContainer.innerHTML = `<div class="palace-card"><div class="palace-muted">Oylamaya açık sahne performansı bulunmuyor.</div></div>`;
+                if (sealBtn) sealBtn.disabled = true;
             } else {
                 const fullScale = [12, 10, 8, 7, 6, 5, 4, 3, 2, 1];
                 const votableCount = entries.filter(e => Number(e.user_id) !== Number(memberUser.id)).length;
                 const activeScale = votableCount > 0 ? fullScale.slice(0, Math.min(fullScale.length, votableCount)) : fullScale;
                 const assignedValues = new Set(Object.values(draftAllocations).map(Number));
+                if (armedDockPoints !== null && assignedValues.has(armedDockPoints)) {
+                    armedDockPoints = null;
+                }
                 document.getElementById('gvVoteCounterBadge').innerText = `${assignedValues.size} / ${activeScale.length}`;
-                document.getElementById('gvVotingSubNote').innerText = `${activeScale.length} farklı ülkeye puan dağıtabilirsin`;
+                document.getElementById('gvVotingSubNote').innerText = armedDockPoints !== null
+                    ? `${armedDockPoints} Puan seçildi — şimdi bir şarkı kartına dokun`
+                    : `${activeScale.length} farklı ülkeye puan dağıtabilirsin`;
 
-                vaultChipsEl.innerHTML = activeScale.map(pt =>
-                    `<span class="vault-pt-pill ${assignedValues.has(pt) ? 'used' : ''}">${pt}P</span>`
-                ).join('');
+                vaultChipsEl.innerHTML = activeScale.map(pt => {
+                    const isUsed = assignedValues.has(pt);
+                    const isArmed = armedDockPoints === pt;
+                    return `<button type="button" class="vault-pt-pill ${isUsed ? 'used' : ''} ${isArmed ? 'armed' : ''}" onclick="armDockPoint(${pt})">${pt}P</button>`;
+                }).join('');
 
-                votingContainer.innerHTML = entries.map(ev => {
+                const sortedVoteEntries = [...entries].sort((a, b) => (Number(draftAllocations[b.entry_id] || 0) - Number(draftAllocations[a.entry_id] || 0)));
+
+                votingContainer.innerHTML = sortedVoteEntries.map(ev => {
                     const isOwn = Number(ev.user_id) === Number(memberUser.id);
                     const currentPts = draftAllocations[ev.entry_id] || 0;
                     const sharer = revealed ? formatSharerLabel(ev) : "";
                     const chips = activeScale.map(p => {
                         const sel = currentPts === p ? 'selected' : '';
                         const dis = isOwn ? 'disabled style="opacity:0.28;"' : '';
-                        return `<button class="pts-chip tactile-surface num-tab ${sel}" ${dis} onclick="pickBallotPoints(${ev.entry_id}, ${p})">${p}</button>`;
+                        return `<button type="button" class="pts-chip tactile-surface num-tab ${sel}" ${dis} onclick="event.stopPropagation(); pickBallotPoints(${ev.entry_id}, ${p})">${p}</button>`;
                     }).join('');
                     return `
-                        <div class="vote-entry-card ${currentPts ? 'has-points' : ''}">
+                        <div class="vote-entry-card tactile-surface ${currentPts ? 'has-points' : ''} ${(!isOwn && armedDockPoints !== null) ? 'can-stamp' : ''}" onclick="onVoteCardSurfaceClick(${ev.entry_id}, ${isOwn})">
                             <div class="vote-entry-top">
                                 <div class="vote-entry-left">
-                                    <div class="track-flag-badge" style="width:42px;height:42px;">${renderBadgeMediaHtml(ev)}</div>
+                                    <div class="track-flag-badge" style="width:44px;height:44px;" onclick="event.stopPropagation(); playEntryClipById(${ev.entry_id});" title="Kesiti Dinle">${renderBadgeMediaHtml(ev)}</div>
                                     <div style="min-width:0; flex:1;">
                                         <div class="vote-song-title">${escapeHtml(ev.country)} — ${escapeHtml(ev.song)} ${isOwn ? '(Senin Ülken)' : ''}</div>
                                         <div class="vote-artist-sub">${escapeHtml(ev.artist)}${sharer ? ` • ${escapeHtml(sharer)}` : ''}</div>
                                     </div>
                                 </div>
-                                <div class="vote-assigned-badge num-tab">${currentPts ? currentPts + ' Puan' : 'Bekliyor'}</div>
+                                <div class="vote-assigned-badge num-tab">${currentPts ? currentPts + ' Puan' : (armedDockPoints !== null && !isOwn ? armedDockPoints + 'P Ver' : 'Bekliyor')}</div>
                             </div>
                             <div class="pts-chip-row">${chips}</div>
                         </div>
                     `;
                 }).join('');
+                if (sealBtn) sealBtn.disabled = assignedValues.size === 0;
             }
 
             renderScoreMatrixAndRanking(data.ranking || [], data.comments || [], revealed);
-
-            const weeksList = data.weeks || [];
-            if (inspectedWeekNumber === null) inspectedWeekNumber = Number(week);
-            document.getElementById('gv25WeeksGrid').innerHTML = weeksList.map(w => {
-                const wNum = Number(w.week);
-                const isCur = wNum === Number(week);
-                const isSel = wNum === Number(inspectedWeekNumber);
-                return `
-                    <div class="week-mini-box tactile-surface ${isCur ? 'is-current' : ''} ${isSel ? 'is-selected' : ''}" data-week="${wNum}" onclick="inspectWeek(${wNum})">
-                        <div class="week-mini-num">Hafta ${wNum}</div>
-                        <div class="week-mini-type">${escapeHtml(w.week_type)}</div>
-                    </div>
-                `;
-            }).join('');
-            inspectWeek(inspectedWeekNumber);
+            renderWeeksTimeline();
 
             if (st.grand_finale_triggered && !festivalAutoShown && (data.ranking || []).length > 0) {
                 festivalAutoShown = true;
@@ -3294,12 +3595,27 @@
         }
 
         async function sendGvEntry(btn) {
-            if (btn) btn.disabled = true;
+            const origText = btn ? btn.innerText : '';
+            if (btn) { btn.disabled = true; btn.innerText = "Gönderiliyor..."; }
             try {
                 const rawCountries = document.getElementById('gvCountriesInput').value.trim();
                 const country = document.getElementById('gvPrimaryCountryInput').value.trim();
                 const flag = (document.getElementById('gvAutoFlagBox').value || resolveCountryFlag(country) || "🏳️").trim();
-                const coverImage = document.getElementById('gvCoverImageInput').value.trim();
+                let coverImage = document.getElementById('gvCoverImageInput').value.trim();
+
+                const coverFileInp = document.getElementById('gvCoverFileInput');
+                if (coverFileInp && coverFileInp.files && coverFileInp.files[0]) {
+                    const fd = new FormData();
+                    fd.append("user_id", String(memberUser.id));
+                    fd.append("cover_file", coverFileInp.files[0]);
+                    const upRes = await fetch('/api/goldenvision/upload-cover', { method: 'POST', body: fd });
+                    if (upRes.ok) {
+                        const upData = await upRes.json();
+                        if (upData.success && upData.cover_image) {
+                            coverImage = upData.cover_image;
+                        }
+                    }
+                }
 
                 const res = await fetch('/api/goldenvision/entry', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -3331,7 +3647,7 @@
                 showGlitterToast("Sahne başvurun gizli kilide alındı");
                 await refreshGoldenVision(false);
             } finally {
-                if (btn) btn.disabled = false;
+                if (btn) { btn.disabled = false; btn.innerText = origText; }
             }
         }
 
@@ -3546,11 +3862,12 @@
             const startSec = Math.max(0, Number(item.clip_start_sec || 0));
             const durSec = Math.max(1, Number(item.clip_duration_sec || 20));
             const imgUrl = getEntryMediaUrl(item);
+            const fallbackWave = `<div class="reveal-flag-wave">${escapeHtml(item.flag || '🏳️')}</div>`;
 
             document.getElementById('revRankBadge').innerText = isFirstPlace ? "#1 Gala Şampiyonu" : `Sıralama #${rankNumber}`;
             document.getElementById('revMediaBox').innerHTML = imgUrl
-                ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.country)}">`
-                : `<div class="reveal-flag-wave">${escapeHtml(item.flag || '🏳️')}</div>`;
+                ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.country)}" onerror="this.parentElement.innerHTML='${fallbackWave.replace(/"/g, '&quot;')}';">`
+                : fallbackWave;
             document.getElementById('revUserProfile').innerText = profileName;
             document.getElementById('revUserHandle').innerText = handleText;
             document.getElementById('revCountryLine').innerText = `${item.country} • "${item.song}" (${item.artist})`;
