@@ -84,6 +84,7 @@ gv_comments_col = _CollectionProxy("goldenvision_comments")
 gv_bans_col = _CollectionProxy("goldenvision_bans")
 gv_hosts_col = _CollectionProxy("goldenvision_hosts")
 gv_audio_col = _CollectionProxy("goldenvision_audio")
+gv_covers_col = _CollectionProxy("goldenvision_covers")
 
 ml_state_col = _CollectionProxy("mini_legends_state")
 ml_profiles_col = _CollectionProxy("mini_legends_profiles")
@@ -742,6 +743,35 @@ def reorder_gv_entries(season: int, week: int, entry_ids: list):
         {"$set": {f"stage_order.{w}": clean_ids, "updated_at": _now_str()}},
         upsert=True
     )
+
+
+def save_gv_cover_record(filename: str, img_bytes: bytes, content_type: str = "image/jpeg"):
+    clean_file = (filename or "").strip()
+    if not clean_file or not img_bytes:
+        return
+    try:
+        gv_covers_col.update_one(
+            {"cover_filename": clean_file},
+            {"$set": {
+                "cover_filename": clean_file,
+                "content_type": content_type or "image/jpeg",
+                "img_bytes": Binary(img_bytes),
+                "updated_at": _now_str(),
+            }},
+            upsert=True,
+        )
+    except Exception:
+        pass
+
+
+def get_gv_cover_record(filename: str) -> Optional[dict]:
+    clean_file = (filename or "").strip()
+    if not clean_file:
+        return None
+    try:
+        return gv_covers_col.find_one({"cover_filename": clean_file, "img_bytes": {"$exists": True}})
+    except Exception:
+        return None
 
 
 def set_gv_pending_cover_image(season: int, week: int, pending_id: int, cover_image: str):
@@ -1522,6 +1552,7 @@ def init_db():
         gv_bans_col.create_index("user_id", unique=True)
         gv_hosts_col.create_index("user_id", unique=True)
         gv_audio_col.create_index([("season", 1), ("week", 1), ("entry_id", 1)])
+        gv_covers_col.create_index("cover_filename", unique=True)
         ml_profiles_col.create_index("user_id", unique=True)
         ensure_ml_initialized()
         ensure_gw_initialized()
