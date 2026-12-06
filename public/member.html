@@ -34,7 +34,6 @@
             padding: 0;
             font-family: var(--font-sans);
             -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
         }
 
         html, body {
@@ -48,9 +47,14 @@
             -webkit-user-select: none;
         }
 
+        button, a, [role="button"] {
+            touch-action: manipulation;
+        }
+
         input, select, textarea {
             user-select: text;
             -webkit-user-select: text;
+            touch-action: auto;
         }
 
         .num-tab {
@@ -69,12 +73,11 @@
             position: absolute;
             inset: 0;
             pointer-events: none;
-            background: radial-gradient(150px circle at var(--mx) var(--my), rgba(255, 246, 204, 0.2), transparent 68%);
+            background: radial-gradient(150px circle at var(--mx) var(--my), rgba(255, 246, 204, 0.22), transparent 68%);
             opacity: 0;
             transition: opacity 0.18s ease;
             z-index: 3;
         }
-        .tactile-surface:active::before,
         .tactile-surface.is-touched::before {
             opacity: 1;
         }
@@ -206,7 +209,7 @@
             flex: 1;
             display: flex;
             align-items: center;
-            touch-action: pan-y;
+            touch-action: pan-y pinch-zoom;
         }
         .member-pager-track {
             display: flex;
@@ -353,7 +356,7 @@
             pointer-events: none;
         }
 
-        /* FABRIC-TEXTURED ROYAL VELVET CURTAIN ENTRANCE (1.95s GATHER & PART) */
+        /* RICH DRAPED ROYAL VELVET CURTAIN ENTRANCE (2.05s GATHER & PART) */
         .gv-curtain-stage {
             position: fixed;
             inset: 0;
@@ -366,41 +369,49 @@
         .gv-curtain-beam {
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at 50% 42%, rgba(255, 242, 190, 0.58) 0%, rgba(255, 209, 102, 0.16) 42%, transparent 74%);
-            animation: stageBeamSlow 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            background: radial-gradient(circle at 50% 44%, rgba(255, 244, 196, 0.62) 0%, rgba(255, 209, 102, 0.18) 42%, transparent 74%);
+            animation: stageBeamSlow 2.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         @keyframes stageBeamSlow {
-            0% { opacity: 0.95; transform: scale(0.68); }
+            0% { opacity: 0.96; transform: scale(0.68); }
             65% { opacity: 0.88; transform: scale(1.06); }
-            100% { opacity: 0; transform: scale(1.22); }
+            100% { opacity: 0; transform: scale(1.24); }
         }
         .gv-curtain-pelmet {
             position: absolute;
             top: 0;
             left: -4%;
             right: -4%;
-            height: 54px;
+            height: 62px;
             background:
-                repeating-linear-gradient(90deg, rgba(10, 1, 3, 0.45) 0px, rgba(168, 16, 46, 0.25) 18px, rgba(22, 2, 6, 0.55) 36px),
-                linear-gradient(180deg, #7d0821 0%, #3d020f 100%);
-            border-bottom: 1.5px solid rgba(255, 224, 130, 0.88);
-            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.85), inset 0 -4px 12px rgba(0, 0, 0, 0.65);
+                repeating-linear-gradient(
+                    90deg,
+                    rgba(10, 0, 3, 0.65) 0px,
+                    rgba(196, 20, 54, 0.32) 16px,
+                    rgba(255, 232, 155, 0.12) 24px,
+                    rgba(24, 2, 7, 0.72) 40px
+                ),
+                linear-gradient(180deg, #8b0a25 0%, #480312 65%, #240108 100%);
+            border-bottom: 2px solid rgba(255, 224, 130, 0.92);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.9), inset 0 -5px 14px rgba(0, 0, 0, 0.72), inset 0 2px 3px rgba(255, 245, 200, 0.32);
             z-index: 4;
-            animation: pelmetLiftSlow 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: pelmetLiftSlow 1.98s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         .gv-curtain-pelmet::after {
             content: "";
             position: absolute;
             left: 0;
             right: 0;
-            bottom: -7px;
-            height: 7px;
-            background-image: radial-gradient(circle at 4.5px 0, rgba(255, 224, 130, 0.92) 2.2px, transparent 2.6px);
-            background-size: 9px 7px;
+            bottom: -9px;
+            height: 9px;
+            background-image:
+                radial-gradient(circle at 5px 0, rgba(255, 232, 155, 0.95) 2.6px, transparent 3px),
+                linear-gradient(90deg, rgba(255, 209, 102, 0.35), rgba(255, 244, 194, 0.75), rgba(255, 209, 102, 0.35));
+            background-size: 10px 9px;
         }
         @keyframes pelmetLiftSlow {
-            0%, 60% { transform: translateY(0); opacity: 1; }
-            100% { transform: translateY(-115%); opacity: 0; }
+            0%, 62% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-118%); opacity: 0; }
         }
         .gv-curtain-left, .gv-curtain-right {
             position: absolute;
@@ -410,47 +421,72 @@
             background:
                 repeating-linear-gradient(
                     90deg,
-                    rgba(8, 0, 2, 0.72) 0px,
-                    rgba(182, 18, 50, 0.28) 12px,
-                    rgba(255, 214, 222, 0.08) 20px,
-                    rgba(12, 1, 4, 0.78) 34px
+                    rgba(6, 0, 2, 0.82) 0px,
+                    rgba(195, 18, 52, 0.34) 11px,
+                    rgba(255, 236, 179, 0.14) 17px,
+                    rgba(65, 3, 16, 0.55) 24px,
+                    rgba(10, 1, 3, 0.86) 34px
                 ),
-                linear-gradient(180deg, #850923 0%, #440311 52%, #170105 100%);
-            box-shadow: inset 0 0 75px rgba(0, 0, 0, 0.9), 0 0 44px rgba(0, 0, 0, 0.9);
+                linear-gradient(180deg, #8e0a26 0%, #470312 48%, #160105 100%);
+            box-shadow:
+                inset 0 0 85px rgba(0, 0, 0, 0.92),
+                inset 0 18px 34px rgba(0, 0, 0, 0.65),
+                0 0 48px rgba(0, 0, 0, 0.92);
             z-index: 2;
             will-change: transform, opacity;
         }
         .gv-curtain-fabric-weave {
             position: absolute;
             inset: 0;
-            opacity: 0.14;
+            opacity: 0.2;
             mix-blend-mode: overlay;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='64' height='64' filter='url(%23n)' opacity='0.8'/%3E%3C/svg%3E");
+            background-image:
+                repeating-linear-gradient(0deg, rgba(255, 240, 200, 0.08) 0px, rgba(0, 0, 0, 0.18) 2px, transparent 4px),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='72' height='72' filter='url(%23n)' opacity='0.88'/%3E%3C/svg%3E");
             pointer-events: none;
+        }
+        .gv-curtain-gold-trim {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 5px;
+            background: linear-gradient(180deg, #fff6cc 0%, #ffd166 32%, #a97313 68%, #ffe8a3 100%);
+            box-shadow: 0 0 14px rgba(255, 209, 102, 0.65);
         }
         .gv-curtain-left {
             left: 0;
-            border-right: 1.5px solid rgba(255, 224, 130, 0.85);
             transform-origin: top left;
-            animation: velvetSweepLeftSlow 1.92s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
+            animation: velvetSweepLeftSlow 2.02s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
         }
+        .gv-curtain-left .gv-curtain-gold-trim { right: 0; }
         .gv-curtain-right {
             right: 0;
-            border-left: 1.5px solid rgba(255, 224, 130, 0.85);
             transform-origin: top right;
-            animation: velvetSweepRightSlow 1.92s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
+            animation: velvetSweepRightSlow 2.02s cubic-bezier(0.22, 0.88, 0.32, 1) forwards;
         }
+        .gv-curtain-right .gv-curtain-gold-trim { left: 0; }
+        .gv-curtain-tieback {
+            position: absolute;
+            top: 45%;
+            width: 22px;
+            height: 16px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #b7791f, #fff4c2, #ffd166, #9e6b12);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+        }
+        .gv-curtain-left .gv-curtain-tieback { right: 4px; }
+        .gv-curtain-right .gv-curtain-tieback { left: 4px; }
         .gv-curtain-tassel {
             position: absolute;
-            top: 46%;
-            width: 12px;
-            height: 54px;
-            border-radius: 999px;
-            background: linear-gradient(180deg, #fff6cc 0%, #ffd166 55%, #9e6b12 100%);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.72), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+            top: calc(45% + 14px);
+            width: 14px;
+            height: 60px;
+            border-radius: 6px 6px 14px 14px;
+            background: repeating-linear-gradient(90deg, #b7791f 0px, #fff6cc 2px, #d4961e 4px);
+            box-shadow: 0 7px 16px rgba(0, 0, 0, 0.78), inset 0 1px 1px rgba(255, 255, 255, 0.7);
         }
-        .gv-curtain-left .gv-curtain-tassel { right: 9px; }
-        .gv-curtain-right .gv-curtain-tassel { left: 9px; }
+        .gv-curtain-left .gv-curtain-tassel { right: 8px; }
+        .gv-curtain-right .gv-curtain-tassel { left: 8px; }
         @keyframes velvetSweepLeftSlow {
             0% { transform: translateX(0) skewX(0deg) scaleX(1); opacity: 1; }
             24% { transform: translateX(-6%) skewX(-2deg) scaleX(0.96); opacity: 1; }
@@ -568,6 +604,7 @@
             flex: 1;
             overflow-y: auto;
             overscroll-behavior: contain;
+            touch-action: pan-y pinch-zoom;
             padding: 14px 14px 100px;
             display: flex;
             flex-direction: column;
@@ -1117,6 +1154,7 @@
             flex: 1;
             overflow-y: auto;
             overscroll-behavior: contain;
+            touch-action: pan-y;
             display: flex;
             flex-direction: column;
             gap: 9px;
@@ -1476,7 +1514,7 @@
         }
 
         /* MATRIX & RANKING */
-        .matrix-scroll { width: 100%; overflow-x: auto; border-radius: 14px; border: 1px solid rgba(255, 209, 102, 0.4); }
+        .matrix-scroll { width: 100%; overflow-x: auto; touch-action: pan-x; border-radius: 14px; border: 1px solid rgba(255, 209, 102, 0.4); }
         .score-matrix-table { width: 100%; border-collapse: collapse; font-size: 10.5px; background: rgba(24, 3, 8, 0.95); }
         .score-matrix-table th, .score-matrix-table td { border: 1px solid rgba(255, 209, 102, 0.22); padding: 8px 7px; text-align: center; white-space: nowrap; }
         .score-matrix-table th { background: rgba(110, 10, 29, 0.9); color: #fff1b8; font-weight: 700; }
@@ -1542,11 +1580,12 @@
             color: #fff4c2;
         }
 
-        /* SMART SEASON TIMELINE (FILTER PILLS + HORIZONTAL PILL TRACK + HERO WEEK CARD) */
+        /* SMART SEASON TIMELINE */
         .week-filter-row {
             display: flex;
             gap: 6px;
             overflow-x: auto;
+            touch-action: pan-x;
             padding-bottom: 4px;
             margin-bottom: 8px;
             scrollbar-width: none;
@@ -1575,6 +1614,7 @@
             display: flex;
             gap: 8px;
             overflow-x: auto;
+            touch-action: pan-x;
             scroll-snap-type: x proximity;
             padding: 4px 2px 10px;
             margin-bottom: 8px;
@@ -1705,6 +1745,8 @@
             flex-direction: column;
             gap: 10px;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
             transform: translateY(100%);
             transition: transform 0.34s var(--spring-smooth);
             box-shadow: 0 -18px 46px rgba(0, 0, 0, 0.78);
@@ -1743,7 +1785,7 @@
             cursor: pointer;
         }
 
-        /* FESTIVAL REVEAL OVERLAY */
+        /* FESTIVAL REVEAL OVERLAY & STAGED AUTOMATION */
         .festival-reveal-overlay {
             position: fixed;
             inset: 0;
@@ -1781,10 +1823,33 @@
 
         .firework-banner {
             text-align: center;
-            padding: 14px;
+            padding: 13px 14px;
             border-radius: 20px;
             background: linear-gradient(135deg, rgba(138, 12, 36, 0.92), rgba(46, 4, 12, 0.96));
             border: 2px solid #ffd166;
+        }
+        .festival-auto-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 209, 102, 0.26);
+        }
+        .auto-chip-btn {
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            border: 1px solid rgba(255, 209, 102, 0.55);
+            background: rgba(255, 209, 102, 0.16);
+            color: #fff4c2;
+            cursor: pointer;
+        }
+        .auto-chip-btn.is-on {
+            background: linear-gradient(135deg, #fff4c2, #ffd166);
+            color: #240208;
         }
 
         .reveal-spotlight-card {
@@ -1806,8 +1871,8 @@
         }
 
         .reveal-media-box {
-            width: 108px;
-            height: 108px;
+            width: 112px;
+            height: 112px;
             margin: 0 auto 10px;
             border-radius: 24px;
             border: 2px solid #ffd166;
@@ -1821,9 +1886,14 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            animation: mediaRevealPop 0.38s var(--spring-smooth);
+        }
+        @keyframes mediaRevealPop {
+            0% { transform: scale(0.84); opacity: 0.2; }
+            100% { transform: scale(1); opacity: 1; }
         }
         .reveal-flag-wave {
-            font-size: 76px;
+            font-size: 80px;
             line-height: 1;
             display: inline-block;
             transform-origin: left center;
@@ -1853,7 +1923,7 @@
             margin-top: 4px;
         }
         .reveal-user-handle { font-size: 12px; font-weight: 600; color: #ffd6de; margin-top: 2px; }
-        .reveal-country-line { font-size: 13px; font-weight: 700; color: #ffd166; margin-top: 8px; }
+        .reveal-country-line { font-size: 13.5px; font-weight: 700; color: #ffd166; margin-top: 8px; }
         .reveal-clip-badge {
             display: inline-block;
             margin-top: 8px;
@@ -1870,6 +1940,13 @@
             font-weight: 800;
             color: #ffffff;
             margin-top: 10px;
+        }
+        .reveal-details-hidden {
+            display: none;
+        }
+        .reveal-details-shown {
+            display: block;
+            animation: panelSlideSmooth 0.28s var(--spring-smooth);
         }
 
         .finale-outro-box {
@@ -1943,12 +2020,22 @@
 
     <!-- GOLDENVISION NATIVE APP -->
     <div class="gv-fullscreen-stage" id="gvStageModal">
-        <!-- FABRIC-TEXTURED VELVET CURTAIN -->
+        <!-- RICH DRAPED VELVET CURTAIN -->
         <div class="gv-curtain-stage" id="gvCurtainStage">
             <div class="gv-curtain-beam"></div>
             <div class="gv-curtain-pelmet"></div>
-            <div class="gv-curtain-left"><div class="gv-curtain-fabric-weave"></div><div class="gv-curtain-tassel"></div></div>
-            <div class="gv-curtain-right"><div class="gv-curtain-fabric-weave"></div><div class="gv-curtain-tassel"></div></div>
+            <div class="gv-curtain-left">
+                <div class="gv-curtain-fabric-weave"></div>
+                <div class="gv-curtain-gold-trim"></div>
+                <div class="gv-curtain-tieback"></div>
+                <div class="gv-curtain-tassel"></div>
+            </div>
+            <div class="gv-curtain-right">
+                <div class="gv-curtain-fabric-weave"></div>
+                <div class="gv-curtain-gold-trim"></div>
+                <div class="gv-curtain-tieback"></div>
+                <div class="gv-curtain-tassel"></div>
+            </div>
         </div>
 
         <!-- TOP APP HEADER -->
@@ -2259,7 +2346,7 @@
         </nav>
 
         <!-- VAUL-STYLE BOTTOM SHEET: BAŞVURU FORMU -->
-        <div class="gv-sheet-backdrop" id="gvEntrySheet" onclick="if(event.target===this) closeGvEntrySheet()">
+        <div class="gv-sheet-backdrop" id="gvEntrySheet" onclick="if(event.target===this && !isRecentGesture()) closeGvEntrySheet()">
             <div class="gv-bottom-sheet" id="gvEntrySheetCard">
                 <div class="gv-sheet-handle"></div>
                 <div class="gv-sheet-top">
@@ -2281,11 +2368,11 @@
                     <div class="sheet-media-row">
                         <div class="sheet-media-thumb" id="gvSheetImgThumb">🏳️</div>
                         <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:5px;">
-                            <button type="button" class="sp-pill-btn tactile-surface" style="width:fit-content; touch-action:auto;" onclick="triggerSheetImgPicker()">Dosyalardan Resim Seç</button>
+                            <button type="button" class="sp-pill-btn tactile-surface" style="width:fit-content;" onclick="triggerSheetImgPicker()">Dosyalardan Resim Seç</button>
                             <div id="gvSheetImgFileName" style="font-size:10px; color:#f3c6cf; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Dosya seçilmedi</div>
                         </div>
                     </div>
-                    <input type="file" id="gvCoverFileInput" accept="image/*,.png,.jpg,.jpeg,.webp,.gif" style="display:none; touch-action:auto;" onchange="onSheetImagePicked(this)">
+                    <input type="file" id="gvCoverFileInput" accept="image/*,.png,.jpg,.jpeg,.webp,.gif" style="display:none;" onchange="onSheetImagePicked(this)">
                     <input class="gv-input" id="gvCoverImageInput" placeholder="Veya Görsel / GIF URL yapıştır" style="margin-bottom:0;" oninput="onSheetImageUrlTyped(this.value)">
                 </div>
 
@@ -2302,27 +2389,33 @@
             </div>
         </div>
 
-        <!-- FESTIVAL REVEAL OVERLAY -->
+        <!-- FESTIVAL REVEAL OVERLAY (STAGED REVEAL + AUTO-PILOT) -->
         <div class="festival-reveal-overlay" id="festivalOverlay">
             <canvas class="firework-canvas" id="fireworkCanvas"></canvas>
             <div class="festival-content-layer">
                 <div class="firework-banner">
                     <div style="font-size:15px; font-weight:800; color:#fff1b8;">GoldenVision Final Şöleni</div>
-                    <div style="font-size:11px; color:#ffd6de; margin-top:3px;">Sıralama, görseller ve yarışmacılar sahnede açıklanıyor</div>
+                    <div style="font-size:11px; color:#ffd6de; margin-top:3px;" id="festivalStageSubtitle">1. Bayrak açıklanıyor • Ardından şarkı, görsel ve sanatçı</div>
+                    <div class="festival-auto-bar">
+                        <span class="num-tab" style="font-size:10.5px; font-weight:700; color:#ffd166;" id="festivalAutoStatus">Otomatik Akış: Aktif</span>
+                        <button type="button" class="auto-chip-btn is-on" id="festivalAutoToggleBtn" onclick="toggleFestivalAuto()">Otomatik: Açık</button>
+                    </div>
                 </div>
 
                 <div id="festivalSpotlightView">
-                    <div class="reveal-spotlight-card" id="revealCardBox">
+                    <div class="reveal-spotlight-card" id="revealCardBox" onclick="stepFestivalReveal()">
                         <div class="reveal-rank-pill num-tab" id="revRankBadge">Sıralama #1</div>
                         <div class="reveal-media-box" id="revMediaBox">
                             <div class="reveal-flag-wave" id="revFlag">🏳️</div>
                         </div>
-                        <div class="reveal-user-profile" id="revUserProfile">Yarışmacı</div>
-                        <div class="reveal-user-handle" id="revUserHandle">@kullanici</div>
-                        <div class="reveal-country-line" id="revCountryLine">Ülke • "Şarkı"</div>
-                        <div class="reveal-clip-badge num-tab" id="revClipBadge">Sahne Kesiti</div>
-                        <div class="reveal-pts-big num-tab" id="revScore">0 PUAN</div>
-                        <div class="num-tab" style="font-size:10.5px; color:#ffd166; margin-top:6px;" id="revCounter">1 / 1</div>
+                        <div id="revDetailsBlock" class="reveal-details-hidden">
+                            <div class="reveal-user-profile" id="revUserProfile">Yarışmacı</div>
+                            <div class="reveal-user-handle" id="revUserHandle">@kullanici</div>
+                            <div class="reveal-country-line" id="revCountryLine">Ülke • "Şarkı"</div>
+                            <div class="reveal-clip-badge num-tab" id="revClipBadge">Sahne Kesiti</div>
+                            <div class="reveal-pts-big num-tab" id="revScore">0 PUAN</div>
+                        </div>
+                        <div class="num-tab" style="font-size:10.5px; color:#ffd166; margin-top:8px;" id="revCounter">1 / 1</div>
                     </div>
                 </div>
 
@@ -2340,7 +2433,7 @@
                 </div>
 
                 <div style="display:flex; gap:8px;">
-                    <button class="palace-gold-btn tactile-surface" id="festivalNextBtn" onclick="stepFestivalReveal()">Sıradaki Ülkeyi Aç ›</button>
+                    <button class="palace-gold-btn tactile-surface" id="festivalNextBtn" onclick="stepFestivalReveal()">Şarkı &amp; Görseli Aç ›</button>
                     <button class="gv-exit-btn tactile-surface" onclick="closeFestivalAndShowRanking()">Açık Tabloya Geç</button>
                 </div>
             </div>
@@ -2350,6 +2443,27 @@
     <script>
         const tg = window.Telegram.WebApp;
         try { tg.ready(); tg.expand(); } catch(e) {}
+
+        let lastGestureTimestamp = 0;
+        let isDraggingReorderItem = false;
+
+        function markGestureLock() {
+            lastGestureTimestamp = Date.now();
+        }
+
+        function isRecentGesture(windowMs = 260) {
+            return (Date.now() - lastGestureTimestamp) < windowMs;
+        }
+
+        document.addEventListener('click', (e) => {
+            if (isDraggingReorderItem || isRecentGesture(240)) {
+                const interactive = e.target.closest('button, a, .member-app-card, .gv-action-tile, .gv-lock-status-card, .track-list-row, .gv-slip-item, .vote-entry-card, .week-pill-item, .gv-tab-item, .sp-editorial-hero');
+                if (interactive) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }
+        }, true);
 
         function triggerHaptic(kind = 'light') {
             try {
@@ -2366,6 +2480,7 @@
 
         /* TACTILE GOLD RIPPLE + POINTER SPECULAR SPOTLIGHT + 3D TILT */
         document.addEventListener('pointerdown', (e) => {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
             const target = e.target.closest('.tactile-surface');
             if (!target) return;
             const rect = target.getBoundingClientRect();
@@ -2395,9 +2510,8 @@
             target.style.setProperty('--my', `${py.toFixed(1)}%`);
         }, { passive: true });
 
-        const clearTouchedState = (e) => {
-            const target = e.target && e.target.closest ? e.target.closest('.tactile-surface.is-touched') : null;
-            if (target) target.classList.remove('is-touched');
+        const clearTouchedState = () => {
+            document.querySelectorAll('.tactile-surface.is-touched').forEach(el => el.classList.remove('is-touched'));
         };
         document.addEventListener('pointerup', clearTouchedState, { passive: true });
         document.addEventListener('pointercancel', clearTouchedState, { passive: true });
@@ -2405,13 +2519,13 @@
         const heroCardEl = document.getElementById('gvHero3dCard');
         if (heroCardEl) {
             heroCardEl.addEventListener('pointermove', (e) => {
+                if (e.pointerType !== 'mouse') return;
                 const rect = heroCardEl.getBoundingClientRect();
                 const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
                 const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
                 heroCardEl.style.transform = `perspective(950px) rotateX(${(-ny * 4.5).toFixed(2)}deg) rotateY(${(nx * 5.5).toFixed(2)}deg) scale(0.992)`;
             }, { passive: true });
             const resetHeroTilt = () => { heroCardEl.style.transform = ''; };
-            heroCardEl.addEventListener('pointerup', resetHeroTilt, { passive: true });
             heroCardEl.addEventListener('pointerleave', resetHeroTilt, { passive: true });
             heroCardEl.addEventListener('pointercancel', resetHeroTilt, { passive: true });
         }
@@ -2536,15 +2650,24 @@
         }
 
         let mTouchStartX = 0;
+        let mTouchStartY = 0;
         const mVp = document.getElementById('memberPagerViewport');
-        mVp.addEventListener('touchstart', (e) => { mTouchStartX = e.changedTouches[0].screenX; }, { passive: true });
+        mVp.addEventListener('touchstart', (e) => {
+            mTouchStartX = e.changedTouches[0].clientX;
+            mTouchStartY = e.changedTouches[0].clientY;
+        }, { passive: true });
         mVp.addEventListener('touchend', (e) => {
-            const dx = e.changedTouches[0].screenX - mTouchStartX;
-            if (dx < -45) goMemberPage(currentMemberPage + 1);
-            else if (dx > 45) goMemberPage(currentMemberPage - 1);
+            const dx = e.changedTouches[0].clientX - mTouchStartX;
+            const dy = e.changedTouches[0].clientY - mTouchStartY;
+            if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                markGestureLock();
+                if (dx < -52) goMemberPage(currentMemberPage + 1);
+                else if (dx > 52) goMemberPage(currentMemberPage - 1);
+            }
         }, { passive: true });
 
         function triggerMemberApp(index) {
+            if (isRecentGesture()) return;
             const item = allMemberApps[index];
             if (!item) return;
             triggerHaptic('light');
@@ -2561,6 +2684,7 @@
 
         /* VAUL-STYLE BOTTOM SHEET CONTROLS WITH LIVE DRAG */
         function openGvEntrySheet() {
+            if (isRecentGesture()) return;
             triggerHaptic('medium');
             playMlSfx('tap');
             const sheetCard = document.getElementById('gvEntrySheetCard');
@@ -2629,7 +2753,7 @@
         const sheetCard = document.getElementById('gvEntrySheetCard');
         sheetCard.addEventListener('touchstart', (e) => {
             if (sheetCard.scrollTop <= 0) {
-                sheetStartY = e.changedTouches[0].screenY;
+                sheetStartY = e.changedTouches[0].clientY;
                 sheetCurrentDy = 0;
                 sheetCard.style.transition = 'none';
             } else {
@@ -2638,7 +2762,8 @@
         }, { passive: true });
         sheetCard.addEventListener('touchmove', (e) => {
             if (sheetStartY > 0) {
-                const dy = Math.max(0, e.changedTouches[0].screenY - sheetStartY);
+                const dy = Math.max(0, e.changedTouches[0].clientY - sheetStartY);
+                if (dy > 8) markGestureLock();
                 sheetCurrentDy = dy;
                 sheetCard.style.transform = `translateY(${dy}px)`;
             }
@@ -2646,6 +2771,7 @@
         sheetCard.addEventListener('touchend', () => {
             sheetCard.style.transition = '';
             if (sheetStartY > 0 && sheetCurrentDy > 85) {
+                markGestureLock();
                 closeGvEntrySheet();
             } else {
                 sheetCard.style.transform = '';
@@ -2656,6 +2782,7 @@
 
         /* LEFT-TO-RIGHT REALISTIC GLASS PLAYLIST DRAWER (SLOW SMOOTH OPEN + SLIP DRAG) */
         function openGlassPlaylistDrawer() {
+            if (isRecentGesture()) return;
             triggerHaptic('medium');
             playMlSfx('tap');
             renderSlipReorderDrawer();
@@ -2681,15 +2808,22 @@
 
         const drawerBackdrop = document.getElementById('gvGlassDrawerBackdrop');
         let drawerSwipeStartX = 0;
+        let drawerSwipeStartY = 0;
         drawerBackdrop.addEventListener('touchstart', (e) => {
-            if (e.target.closest('.gv-drag-grip')) return;
-            drawerSwipeStartX = e.changedTouches[0].screenX;
+            if (isDraggingReorderItem || e.target.closest('.gv-drag-grip')) return;
+            drawerSwipeStartX = e.changedTouches[0].clientX;
+            drawerSwipeStartY = e.changedTouches[0].clientY;
         }, { passive: true });
         drawerBackdrop.addEventListener('touchend', (e) => {
             if (!drawerSwipeStartX) return;
-            const dx = e.changedTouches[0].screenX - drawerSwipeStartX;
-            if (dx < -60) closeGlassPlaylistDrawer();
+            const dx = e.changedTouches[0].clientX - drawerSwipeStartX;
+            const dy = e.changedTouches[0].clientY - drawerSwipeStartY;
+            if (dx < -65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                markGestureLock();
+                closeGlassPlaylistDrawer();
+            }
             drawerSwipeStartX = 0;
+            drawerSwipeStartY = 0;
         }, { passive: true });
 
         function renderSlipReorderDrawer() {
@@ -2702,7 +2836,7 @@
                 return;
             }
             listEl.innerHTML = ordered.map((ev, idx) => `
-                <div class="gv-slip-item ${idx === activeTrackIndex ? 'is-playing' : ''}" data-entry-id="${ev.entry_id}" onclick="playSongByIndex(${idx});">
+                <div class="gv-slip-item ${idx === activeTrackIndex ? 'is-playing' : ''}" data-entry-id="${ev.entry_id}" onclick="if(!isRecentGesture() && !isDraggingReorderItem) playSongByIndex(${idx});">
                     <div class="track-left-info">
                         <div class="track-flag-badge" style="width:44px;height:44px;">${renderBadgeMediaHtml(ev)}</div>
                         <div class="track-meta-col">
@@ -2724,14 +2858,17 @@
             const grips = listEl.querySelectorAll('.gv-drag-grip');
             grips.forEach((grip) => {
                 grip.addEventListener('pointerdown', (startEvt) => {
+                    if (startEvt.button !== undefined && startEvt.button !== 0 && startEvt.pointerType === 'mouse') return;
                     startEvt.stopPropagation();
                     const itemEl = grip.closest('.gv-slip-item');
                     if (!itemEl) return;
+                    isDraggingReorderItem = true;
+                    markGestureLock();
                     triggerHaptic('medium');
                     const startY = startEvt.clientY;
                     const itemHeight = itemEl.getBoundingClientRect().height + 9;
                     itemEl.classList.add('is-dragging');
-                    grip.setPointerCapture(startEvt.pointerId);
+                    try { grip.setPointerCapture(startEvt.pointerId); } catch (e) {}
 
                     const onMove = (moveEvt) => {
                         const dy = moveEvt.clientY - startY;
@@ -2757,6 +2894,8 @@
                         itemEl.style.transform = '';
                         const newIds = Array.from(listEl.querySelectorAll('.gv-slip-item')).map(el => Number(el.dataset.entryId));
                         customOrderIds = newIds;
+                        markGestureLock();
+                        setTimeout(() => { isDraggingReorderItem = false; }, 120);
                         if (gvOverviewData) {
                             renderPlaylistPanel(gvOverviewData.entries || []);
                             renderSlipReorderDrawer();
@@ -2783,6 +2922,7 @@
 
         /* RIGHT-TO-LEFT FULL-VIEW NOW PLAYING STAGE */
         function openFullSongView(idx = 0) {
+            if (isRecentGesture()) return;
             const ordered = applyCustomTrackOrder((gvOverviewData && gvOverviewData.entries) || []);
             if (!ordered.length) return showGlitterToast("Henüz sahnede şarkı bulunmuyor.");
             activeTrackList = ordered;
@@ -2812,12 +2952,18 @@
 
         const fullPlayerOverlay = document.getElementById('gvFullPlayerOverlay');
         let fpSwipeX = 0;
+        let fpSwipeY = 0;
         fullPlayerOverlay.addEventListener('touchstart', (e) => {
-            fpSwipeX = e.changedTouches[0].screenX;
+            fpSwipeX = e.changedTouches[0].clientX;
+            fpSwipeY = e.changedTouches[0].clientY;
         }, { passive: true });
         fullPlayerOverlay.addEventListener('touchend', (e) => {
-            const dx = e.changedTouches[0].screenX - fpSwipeX;
-            if (dx > 70) closeFullSongView();
+            const dx = e.changedTouches[0].clientX - fpSwipeX;
+            const dy = e.changedTouches[0].clientY - fpSwipeY;
+            if (dx > 75 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                markGestureLock();
+                closeFullSongView();
+            }
         }, { passive: true });
 
         function updateFullPlayerUI(track) {
@@ -2851,6 +2997,7 @@
         }
 
         function playEntryClipById(entryId) {
+            if (isRecentGesture()) return;
             const entries = applyCustomTrackOrder((gvOverviewData && gvOverviewData.entries) || []);
             const idx = entries.findIndex(e => Number(e.entry_id) === Number(entryId));
             if (idx === -1) return;
@@ -2859,26 +3006,34 @@
             playSongByIndex(idx, { isClip: true, clipDurationSec: Number(tr.clip_duration_sec || 20) });
         }
 
-        /* HORIZONTAL TAB SWIPE INSIDE GOLDENVISION (NO BLANK FLASH) */
+        /* HORIZONTAL TAB SWIPE INSIDE GOLDENVISION (NO BLANK FLASH + GHOST TAP GUARD) */
         const GV_TAB_ORDER = ['sahne', 'sarkilar', 'oylama', 'tablo', 'sezon'];
         let currentGvTab = 'sahne';
         let gvSwipeX = 0;
         let gvSwipeY = 0;
         const gvBody = document.getElementById('gvScrollBody');
         gvBody.addEventListener('touchstart', (e) => {
-            gvSwipeX = e.changedTouches[0].screenX;
-            gvSwipeY = e.changedTouches[0].screenY;
+            if (e.target && e.target.closest('.matrix-scroll, .week-pill-strip, .week-filter-row')) {
+                gvSwipeX = 0;
+                gvSwipeY = 0;
+                return;
+            }
+            gvSwipeX = e.changedTouches[0].clientX;
+            gvSwipeY = e.changedTouches[0].clientY;
         }, { passive: true });
         gvBody.addEventListener('touchend', (e) => {
-            if (e.target && e.target.closest('.matrix-scroll')) return;
-            const dx = e.changedTouches[0].screenX - gvSwipeX;
-            const dy = e.changedTouches[0].screenY - gvSwipeY;
-            if (Math.abs(dx) > 62 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-                if (currentGvTab === 'sarkilar' && dx > 70) {
+            if (!gvSwipeX) return;
+            const dx = e.changedTouches[0].clientX - gvSwipeX;
+            const dy = e.changedTouches[0].clientY - gvSwipeY;
+            gvSwipeX = 0;
+            gvSwipeY = 0;
+            if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.55) {
+                markGestureLock();
+                if (currentGvTab === 'sarkilar' && dx > 75) {
                     openGlassPlaylistDrawer();
                     return;
                 }
-                if (currentGvTab === 'sarkilar' && dx < -70 && activeTrackList.length > 0) {
+                if (currentGvTab === 'sarkilar' && dx < -75 && activeTrackList.length > 0) {
                     openFullSongView(activeTrackIndex >= 0 ? activeTrackIndex : 0);
                     return;
                 }
@@ -3095,6 +3250,7 @@
         }
 
         function playSongByIndex(idx, options = {}) {
+            if (isRecentGesture()) return;
             const list = activeTrackList || [];
             if (!list.length || idx < 0 || idx >= list.length) return;
             const track = list[idx];
@@ -3302,6 +3458,9 @@
         let draftAllocations = {};
         let festivalOrderedList = [];
         let festivalIndex = 0;
+        let festivalStagePhase = 'flag'; // 'flag' -> 'details'
+        let festivalAutoEnabled = true;
+        let festivalAutoTimer = null;
 
         let fwAnimId = null;
         let fwParticles = [];
@@ -3329,6 +3488,7 @@
         }
 
         async function openGoldenVision() {
+            if (isRecentGesture()) return;
             triggerHaptic('heavy');
             playMlSfx('enter');
             const stage = document.getElementById('gvStageModal');
@@ -3340,10 +3500,11 @@
             setTimeout(() => {
                 triggerHaptic('light');
             }, 680);
-            setTimeout(() => curtainStage.classList.remove('active'), 1950);
+            setTimeout(() => curtainStage.classList.remove('active'), 2050);
             await refreshGoldenVision(false);
         }
         function closeGoldenVision() {
+            clearFestivalAutoTimer();
             triggerHaptic('light');
             playMlSfx('tap');
             closeGvEntrySheet();
@@ -3354,7 +3515,7 @@
             document.getElementById('gvStageModal').classList.remove('stage-frosted');
         }
         function switchGvTab(tabKey) {
-            if (!GV_TAB_ORDER.includes(tabKey)) return;
+            if (isRecentGesture() || !GV_TAB_ORDER.includes(tabKey)) return;
             currentGvTab = tabKey;
             triggerHaptic('selection');
             playMlSfx('tap');
@@ -3388,6 +3549,7 @@
         }
 
         function setWeekFilter(filterKey, btnEl) {
+            if (isRecentGesture()) return;
             activeWeekFilter = filterKey || 'all';
             triggerHaptic('selection');
             playMlSfx('tap');
@@ -3435,7 +3597,7 @@
                 const isSel = wNum === Number(inspectedWeekNumber);
                 const isPast = wNum < activeWeek;
                 return `
-                    <div class="week-pill-item tactile-surface ${isCur ? 'is-current' : ''} ${isSel ? 'is-selected' : ''}" data-week="${wNum}" onclick="inspectWeek(${wNum})">
+                    <div class="week-pill-item tactile-surface ${isCur ? 'is-current' : ''} ${isSel ? 'is-selected' : ''}" data-week="${wNum}" onclick="if(!isRecentGesture()) inspectWeek(${wNum})">
                         <div class="week-pill-num">H${wNum}</div>
                         <div class="week-pill-tag">${isCur ? 'CANLI' : (isPast ? '✓' : 'SIRADA')}</div>
                     </div>
@@ -3446,6 +3608,7 @@
         }
 
         function armDockPoint(pt) {
+            if (isRecentGesture()) return;
             triggerHaptic('selection');
             playMlSfx('tap');
             armedDockPoints = (armedDockPoints === Number(pt)) ? null : Number(pt);
@@ -3453,7 +3616,7 @@
         }
 
         function onVoteCardSurfaceClick(entryId, isOwn) {
-            if (isOwn || armedDockPoints === null) return;
+            if (isRecentGesture() || isOwn || armedDockPoints === null) return;
             pickBallotPoints(entryId, armedDockPoints);
             armedDockPoints = null;
             if (gvOverviewData) renderGoldenVision(gvOverviewData);
@@ -3550,7 +3713,7 @@
                     const chips = activeScale.map(p => {
                         const sel = currentPts === p ? 'selected' : '';
                         const dis = isOwn ? 'disabled style="opacity:0.28;"' : '';
-                        return `<button type="button" class="pts-chip tactile-surface num-tab ${sel}" ${dis} onclick="event.stopPropagation(); pickBallotPoints(${ev.entry_id}, ${p})">${p}</button>`;
+                        return `<button type="button" class="pts-chip tactile-surface num-tab ${sel}" ${dis} onclick="event.stopPropagation(); if(!isRecentGesture()) pickBallotPoints(${ev.entry_id}, ${p})">${p}</button>`;
                     }).join('');
                     return `
                         <div class="vote-entry-card tactile-surface ${currentPts ? 'has-points' : ''} ${(!isOwn && armedDockPoints !== null) ? 'can-stamp' : ''}" onclick="onVoteCardSurfaceClick(${ev.entry_id}, ${isOwn})">
@@ -3823,28 +3986,104 @@
             }
         }
 
+        function clearFestivalAutoTimer() {
+            if (festivalAutoTimer) {
+                clearTimeout(festivalAutoTimer);
+                festivalAutoTimer = null;
+            }
+        }
+
+        function syncFestivalAutoButtonUI() {
+            const btn = document.getElementById('festivalAutoToggleBtn');
+            const stText = document.getElementById('festivalAutoStatus');
+            if (btn) {
+                btn.classList.toggle('is-on', festivalAutoEnabled);
+                btn.innerText = festivalAutoEnabled ? "Otomatik: Açık" : "Otomatik: Kapalı";
+            }
+            if (stText) {
+                stText.innerText = festivalAutoEnabled ? "Otomatik Akış: Aktif" : "Otomatik Akış: Manuel";
+            }
+        }
+
+        function toggleFestivalAuto() {
+            triggerHaptic('selection');
+            playMlSfx('tap');
+            festivalAutoEnabled = !festivalAutoEnabled;
+            syncFestivalAutoButtonUI();
+            if (festivalAutoEnabled && document.getElementById('festivalOverlay').classList.contains('open')) {
+                scheduleFestivalAutoAdvance();
+            } else {
+                clearFestivalAutoTimer();
+            }
+        }
+
+        function scheduleFestivalAutoAdvance() {
+            clearFestivalAutoTimer();
+            if (!festivalAutoEnabled || !document.getElementById('festivalOverlay').classList.contains('open')) return;
+            const isOutroVisible = document.getElementById('festivalOutroView').style.display !== 'none';
+            if (isOutroVisible) return;
+
+            const delayMs = festivalStagePhase === 'flag' ? 1800 : 4800;
+            festivalAutoTimer = setTimeout(() => {
+                stepFestivalReveal(true);
+            }, delayMs);
+        }
+
         function startFestivalSequence() {
             const ranking = (gvOverviewData && gvOverviewData.ranking) || [];
             if (!ranking.length) return showGlitterToast("Açıklanacak sıralama henüz oluşmadı.");
 
+            clearFestivalAutoTimer();
             stopCentralAudio(false);
             festivalCompletedLocally = true;
             festivalOrderedList = [...ranking].reverse();
             festivalIndex = 0;
+            festivalStagePhase = 'flag';
+            festivalAutoEnabled = true;
+            syncFestivalAutoButtonUI();
             fwParticles = [];
             document.getElementById('gvStageModal').classList.add('stage-frosted');
             document.getElementById('festivalSpotlightView').style.display = 'block';
             document.getElementById('festivalOutroView').style.display = 'none';
-            document.getElementById('festivalNextBtn').innerText = "Sıradaki Ülkeyi Aç ›";
-            document.getElementById('festivalNextBtn').onclick = stepFestivalReveal;
+            document.getElementById('festivalNextBtn').onclick = () => stepFestivalReveal(false);
             document.getElementById('festivalOverlay').classList.add('open');
-            paintFestivalStep();
+            paintFestivalFlagStage();
         }
 
-        function paintFestivalStep() {
+        function paintFestivalFlagStage() {
             const item = festivalOrderedList[festivalIndex];
             if (!item) return;
 
+            festivalStagePhase = 'flag';
+            const totalCount = festivalOrderedList.length;
+            const rankNumber = totalCount - festivalIndex;
+            const isFirstPlace = rankNumber === 1;
+
+            const cardBox = document.getElementById('revealCardBox');
+            cardBox.classList.remove('champion-mode');
+            cardBox.style.animation = 'none';
+            void cardBox.offsetWidth;
+            cardBox.style.animation = '';
+
+            triggerHaptic('medium');
+            spawnFireworkBurst(isFirstPlace ? 3 : 1);
+            playMlSfx('tap');
+
+            document.getElementById('festivalStageSubtitle').innerText = "1. Bayrak sahnede • Sıradaki adımda şarkı, görsel ve sanatçı açılır";
+            document.getElementById('revRankBadge').innerText = isFirstPlace ? "1. ŞAMPİYON ÜLKE BAYRAĞI" : `SIRALAMA #${rankNumber} • BAYRAK`;
+            document.getElementById('revMediaBox').innerHTML = `<div class="reveal-flag-wave" id="revFlag">${escapeHtml(item.flag || '🏳️')}</div>`;
+            document.getElementById('revDetailsBlock').className = 'reveal-details-hidden';
+            document.getElementById('revCounter').innerText = `Ülke ${festivalIndex + 1} / ${totalCount} • Bayrak`;
+            document.getElementById('festivalNextBtn').innerText = "Şarkı, Görsel ve Sanatçıyı Aç ›";
+
+            scheduleFestivalAutoAdvance();
+        }
+
+        function paintFestivalDetailsStage() {
+            const item = festivalOrderedList[festivalIndex];
+            if (!item) return;
+
+            festivalStagePhase = 'details';
             const totalCount = festivalOrderedList.length;
             const rankNumber = totalCount - festivalIndex;
             const isFirstPlace = rankNumber === 1;
@@ -3855,7 +4094,7 @@
 
             triggerHaptic(isFirstPlace ? 'heavy' : 'medium');
             spawnFireworkBurst(intensity);
-            playMlSfx(isFirstPlace ? 'twelve' : 'tap');
+            playMlSfx(isFirstPlace ? 'twelve' : 'seal');
 
             const profileName = item.full_name || item.username || "Yarışmacı";
             const handleText = item.username ? `@${item.username}` : `Üye #${item.user_id || ""}`;
@@ -3864,19 +4103,21 @@
             const imgUrl = getEntryMediaUrl(item);
             const fallbackWave = `<div class="reveal-flag-wave">${escapeHtml(item.flag || '🏳️')}</div>`;
 
-            document.getElementById('revRankBadge').innerText = isFirstPlace ? "#1 Gala Şampiyonu" : `Sıralama #${rankNumber}`;
+            document.getElementById('festivalStageSubtitle').innerText = "2. Şarkı, sanatçı, görsel ve puan sahnede";
+            document.getElementById('revRankBadge').innerText = isFirstPlace ? "#1 GALA ŞAMPİYONU" : `SIRALAMA #${rankNumber}`;
             document.getElementById('revMediaBox').innerHTML = imgUrl
                 ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.country)}" onerror="this.parentElement.innerHTML='${fallbackWave.replace(/"/g, '&quot;')}';">`
                 : fallbackWave;
+            document.getElementById('revDetailsBlock').className = 'reveal-details-shown';
             document.getElementById('revUserProfile').innerText = profileName;
             document.getElementById('revUserHandle').innerText = handleText;
             document.getElementById('revCountryLine').innerText = `${item.country} • "${item.song}" (${item.artist})`;
             document.getElementById('revClipBadge').innerText = item.audio_url
                 ? `Sahne Kesiti: ${startSec} sn → +${durSec} sn`
                 : `Kesit Süresi: ${durSec} sn`;
-            document.getElementById('revScore').innerText = `${item.total} Puan`;
-            document.getElementById('revCounter').innerText = `Sahne ${festivalIndex + 1} / ${totalCount}`;
-            document.getElementById('festivalNextBtn').innerText = (festivalIndex + 1 < totalCount) ? "Sıradaki Ülkeyi Aç ›" : "Şöleni Tamamla ›";
+            document.getElementById('revScore').innerText = `${item.total} PUAN`;
+            document.getElementById('revCounter').innerText = `Ülke ${festivalIndex + 1} / ${totalCount} • Şarkı & Görsel`;
+            document.getElementById('festivalNextBtn').innerText = (festivalIndex + 1 < totalCount) ? "Sıradaki Ülkeye Geç ›" : "Şöleni Tamamla ›";
 
             const entries = applyCustomTrackOrder(gvOverviewData?.entries || []);
             activeTrackList = entries;
@@ -3886,22 +4127,30 @@
             } else {
                 stopCentralAudio(false);
             }
+
+            scheduleFestivalAutoAdvance();
         }
 
-        function stepFestivalReveal() {
-            if (festivalIndex + 1 < festivalOrderedList.length) {
+        function stepFestivalReveal(isAutoStep = false) {
+            if (!isAutoStep && isRecentGesture()) return;
+            clearFestivalAutoTimer();
+            if (festivalStagePhase === 'flag') {
+                paintFestivalDetailsStage();
+            } else if (festivalIndex + 1 < festivalOrderedList.length) {
                 festivalIndex += 1;
-                paintFestivalStep();
+                paintFestivalFlagStage();
             } else {
                 showFestivalOutro();
             }
         }
 
         function showFestivalOutro() {
+            clearFestivalAutoTimer();
             stopCentralAudio(false);
             triggerHaptic('success');
             spawnFireworkBurst(8);
             playMlSfx('twelve');
+            document.getElementById('festivalStageSubtitle').innerText = "Final gecesi tamamlandı";
             document.getElementById('festivalSpotlightView').style.display = 'none';
             document.getElementById('festivalOutroView').style.display = 'block';
             document.getElementById('festivalNextBtn').innerText = "Açık Liderlik Tablosunu Aç";
@@ -3909,6 +4158,7 @@
         }
 
         function closeFestivalAndShowRanking() {
+            clearFestivalAutoTimer();
             festivalCompletedLocally = true;
             stopCentralAudio(true);
             triggerHaptic('success');
@@ -3916,8 +4166,8 @@
             fwParticles = [];
             document.getElementById('festivalOverlay').classList.remove('open');
             document.getElementById('gvStageModal').classList.remove('stage-frosted');
-            document.getElementById('festivalNextBtn').innerText = "Sıradaki Ülkeyi Aç ›";
-            document.getElementById('festivalNextBtn').onclick = stepFestivalReveal;
+            document.getElementById('festivalNextBtn').innerText = "Şarkı & Görseli Aç ›";
+            document.getElementById('festivalNextBtn').onclick = () => stepFestivalReveal(false);
             switchGvTab('tablo');
         }
 
