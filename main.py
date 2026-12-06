@@ -109,6 +109,20 @@ def _resolve_cover_file_path(filename: str) -> Optional[str]:
         full_path = os.path.abspath(os.path.join(base_abs, safe_name))
         if full_path.startswith(base_abs) and os.path.isfile(full_path):
             return full_path
+
+    if hasattr(database, "get_gv_cover_record"):
+        try:
+            rec = database.get_gv_cover_record(safe_name)
+            raw_b = rec.get("img_bytes") if rec else None
+            if raw_b:
+                os.makedirs(GV_COVER_DIR, exist_ok=True)
+                restore_path = os.path.abspath(os.path.join(os.path.abspath(GV_COVER_DIR), safe_name))
+                if restore_path.startswith(os.path.abspath(GV_COVER_DIR)):
+                    with open(restore_path, "wb") as rf:
+                        rf.write(bytes(raw_b))
+                    return restore_path
+        except Exception as e:
+            logger.error(f"Kapak görseli MongoDB geri yükleme hatası ({safe_name}): {e}")
     return None
 
 
@@ -875,7 +889,7 @@ async def api_gv_audio_stream(filename: str, request: Request):
         return Response(status_code=500)
 
 
-async def _save_uploaded_cover_bytes(s: int, w: int, raw_img: bytes, img_filename: str) -> str:
+async def _save_uploaded_cover_bytes(s: int, w: int, raw_img: bytes, img_filename: str, content_type: str = "image/jpeg") -> str:
     if not raw_img or not img_filename:
         return ""
     os.makedirs(GV_COVER_DIR, exist_ok=True)
@@ -885,7 +899,38 @@ async def _save_uploaded_cover_bytes(s: int, w: int, raw_img: bytes, img_filenam
     save_path = os.path.join(GV_COVER_DIR, stored_img)
     with open(save_path, "wb") as out_f:
         out_f.write(raw_img)
+    if hasattr(database, "save_gv_cover_record"):
+        await asyncio.to_thread(database.save_gv_cover_record, stored_img, raw_img, content_type)
     return f"/api/goldenvision/cover/{stored_img}"
+
+
+@app.post("/api/goldenvision/upload-cover")
+async def api_gv_upload_cover(request: Request):
+    try:
+        form = await request.form()
+        uid = int(str(form.get("user_id", "0") or "0").strip() or 0)
+        if not uid:
+            return {"success": False, "error": "Kullanıcı kimliği eksik."}
+        cover_item = form.get("cover_file")
+        if cover_item is None or not getattr(cover_item, "filename", ""):
+            return {"success": False, "error": "Görsel dosyası seçilmedi."}
+        raw_img = await cover_item.read()
+        if len(raw_img) > 10 * 1024 * 1024:
+            return {"success": False, "error": "Görsel dosyası 10 MB sınırını aşıyor."}
+        s = await asyncio.to_thread(database.get_active_season_number)
+        overview = await asyncio.to_thread(database.get_gv_overview, s, uid)
+        w = int(overview.get("current_week", 1))
+        cover_url = await _save_uploaded_cover_bytes(
+            s,
+            w,
+            raw_img,
+            cover_item.filename,
+            getattr(cover_item, "content_type", "image/jpeg"),
+        )
+        return {"success": True, "cover_image": cover_url}
+    except Exception as e:
+        logger.error(f"api_gv_upload_cover hatası: {e}")
+        return {"success": False, "error": str(e)}
 
 
 @app.post("/api/goldenvision/studio/media")
@@ -904,6 +949,7 @@ async def api_gv_studio_media(request: Request):
     upload_filename = ""
     raw_img_bytes = b""
     upload_img_filename = ""
+    img_content_type = "image/jpeg"
 
     try:
         s = await asyncio.to_thread(database.get_active_season_number)
@@ -954,6 +1000,7 @@ async def api_gv_studio_media(request: Request):
             cover_item = form.get("cover_file")
             if cover_item is not None and getattr(cover_item, "filename", ""):
                 upload_img_filename = cover_item.filename
+                img_content_type = getattr(cover_item, "content_type", "image/jpeg") or "image/jpeg"
                 raw_img_bytes = await cover_item.read()
     except Exception as e:
         logger.error(f"Medya isteği okunamadı: {e}")
@@ -972,7 +1019,7 @@ async def api_gv_studio_media(request: Request):
 
         cover_url = ""
         if raw_img_bytes and upload_img_filename:
-            cover_url = await asyncio.to_thread(_save_uploaded_cover_bytes, s, w, raw_img_bytes, upload_img_filename)
+            cover_url = await _save_uploaded_cover_bytes(s, w, raw_img_bytes, upload_img_filename, img_content_type)
             if cover_url and hasattr(database, "set_gv_entry_cover_image"):
                 try:
                     await asyncio.to_thread(database.set_gv_entry_cover_image, s, w, entry_id, pending_id, cover_url)
@@ -1179,6 +1226,7 @@ async def api_gv_studio_flag(request: Request):
     cover_image = ""
     raw_img_bytes = b""
     upload_img_filename = ""
+    img_content_type = "image/jpeg"
 
     try:
         season = await asyncio.to_thread(database.get_active_season_number)
@@ -1211,6 +1259,7 @@ async def api_gv_studio_flag(request: Request):
             cover_item = form.get("cover_file")
             if cover_item is not None and getattr(cover_item, "filename", ""):
                 upload_img_filename = cover_item.filename
+                img_content_type = getattr(cover_item, "content_type", "image/jpeg") or "image/jpeg"
                 raw_img_bytes = await cover_item.read()
     except Exception as e:
         logger.error(f"api_gv_studio_flag istek okuma hatası: {e}")
@@ -1225,7 +1274,7 @@ async def api_gv_studio_flag(request: Request):
             return {"success": False, "error": "Görsel dosyası 10 MB sınırını aşıyor."}
 
         if raw_img_bytes and upload_img_filename:
-            cover_image = await asyncio.to_thread(_save_uploaded_cover_bytes, season, week, raw_img_bytes, upload_img_filename)
+            cover_image = await _save_uploaded_cover_bytes(season, week, raw_img_bytes, upload_img_filename, img_content_type)
 
         res = await asyncio.to_thread(database.update_gv_entry_flag, season, week, entry_id, pending_id, new_flag)
         if not res.get("ok"):
