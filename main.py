@@ -793,6 +793,12 @@ async def api_get_logs(filter: str = "all", limit: int = 100):
 async def api_gv_overview(season: Optional[int] = None, user_id: int = 0):
     try:
         data = await asyncio.to_thread(database.get_gv_overview, season, user_id)
+        active_week = data.get("active_week") or {}
+        if not isinstance(active_week.get("withdrawals"), list):
+            note_txt = str(active_week.get("withdrawal_note") or "").strip()
+            active_week["withdrawals"] = [note_txt] if note_txt else []
+        data["active_week"] = active_week
+
         can_gv = False
         if user_id:
             try:
@@ -809,7 +815,7 @@ async def api_gv_overview(season: Optional[int] = None, user_id: int = 0):
             "available_seasons": [int(season or 3)],
             "state": {},
             "current_week": 1,
-            "active_week": {},
+            "active_week": {"withdrawals": []},
             "weeks": [],
             "entries": [],
             "pending_entries": [],
