@@ -640,11 +640,12 @@
                 </select>
                 <input type="text" id="stEditConcept" placeholder="Konsept / Saygı Haftası">
                 <textarea id="stEditRuleNote" rows="2" placeholder="Hafta kural notu..."></textarea>
+                <textarea id="stEditWithdrawals" rows="3" placeholder="Çekilme &amp; Ban Notları (Her satıra bir not, örn: Malezya bu haftadan çekilmiştir, 3 hafta yarışma banı almıştır.)"></textarea>
                 <select id="stEditNoViewLimit">
                     <option value="false">İzlenme Sınırı: Aktif (75M / ABD-TR 50M)</option>
                     <option value="true">İzlenme Sınırı: Sınırsız</option>
                 </select>
-                <button class="gold-btn tactile-surface" onclick="saveGvWeekEdit(this)">Hafta Konseptini Güncelle</button>
+                <button class="gold-btn tactile-surface" onclick="saveGvWeekEdit(this)">Hafta Konseptini ve Çekilme Notlarını Güncelle</button>
                 <div id="stWeeksOverviewList" style="display:flex; flex-direction:column; gap:5px; max-height:190px; overflow-y:auto;"></div>
             </div>
 
@@ -1489,10 +1490,42 @@
             document.getElementById('stEditWeekType').value = wk.week_type || 'NORMAL HAFTA';
             document.getElementById('stEditConcept').value = wk.concept || '';
             document.getElementById('stEditRuleNote').value = wk.rule_note || '';
+            const wdLines = Array.isArray(wk.withdrawals)
+                ? wk.withdrawals.map(item => typeof item === 'string' ? item : (item.note || item.message || '')).filter(Boolean)
+                : (wk.withdrawal_note ? [wk.withdrawal_note] : []);
+            const wdEl = document.getElementById('stEditWithdrawals');
+            if (wdEl) wdEl.value = wdLines.join('\n');
             document.getElementById('stEditNoViewLimit').value = String(Boolean(wk.no_view_limit));
-            document.getElementById('stWeeksOverviewList').innerHTML = (studioDataCache.weeks || []).map(x =>
-                `<div class="log-item"><b style="color:var(--gold-light);">Hafta ${x.week}</b><span>[${escapeHtml(x.week_type)}] — ${escapeHtml(x.concept || '')} ${x.no_view_limit ? '• Sınırsız İzlenme' : ''}</span></div>`
-            ).join('');
+            document.getElementById('stWeeksOverviewList').innerHTML = (studioDataCache.weeks || []).map(x => {
+                const hasWd = (Array.isArray(x.withdrawals) && x.withdrawals.length > 0) || Boolean(x.withdrawal_note);
+                return `<div class="log-item"><b style="color:var(--gold-light);">Hafta ${x.week}${hasWd ? ' • ⚠️ Çekilme/Ban' : ''}</b><span>[${escapeHtml(x.week_type)}] — ${escapeHtml(x.concept || '')} ${x.no_view_limit ? '• Sınırsız İzlenme' : ''}</span></div>`;
+            }).join('');
+        }
+
+        async function saveGvWeekEdit(btn) {
+            if (btn) btn.disabled = true;
+            try {
+                const season = studioDataCache?.season || 3;
+                const week = Number(document.getElementById('stEditWeekNum').value || 1);
+                const rawWd = (document.getElementById('stEditWithdrawals')?.value || '').trim();
+                const withdrawals = rawWd
+                    ? rawWd.split('\n').map(s => s.trim()).filter(Boolean)
+                    : [];
+                const updates = {
+                    week_type: document.getElementById('stEditWeekType').value,
+                    concept: document.getElementById('stEditConcept').value.trim(),
+                    rule_note: document.getElementById('stEditRuleNote').value.trim(),
+                    no_view_limit: document.getElementById('stEditNoViewLimit').value === 'true',
+                    withdrawals,
+                    withdrawal_note: withdrawals.join(' | ')
+                };
+                const res = await fetch('/api/goldenvision/studio/week', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: user.id, season, week, updates })
+                });
+                const d = await res.json();
+                if (d.success) { triggerHaptic('success'); playStaffSfx('ok'); showToast(`Hafta ${week} Güncellendi`); await refreshGvStudio(); }
+            } finally { if (btn) btn.disabled = false; }
         }
 
         async function saveGvStudioState(btn) {
@@ -1530,26 +1563,6 @@
                 });
                 const d = await res.json();
                 if (d.success) { triggerHaptic('success'); playStaffSfx('ok'); showToast("Geçiş Tamamlandı"); await refreshGvStudio(); }
-            } finally { if (btn) btn.disabled = false; }
-        }
-
-        async function saveGvWeekEdit(btn) {
-            if (btn) btn.disabled = true;
-            try {
-                const season = studioDataCache?.season || 3;
-                const week = Number(document.getElementById('stEditWeekNum').value || 1);
-                const updates = {
-                    week_type: document.getElementById('stEditWeekType').value,
-                    concept: document.getElementById('stEditConcept').value.trim(),
-                    rule_note: document.getElementById('stEditRuleNote').value.trim(),
-                    no_view_limit: document.getElementById('stEditNoViewLimit').value === 'true'
-                };
-                const res = await fetch('/api/goldenvision/studio/week', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: user.id, season, week, updates })
-                });
-                const d = await res.json();
-                if (d.success) { triggerHaptic('success'); playStaffSfx('ok'); showToast(`Hafta ${week} Güncellendi`); await refreshGvStudio(); }
             } finally { if (btn) btn.disabled = false; }
         }
 
