@@ -840,10 +840,10 @@
 
         .country-row-grid {
             display: grid;
-            grid-template-columns: 76px 1fr;
+            grid-template-columns: 64px 1fr auto;
             gap: 8px;
             align-items: stretch;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         .country-flag-input {
             width: 100%;
@@ -857,6 +857,39 @@
             outline: none;
             padding: 4px;
         }
+        .country-status-box {
+            padding: 9px 12px;
+            border-radius: 12px;
+            font-size: 11.5px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            border: 1px solid rgba(255, 209, 102, 0.35);
+            background: rgba(24, 2, 7, 0.78);
+            color: #f3c6cf;
+        }
+        .country-status-box.ok {
+            border-color: rgba(46, 213, 115, 0.65);
+            background: rgba(16, 48, 28, 0.72);
+            color: #a8f5c4;
+        }
+        .country-status-box.taken {
+            border-color: rgba(255, 71, 87, 0.72);
+            background: rgba(68, 12, 22, 0.85);
+            color: #ffb3bf;
+        }
+        .gv-locked-fieldset {
+            border: none;
+            padding: 0;
+            margin: 0;
+            transition: opacity 0.2s ease, filter 0.2s ease;
+        }
+        .gv-locked-fieldset:disabled {
+            opacity: 0.42;
+            filter: grayscale(0.4);
+            pointer-events: none;
+        }
+
         .palace-gold-btn {
             width: 100%;
             min-height: 46px;
@@ -873,7 +906,7 @@
             transition: transform 0.14s var(--spring-tactile), opacity 0.15s ease;
         }
         .palace-gold-btn:active { transform: scale(0.96); }
-        .palace-gold-btn:disabled { opacity: 0.45; }
+        .palace-gold-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
         .sheet-media-box {
             background: rgba(24, 2, 7, 0.86);
@@ -2381,7 +2414,7 @@
             </button>
         </nav>
 
-        <!-- VAUL-STYLE BOTTOM SHEET: BAŞVURU FORMU -->
+        <!-- VAUL-STYLE BOTTOM SHEET: BAŞVURU FORMU (ÖNCE ÜLKE/BAYRAK DOĞRULAMA) -->
         <div class="gv-sheet-backdrop" id="gvEntrySheet" onclick="if(event.target===this && !isRecentGesture()) closeGvEntrySheet()">
             <div class="gv-bottom-sheet" id="gvEntrySheetCard">
                 <div class="gv-sheet-handle"></div>
@@ -2389,39 +2422,47 @@
                     <div class="gv-sheet-title">Ülke, Şarkı ve Görsel Bildirimi</div>
                     <button class="gv-sheet-close tactile-surface" onclick="closeGvEntrySheet()">✕</button>
                 </div>
-                <div class="palace-muted" style="margin-bottom:4px;">Seçimin final şöleni başlayana kadar gizli kilit altında saklanır.</div>
-                <input class="gv-input" id="gvCountriesInput" placeholder="3 Ülke Tercihi (Örn: USA, UK, Gana)">
+                <div class="palace-muted" style="margin-bottom:4px;">1. Adım: Önce ana ülkeni seç ve müsaitliğini doğrula. Alınmış bir ülkeyi seçemezsin; ülke doğrulanmadan link ve diğer alanlar açılmaz.</div>
+
                 <div class="country-row-grid">
-                    <input class="country-flag-input" id="gvAutoFlagBox" value="🏳️" title="Ülke bayrağı">
-                    <input class="gv-input" id="gvPrimaryCountryInput" placeholder="Ana Ülke Adı (TR veya EN)" style="margin-bottom:0;" oninput="syncAutoFlag()">
+                    <input class="country-flag-input" id="gvAutoFlagBox" value="🏳️" title="Ülke bayrağı" readonly>
+                    <input class="gv-input" id="gvPrimaryCountryInput" placeholder="Ana Ülke Adı (Örn: Kosova, USA)" style="margin-bottom:0;" oninput="onPrimaryCountryInputChange()">
+                    <button type="button" class="palace-gold-btn tactile-surface" id="gvCheckCountryBtn" style="width:auto; padding:0 14px; font-size:11.5px;" onclick="verifyAndLockCountry()">Kontrol Et</button>
                 </div>
-                <input class="gv-input" id="gvArtistInput" placeholder="Şarkıcı / Sanatçı">
-                <input class="gv-input" id="gvSongInput" placeholder="Şarkı Adı">
-                <input class="gv-input" id="gvSongUrlInput" placeholder="Şarkı Bağlantısı (YouTube / Spotify)">
+                <div class="country-status-box" id="gvCountryStatusBox">
+                    🔒 Şarkı ve link alanlarını açmak için önce ülkeni yazıp <b>Kontrol Et</b> butonuna dokun.
+                </div>
 
-                <div class="sheet-media-box">
-                    <div style="font-size:11px; font-weight:700; color:#fff4c2;">Sanatçı / Şarkı Görseli veya GIF (Dosya veya URL)</div>
-                    <div class="sheet-media-row">
-                        <div class="sheet-media-thumb" id="gvSheetImgThumb">🏳️</div>
-                        <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:5px;">
-                            <button type="button" class="sp-pill-btn tactile-surface" style="width:fit-content;" onclick="triggerSheetImgPicker()">Dosyalardan Resim Seç</button>
-                            <div id="gvSheetImgFileName" style="font-size:10px; color:#f3c6cf; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Dosya seçilmedi</div>
+                <fieldset class="gv-locked-fieldset" id="gvEntryDetailsFieldset" disabled>
+                    <input class="gv-input" id="gvCountriesInput" placeholder="3 Ülke Tercihi (Örn: USA, UK, Gana)">
+                    <input class="gv-input" id="gvArtistInput" placeholder="Şarkıcı / Sanatçı">
+                    <input class="gv-input" id="gvSongInput" placeholder="Şarkı Adı">
+                    <input class="gv-input" id="gvSongUrlInput" placeholder="Şarkı Bağlantısı (YouTube / Spotify)">
+
+                    <div class="sheet-media-box">
+                        <div style="font-size:11px; font-weight:700; color:#fff4c2;">Sanatçı / Şarkı Görseli veya GIF (Dosya veya URL)</div>
+                        <div class="sheet-media-row">
+                            <div class="sheet-media-thumb" id="gvSheetImgThumb">🏳️</div>
+                            <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:5px;">
+                                <button type="button" class="sp-pill-btn tactile-surface" style="width:fit-content;" onclick="triggerSheetImgPicker()">Dosyalardan Resim Seç</button>
+                                <div id="gvSheetImgFileName" style="font-size:10px; color:#f3c6cf; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Dosya seçilmedi</div>
+                            </div>
                         </div>
+                        <input type="file" id="gvCoverFileInput" accept="image/*,.png,.jpg,.jpeg,.webp,.gif" style="display:none;" onchange="onSheetImagePicked(this)">
+                        <input class="gv-input" id="gvCoverImageInput" placeholder="Veya Görsel / GIF URL yapıştır" style="margin-bottom:0;" oninput="onSheetImageUrlTyped(this.value)">
                     </div>
-                    <input type="file" id="gvCoverFileInput" accept="image/*,.png,.jpg,.jpeg,.webp,.gif" style="display:none;" onchange="onSheetImagePicked(this)">
-                    <input class="gv-input" id="gvCoverImageInput" placeholder="Veya Görsel / GIF URL yapıştır" style="margin-bottom:0;" oninput="onSheetImageUrlTyped(this.value)">
-                </div>
 
-                <div style="display:grid; grid-template-columns: 1fr 118px; gap:8px;">
-                    <input class="gv-input num-tab" type="number" step="0.1" id="gvViewsAmountInput" placeholder="İzlenme (Örn: 42.5)">
-                    <select class="gv-select" id="gvViewsUnitSelect">
-                        <option value="M">Milyon (M)</option>
-                        <option value="B">Milyar (B)</option>
-                        <option value="K">Bin (K)</option>
-                    </select>
-                </div>
-                <input class="gv-input" id="gvPairInput" placeholder="Çift Haftası Partneri (@...)">
-                <button class="palace-gold-btn tactile-surface" onclick="sendGvEntry(this)">Onaya Gönder</button>
+                    <div style="display:grid; grid-template-columns: 1fr 118px; gap:8px;">
+                        <input class="gv-input num-tab" type="number" step="0.1" id="gvViewsAmountInput" placeholder="İzlenme (Örn: 42.5)">
+                        <select class="gv-select" id="gvViewsUnitSelect">
+                            <option value="M">Milyon (M)</option>
+                            <option value="B">Milyar (B)</option>
+                            <option value="K">Bin (K)</option>
+                        </select>
+                    </div>
+                    <input class="gv-input" id="gvPairInput" placeholder="Çift Haftası Partneri (@...)">
+                    <button class="palace-gold-btn tactile-surface" id="gvSubmitEntryBtn" onclick="sendGvEntry(this)">Onaya Gönder</button>
+                </fieldset>
             </div>
         </div>
 
@@ -2599,6 +2640,8 @@
         let inspectedWeekNumber = null;
         let activeWeekFilter = 'all';
         let armedDockPoints = null;
+        let isCountryVerified = false;
+        let verifiedCountryKey = "";
 
         function applyCustomTrackOrder(entries) {
             const list = [...(entries || [])];
@@ -3127,6 +3170,7 @@
             "kibris": "🇨🇾", "cyprus": "🇨🇾", "kirgizistan": "🇰🇬", "kyrgyzstan": "🇰🇬",
             "kiribati": "🇰🇮", "kolombiya": "🇨🇴", "colombia": "🇨🇴", "komorlar": "🇰🇲", "comoros": "🇰🇲",
             "kongo cumhuriyeti": "🇨🇬", "kongo demokratik cumhuriyeti": "🇨🇩", "congo": "🇨🇬",
+            "kosova": "🇽🇰", "kosovo": "🇽🇰",
             "kosta rika": "🇨🇷", "costa rica": "🇨🇷", "kuveyt": "🇰🇼", "kuwait": "🇰🇼",
             "kuzey kore": "🇰🇵", "north korea": "🇰🇵", "kuzey makedonya": "🇲🇰", "north macedonia": "🇲🇰",
             "kuba": "🇨🇺", "cuba": "🇨🇺", "lesotho": "🇱🇸", "letonya": "🇱🇻", "latvia": "🇱🇻",
@@ -3188,6 +3232,98 @@
                 const thumb = document.getElementById('gvSheetImgThumb');
                 if (thumb) thumb.textContent = flag;
             }
+        }
+
+        function findTakenCountryMatch(countryName, flagEmoji) {
+            const targetKey = foldTurkishText(countryName);
+            if (!targetKey || !gvOverviewData) return null;
+
+            const allTaken = [
+                ...(gvOverviewData.entries || []),
+                ...(gvOverviewData.pending_entries || [])
+            ];
+
+            return allTaken.find(item => {
+                if (!item) return false;
+                if (Number(item.user_id) === Number(memberUser.id)) return false;
+                const itemKey = foldTurkishText(item.country || "");
+                const itemFlag = String(item.flag || "").trim();
+                const sameName = itemKey && itemKey === targetKey;
+                const sameFlag = flagEmoji && flagEmoji !== "🏳️" && itemFlag === flagEmoji;
+                return sameName || sameFlag;
+            }) || null;
+        }
+
+        function onPrimaryCountryInputChange() {
+            syncAutoFlag();
+            const rawVal = document.getElementById('gvPrimaryCountryInput').value.trim();
+            const folded = foldTurkishText(rawVal);
+            const fs = document.getElementById('gvEntryDetailsFieldset');
+            const box = document.getElementById('gvCountryStatusBox');
+
+            if (isCountryVerified && folded !== verifiedCountryKey) {
+                isCountryVerified = false;
+                verifiedCountryKey = "";
+            }
+            if (!isCountryVerified) {
+                if (fs) fs.disabled = true;
+                if (box) {
+                    box.className = 'country-status-box';
+                    box.innerHTML = folded
+                        ? '🔒 Ülke müsaitliğini doğrulamak için <b>Kontrol Et</b> butonuna dokun.'
+                        : '🔒 Şarkı ve link alanlarını açmak için önce ülkeni yazıp <b>Kontrol Et</b> butonuna dokun.';
+                }
+            }
+        }
+
+        function verifyAndLockCountry() {
+            const inp = document.getElementById('gvPrimaryCountryInput');
+            const rawCountry = (inp?.value || "").trim();
+            const folded = foldTurkishText(rawCountry);
+            const flag = resolveCountryFlag(rawCountry);
+            const fs = document.getElementById('gvEntryDetailsFieldset');
+            const box = document.getElementById('gvCountryStatusBox');
+
+            document.getElementById('gvAutoFlagBox').value = flag;
+
+            if (!rawCountry || folded.length < 2) {
+                isCountryVerified = false;
+                verifiedCountryKey = "";
+                if (fs) fs.disabled = true;
+                if (box) {
+                    box.className = 'country-status-box taken';
+                    box.innerHTML = '❌ Lütfen geçerli bir ülke adı yazın.';
+                }
+                triggerHaptic('error');
+                playMlSfx('error');
+                return false;
+            }
+
+            const takenItem = findTakenCountryMatch(rawCountry, flag);
+            if (takenItem) {
+                isCountryVerified = false;
+                verifiedCountryKey = "";
+                if (fs) fs.disabled = true;
+                if (box) {
+                    box.className = 'country-status-box taken';
+                    box.innerHTML = `❌ <b>${escapeHtml(rawCountry)}</b> (${escapeHtml(flag)}) daha önce başka bir yarışmacı tarafından alınmıştır. Bu bayrağı alamazsınız, lütfen başka bir ülke seçin.`;
+                }
+                triggerHaptic('error');
+                playMlSfx('error');
+                showGlitterToast(`${rawCountry} daha önce alınmış!`);
+                return false;
+            }
+
+            isCountryVerified = true;
+            verifiedCountryKey = folded;
+            if (fs) fs.disabled = false;
+            if (box) {
+                box.className = 'country-status-box ok';
+                box.innerHTML = `✅ <b>${escapeHtml(rawCountry)}</b> (${escapeHtml(flag)}) müsait! Şimdi şarkı, link ve görsel alanlarını doldurabilirsin.`;
+            }
+            triggerHaptic('success');
+            playMlSfx('seal');
+            return true;
         }
 
         let soundEnabled = true;
@@ -3857,6 +3993,9 @@
         }
 
         async function sendGvEntry(btn) {
+            if (!isCountryVerified || !verifyAndLockCountry()) {
+                return;
+            }
             const origText = btn ? btn.innerText : '';
             if (btn) { btn.disabled = true; btn.innerText = "Gönderiliyor..."; }
             try {
