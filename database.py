@@ -128,6 +128,17 @@ def _now_str() -> str:
     return datetime.datetime.now().strftime("%d.%m.%Y %H:%M:%S")
 
 
+def _fold_country_key(raw: str) -> str:
+    s = str(raw or "").strip().lower()
+    repl = {
+        "ğ": "g", "ü": "u", "ş": "s", "ı": "i", "i̇": "i",
+        "ö": "o", "ç": "c", "ã": "a", "é": "e",
+    }
+    for k, v in repl.items():
+        s = s.replace(k, v)
+    return " ".join(s.split())
+
+
 # --- GOLDENWORDS HOT (20 KONSEPT + SONSUZ LEVEL + KASA + YT MP3) ---
 def ensure_gw_initialized():
     try:
@@ -999,7 +1010,6 @@ def update_gv_week(season: int, week: int, updates: dict):
     }
     clean = {k: v for k, v in updates.items() if k in allowed}
 
-    # Çekilme ve ceza notlarını list[str] ve düz metin olarak senkron tut
     if "withdrawals" in clean:
         raw_wd = clean["withdrawals"]
         if isinstance(raw_wd, str):
@@ -1247,11 +1257,30 @@ def submit_gv_entry(
 
     clean_countries = [c.strip() for c in (countries_list or []) if str(c).strip()]
     primary_country = (country or (clean_countries[0] if clean_countries else "")).strip()
+    clean_flag = (flag or "🏳️").strip()
     if not primary_country or not artist.strip() or not song.strip():
         return {"ok": False, "error": "Ülke, şarkıcı ve şarkı adı zorunludur."}
 
     if "ÇİFT" not in wtype and "SECOND CHANCE" not in wtype and len(clean_countries) < 1:
         return {"ok": False, "error": "En az 1 ülke adı girilmelidir."}
+
+    # Aynı hafta içinde başka bir yarışmacı tarafından alınmış ülke/bayrak engeli
+    target_country_key = _fold_country_key(primary_country)
+    week_taken_docs = list(gv_entries_col.find({"season": season, "week": week})) + list(
+        gv_pending_col.find({"season": season, "week": week})
+    )
+    for taken in week_taken_docs:
+        if int(taken.get("user_id", 0) or 0) == int(user_id):
+            continue
+        taken_key = _fold_country_key(taken.get("country", ""))
+        taken_flag = str(taken.get("flag", "") or "").strip()
+        if (taken_key and taken_key == target_country_key) or (
+            clean_flag and clean_flag != "🏳️" and taken_flag == clean_flag
+        ):
+            return {
+                "ok": False,
+                "error": f"{primary_country} bu haftada zaten başka bir yarışmacı tarafından alınmıştır. Lütfen başka bir ülke seçin."
+            }
 
     v_mil = float(views_m or 0)
     if not no_view_limit:
@@ -1291,7 +1320,7 @@ def submit_gv_entry(
         "full_name": full_name or username or f"Üye_{user_id}",
         "countries": clean_countries[:3],
         "country": primary_country,
-        "flag": (flag or "🏳️").strip(),
+        "flag": clean_flag,
         "cover_image": "",
         "artist": artist.strip(),
         "song": song.strip(),
