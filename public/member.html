@@ -3676,8 +3676,15 @@
             if (inspectedWeekNumber === null) inspectedWeekNumber = activeWeek;
 
             const filtered = weeksList.filter(w => {
-                const wt = String(w.week_type || '').toUpperCase();
-                if (activeWeekFilter === 'special') return wt.includes('ÖZEL') || wt.includes('ÇİFT') || wt.includes('CHANCE');
+                const wt = String(w.week_type || '').trim().toUpperCase();
+                if (activeWeekFilter === 'special') {
+                    return (
+                        wt.includes('ÖZEL') ||
+                        wt.includes('ÇİFT') ||
+                        wt.includes('CHANCE') ||
+                        (wt !== '' && wt !== 'NORMAL HAFTA' && !wt.includes('ÇAKILI'))
+                    );
+                }
                 if (activeWeekFilter === 'pinned') return wt.includes('ÇAKILI');
                 return true;
             });
