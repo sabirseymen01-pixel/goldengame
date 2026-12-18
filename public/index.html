@@ -631,13 +631,14 @@
 
             <div id="studio-tab-haftalar" class="modal-tab-content">
                 <select id="stEditWeekNum" onchange="loadWeekFormFromCache()"></select>
-                <select id="stEditWeekType">
-                    <option value="NORMAL HAFTA">NORMAL HAFTA</option>
-                    <option value="ÇAKILI HAFTA">ÇAKILI HAFTA</option>
-                    <option value="ÇİFT HAFTASI">ÇİFT HAFTASI</option>
-                    <option value="ÖZEL HAFTA">ÖZEL HAFTA (Konsept / Saygı)</option>
-                    <option value="SECOND CHANCE">SECOND CHANCE</option>
-                </select>
+                <input type="text" id="stEditWeekType" list="gvWeekTypeSuggestions" placeholder="Hafta adı (Örn: ÇAKILI HAFTA, Yarı Final, Altın Hafta)">
+                <datalist id="gvWeekTypeSuggestions">
+                    <option value="NORMAL HAFTA"></option>
+                    <option value="ÇAKILI HAFTA"></option>
+                    <option value="ÇİFT HAFTASI"></option>
+                    <option value="ÖZEL HAFTA"></option>
+                    <option value="SECOND CHANCE"></option>
+                </datalist>
                 <input type="text" id="stEditConcept" placeholder="Konsept / Saygı Haftası">
                 <textarea id="stEditRuleNote" rows="2" placeholder="Hafta kural notu..."></textarea>
                 <textarea id="stEditWithdrawals" rows="3" placeholder="Çekilme &amp; Ban Notları (Her satıra bir not, örn: Malezya bu haftadan çekilmiştir, 3 hafta yarışma banı almıştır.)"></textarea>
@@ -646,7 +647,8 @@
                     <option value="true">İzlenme Sınırı: Sınırsız</option>
                 </select>
                 <button class="gold-btn tactile-surface" onclick="saveGvWeekEdit(this)">Hafta Konseptini ve Çekilme Notlarını Güncelle</button>
-                <div id="stWeeksOverviewList" style="display:flex; flex-direction:column; gap:5px; max-height:190px; overflow-y:auto;"></div>
+                <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Düzenlemek istediğin haftanın üstüne dokun:</div>
+                <div id="stWeeksOverviewList" style="display:flex; flex-direction:column; gap:5px; max-height:220px; overflow-y:auto;"></div>
             </div>
 
             <div id="studio-tab-yetki" class="modal-tab-content">
@@ -1483,6 +1485,20 @@
             } finally { if (btn) btn.disabled = false; }
         }
 
+        function selectWeekForEdit(weekNum) {
+            const sel = document.getElementById('stEditWeekNum');
+            if (!sel) return;
+            triggerHaptic('selection');
+            playStaffSfx('tap');
+            sel.value = String(Number(weekNum || 1));
+            loadWeekFormFromCache();
+            const editInput = document.getElementById('stEditWeekType');
+            if (editInput) {
+                editInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                editInput.focus();
+            }
+        }
+
         function loadWeekFormFromCache() {
             if (!studioDataCache) return;
             const wNum = Number(document.getElementById('stEditWeekNum').value || 1);
@@ -1497,8 +1513,17 @@
             if (wdEl) wdEl.value = wdLines.join('\n');
             document.getElementById('stEditNoViewLimit').value = String(Boolean(wk.no_view_limit));
             document.getElementById('stWeeksOverviewList').innerHTML = (studioDataCache.weeks || []).map(x => {
+                const isSelected = Number(x.week) === wNum;
                 const hasWd = (Array.isArray(x.withdrawals) && x.withdrawals.length > 0) || Boolean(x.withdrawal_note);
-                return `<div class="log-item"><b style="color:var(--gold-light);">Hafta ${x.week}${hasWd ? ' • ⚠️ Çekilme/Ban' : ''}</b><span>[${escapeHtml(x.week_type)}] — ${escapeHtml(x.concept || '')} ${x.no_view_limit ? '• Sınırsız İzlenme' : ''}</span></div>`;
+                return `
+                    <div class="log-item tactile-surface" onclick="selectWeekForEdit(${Number(x.week)})" style="cursor:pointer; ${isSelected ? 'border-color:var(--gold-light); background:rgba(212,175,55,0.16);' : ''}">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                            <b style="color:var(--gold-light);">Hafta ${x.week}${hasWd ? ' • ⚠️ Çekilme/Ban' : ''}</b>
+                            <span style="font-size:9px; color:var(--gold-light); font-weight:800;">Düzenle ›</span>
+                        </div>
+                        <span>[${escapeHtml(x.week_type)}] — ${escapeHtml(x.concept || '')} ${x.no_view_limit ? '• Sınırsız İzlenme' : ''}</span>
+                    </div>
+                `;
             }).join('');
         }
 
@@ -1507,12 +1532,14 @@
             try {
                 const season = studioDataCache?.season || 3;
                 const week = Number(document.getElementById('stEditWeekNum').value || 1);
+                const wkCurrent = (studioDataCache?.weeks || []).find(x => Number(x.week) === week) || {};
+                const weekTypeVal = document.getElementById('stEditWeekType').value.trim() || wkCurrent.week_type || 'NORMAL HAFTA';
                 const rawWd = (document.getElementById('stEditWithdrawals')?.value || '').trim();
                 const withdrawals = rawWd
                     ? rawWd.split('\n').map(s => s.trim()).filter(Boolean)
                     : [];
                 const updates = {
-                    week_type: document.getElementById('stEditWeekType').value,
+                    week_type: weekTypeVal,
                     concept: document.getElementById('stEditConcept').value.trim(),
                     rule_note: document.getElementById('stEditRuleNote').value.trim(),
                     no_view_limit: document.getElementById('stEditNoViewLimit').value === 'true',
