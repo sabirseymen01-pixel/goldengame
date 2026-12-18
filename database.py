@@ -646,6 +646,8 @@ def _default_25_weeks():
             "week_type": wtype,
             "concept": concept,
             "rule_note": rule,
+            "withdrawals": [],
+            "withdrawal_note": "",
             "song_duration_sec": 120,
             "no_view_limit": (wtype == "ÖZEL HAFTA"),
             "submissions_open": True,
@@ -991,11 +993,28 @@ def update_gv_week(season: int, week: int, updates: dict):
     week = int(week)
     ensure_season_initialized(season)
     allowed = {
-        "week_type", "concept", "rule_note", "song_duration_sec",
-        "no_view_limit", "submissions_open", "voting_open",
+        "week_type", "concept", "rule_note", "withdrawals", "withdrawal_note",
+        "song_duration_sec", "no_view_limit", "submissions_open", "voting_open",
         "comments_open", "results_published", "grand_finale_triggered"
     }
     clean = {k: v for k, v in updates.items() if k in allowed}
+
+    # Çekilme ve ceza notlarını list[str] ve düz metin olarak senkron tut
+    if "withdrawals" in clean:
+        raw_wd = clean["withdrawals"]
+        if isinstance(raw_wd, str):
+            wd_list = [line.strip() for line in raw_wd.splitlines() if line.strip()]
+        elif isinstance(raw_wd, list):
+            wd_list = [str(item).strip() for item in raw_wd if str(item).strip()]
+        else:
+            wd_list = []
+        clean["withdrawals"] = wd_list
+        clean["withdrawal_note"] = " | ".join(wd_list)
+    elif "withdrawal_note" in clean:
+        note_str = str(clean["withdrawal_note"] or "").strip()
+        clean["withdrawal_note"] = note_str
+        clean["withdrawals"] = [note_str] if note_str else []
+
     gv_weeks_col.update_one({"season": season, "week": week}, {"$set": clean}, upsert=True)
     st = gv_state_col.find_one({"season": season}) or {}
     if int(st.get("current_week", 1)) == week:
