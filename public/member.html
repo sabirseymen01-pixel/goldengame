@@ -2241,7 +2241,7 @@
                 <div class="palace-card">
                     <div class="palace-card-header">
                         <div class="palace-card-title" style="margin-bottom:0;">Final Şöleni &amp; Puan Matrisi</div>
-                        <button class="palace-gold-btn tactile-surface" style="width:auto; min-height:36px; padding:6px 14px; font-size:11px;" onclick="startFestivalSequence()">Şöleni Başlat</button>
+                        <button class="palace-gold-btn tactile-surface" id="gvStartFestivalBtn" style="width:auto; min-height:36px; padding:6px 14px; font-size:11px; opacity:0.65;" onclick="startFestivalSequence()">Host Bekleniyor</button>
                     </div>
                     <div class="matrix-scroll" id="gvMatrixContainer"></div>
                 </div>
@@ -2654,11 +2654,16 @@
             });
         }
 
+        function isFestivalStartedByHost(data) {
+            const st = (data && data.state) || {};
+            const wk = (data && data.active_week) || {};
+            return Boolean(st.grand_finale_triggered || wk.grand_finale_triggered);
+        }
+
         function isFinalIdentitiesRevealed(data) {
             const st = (data && data.state) || {};
             const wk = (data && data.active_week) || {};
             return Boolean(
-                festivalCompletedLocally ||
                 st.grand_finale_triggered ||
                 st.results_published ||
                 st.reveal_usernames ||
@@ -3863,6 +3868,13 @@
             const wk = data.active_week || {};
             const st = data.state || {};
             const revealed = isFinalIdentitiesRevealed(data);
+            const startedByHost = isFestivalStartedByHost(data);
+
+            const startFestivalBtn = document.getElementById('gvStartFestivalBtn');
+            if (startFestivalBtn) {
+                startFestivalBtn.innerText = startedByHost ? "Şöleni Başlat" : "Host Bekleniyor";
+                startFestivalBtn.style.opacity = startedByHost ? "1" : "0.65";
+            }
 
             document.getElementById('gvHeaderTitle').innerText = `GoldenVision • S${season}`;
             document.getElementById('gvHeaderWeek').innerText = `Hafta ${week} • ${wk.week_type || 'Gala Haftası'}`;
@@ -3972,7 +3984,7 @@
             renderScoreMatrixAndRanking(data.ranking || [], data.comments || [], revealed);
             renderWeeksTimeline();
 
-            if (st.grand_finale_triggered && !festivalAutoShown && (data.ranking || []).length > 0) {
+            if (startedByHost && !festivalAutoShown && (data.ranking || []).length > 0) {
                 festivalAutoShown = true;
                 startFestivalSequence();
             }
@@ -4268,6 +4280,13 @@
         }
 
         function startFestivalSequence() {
+            if (!isFestivalStartedByHost(gvOverviewData)) {
+                triggerHaptic('warning');
+                playMlSfx('error');
+                showGlitterToast("Şölen henüz Host tarafından başlatılmadı. Final başlatılınca açılır.");
+                return;
+            }
+
             const ranking = (gvOverviewData && gvOverviewData.ranking) || [];
             if (!ranking.length) return showGlitterToast("Açıklanacak sıralama henüz oluşmadı.");
 
